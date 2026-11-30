@@ -56,7 +56,7 @@ export function AssistantAbout() {
         <ListRow icon={LockKey} tone="green" title="يعمل محلياً بالكامل" subtitle="في النموذج الأولي يعمل المساعد بمنطق محلي تجريبي داخل الجهاز — لا يتصل بخدمات ذكاء اصطناعي ولا يرسل أي بيانات." wrap />
       </ListGroup>
       <ListGroup header="في الإصدار الفعلي (تصوّر)">
-        <ListRow icon={Brain} tone="gold" title="نموذج لغوي معتمد" subtitle="يمكن ربط المساعد بنموذج لغوي تعتمده الكليات، مقيّد بمصادرها الرسمية فقط." wrap />
+        <ListRow icon={Brain} tone="gold" title="نموذج لغوي تختاره الكليات" subtitle="يمكن ربط المساعد بنموذج لغوي توافق عليه الكليات، مقيّد بمصادرها الرسمية فقط." wrap />
         <ListRow icon={Rocket} tone="slate" title="الربط بالأنظمة" subtitle="بوابة الخدمات الإلكترونية (SIS) ومنصة Blackboard لعرض بيانات الطالب الحقيقية بعد تسجيل الدخول." wrap />
       </ListGroup>
     </div>

@@ -54,7 +54,9 @@ export function Screen(props: ScreenProps) {
   const isModalRoot = ctx.presentation === 'modal'
   const canBack = !noBack && (isModalRoot || ctx.depth > 0)
   const prevKey = stack && ctx.depth > 0 ? stack[ctx.depth - 1]?.key : undefined
-  const backLabel = (prevKey && screenTitles.get(prevKey)) || 'رجوع'
+  // like iOS: a long previous title collapses to the generic «رجوع» so it never collides with the centered title
+  const prevTitle = prevKey ? screenTitles.get(prevKey) : undefined
+  const backLabel = prevTitle && prevTitle.length <= 12 ? prevTitle : 'رجوع'
 
   const handleBack = () => {
     if (onBack) return onBack()

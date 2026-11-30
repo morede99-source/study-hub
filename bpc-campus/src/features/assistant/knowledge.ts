@@ -111,7 +111,7 @@ export const COLLEGES: OfficialCollege[] = [
     id: 'ams',
     building: 4,
     buildingOfficial: false,
-    buildingNote: 'رقم المبنى غير مؤكد: صفحة الكلية تذكر «مبنى رقم 4» وصفحات الأقسام ولوحة المبنى تذكر 5.',
+    buildingNote: 'غير مؤكد رسمياً: صفحة الكلية تذكر «مبنى رقم 4»، بينما تذكر صفحات الأقسام ولوحة المبنى الرقم 5.',
     buildingId: 'b4',
     page: 'https://www.bpc.edu.sa/ar/colleges_arabic/ams_college_arabic',
     name: 'كلية العلوم الطبية التطبيقية',
@@ -231,6 +231,8 @@ export const EXAM_RULES_FINAL = [
   'الغائب عن الاختبار النهائي تكون درجته صفراً في اختبار المقرر، ويُحسب تقديره على أساس الأعمال الفصلية.',
   'من تعذّر عليه الاختبار النهائي لعذر قهري يتقدم لمجلس الكلية بطلب اختبار بديل خلال أسبوعين من تاريخ الاختبار.',
 ]
+/** @deprecated kept for other features that quoted the old list — same clauses, unscoped. Prefer EXAM_RULES_ALL / EXAM_RULES_FINAL. */
+export const EXAM_RULES = [EXAM_RULES_FINAL[0], ...EXAM_RULES_ALL, ...EXAM_RULES_FINAL.slice(1)]
 export const EXAM_DURATION_RULE = 'لا تتجاوز مدة الاختبار النهائي ثلاث ساعات للمقررات النظرية وأربع ساعات للمقررات العملية.'
 export const FINALS_RULE = 'تُعقد الاختبارات النهائية في الفترة المحددة وفق التقويم الأكاديمي المعتمد.'
 export const REMARK_RULE = 'يحق للطالب طلب إعادة تصحيح أوراق إجابته خلال خمسة عشر يوماً من تاريخ إعلان نتيجة الاختبار النهائي، ويُقدَّم الطلب لعميد الكلية.'

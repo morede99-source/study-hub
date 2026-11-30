@@ -54,7 +54,7 @@ export const JOURNEY: JourneyStep[] = [
   { title: 'الرسوم الدراسية', hint: 'ملخص الرسوم والأقساط وتعليمات السداد', run: () => { ensureIntroDone(); nav.go('profile', 'finance') } },
   { title: 'خدمات الطلاب', hint: 'الإدارات والتواصل والموقع', run: () => { ensureIntroDone(); nav.go('home', 'services') } },
   { title: 'مزايا إضافية', hint: 'كل الخدمات، ثم البطاقة الجامعية الرقمية', run: () => { ensureIntroDone(); nav.go('home', 'more'); later(() => nav.present('digitalId'), 1600) } },
-  { title: 'لوحة مراقبة الاختبارات', hint: 'تصور إداري: إيقاف، تمديد، إنهاء', run: () => { ensureIntroDone(); nav.go('exams', 'examAdmin') } },
+  { title: 'لوحة مراقبة الاختبارات', hint: 'تصور إداري: إيقاف، تمديد، إنهاء', run: () => { ensureIntroDone(); nav.go('exams', 'examAdmin', { live: true }) } },
 ]
 
 export function goToStep(i: number) {
