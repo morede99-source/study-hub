@@ -1388,6 +1388,18 @@
 .wf-stage.is-plan {
   background: var(--plan-bg);
 }
+.wf-topscrim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--safe-top) + 22px);
+  background: linear-gradient(to bottom, var(--map-ground) 0%, color-mix(in srgb, var(--map-ground) 88%, transparent) 62%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.4s ease;
+}
+.wf-stage.is-plan .wf-topscrim {
+  background: linear-gradient(to bottom, var(--plan-bg) 0%, color-mix(in srgb, var(--plan-bg) 88%, transparent) 62%, transparent 100%);
+}
 .wf-layer {
   position: absolute;
   inset: 0;

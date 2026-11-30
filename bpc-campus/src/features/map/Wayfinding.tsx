@@ -8,7 +8,7 @@ import { PLAN, PLAN_M_PER_UNIT, buildingById, directionsTo, levelName, levelShor
 import { fmtTime } from '@/lib/time'
 import { Button, ConceptTag, EmptyState, Pressable, Screen } from '@/ui'
 import { STEP_ICON } from './parts'
-import { fmtMeters, plen, pointAt, roomContext, routeToBuilding, routeToMosque, slicePath, walkSteps, type RoomContext, type StepIcon } from './lib'
+import { fmtMeters, metersWord, roundM, minutesWord, plen, pointAt, roomContext, routeToBuilding, routeToMosque, slicePath, walkSteps, type RoomContext, type StepIcon } from './lib'
 import { useParams } from '@/app/route'
 
 /* ============================================================================
@@ -97,7 +97,16 @@ function buildPlan(p: { code?: string; building?: string; place?: string }, acce
       steps.push({ icon: ds[2].icon, text: ds[2].text, meters: indoorPlanM * 0.62, view: { kind: 'plan', level: 0 }, path: d.plan, from: 0.18, to: 0.8, focus: boxOf(d.plan, 26, 120) })
       steps.push({ icon: ds[3].icon, text: ds[3].text, meters: indoorPlanM * 0.2, view: { kind: 'plan', level: 0 }, path: d.plan, from: 0.8, to: 1, focus: boxOf([...d.plan.slice(-2), { x: room.x, y: room.y }, { x: room.x + room.w, y: room.y + room.h }], 18, 110) })
     }
-    const total = steps.reduce((s, x) => s + x.meters, 0)
+    // reconcile with the canonical figures of directionsTo(): the campus legs add
+    // up to d.campusMeters and the indoor legs to d.indoorMeters, so the total is
+    // the same d.totalMeters shown on the room card, the map and the assistant.
+    const nCampus = ws.length
+    const fit = (list: NavStep[], target: number) => {
+      const sum = list.reduce((a, x) => a + x.meters, 0)
+      if (sum > 0) list.forEach((x) => (x.meters *= target / sum))
+    }
+    fit(steps.slice(0, nCampus), d.campusMeters)
+    fit(steps.slice(nCampus), d.indoorMeters)
     const label = room.kind === 'lecture' ? `القاعة ${room.code}` : room.name
     return {
       title: p.place ? placeById(p.place)?.name ?? label : label,
@@ -107,7 +116,7 @@ function buildPlan(p: { code?: string; building?: string; place?: string }, acce
       campus: d.campus,
       plans: L > 0 ? { 0: groundPath, [L]: d.plan } : { 0: d.plan },
       steps,
-      totalMeters: Math.round(total),
+      totalMeters: d.totalMeters,
       minutes: d.minutes,
       context: roomContext(room.code),
     }
@@ -276,6 +285,9 @@ function NavRun({ plan, accessible }: { plan: NavPlan; accessible: boolean }) {
           </motion.div>
         </AnimatePresence>
 
+        {/* keeps map labels and building badges from colliding with the status bar */}
+        <div className="wf-topscrim" aria-hidden />
+
         {/* floor indicator for indoor views */}
         <AnimatePresence>
           {view.kind === 'plan' && (
@@ -311,7 +323,7 @@ function NavRun({ plan, accessible }: { plan: NavPlan; accessible: boolean }) {
               </motion.span>
             </AnimatePresence>
             <div className="grow">
-              <div className="wf-card-dist num">{toNext > 0 ? fmtMeters(toNext) : last ? 'الآن' : 'الآن'}</div>
+              <div className="wf-card-dist num">{toNext > 0 ? `${roundM(toNext)} م` : 'الآن'}</div>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={`t-${i}`} className="wf-card-text" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }}>
                   {step.text}
@@ -341,11 +353,11 @@ function NavRun({ plan, accessible }: { plan: NavPlan; accessible: boolean }) {
           </div>
           <div className="wf-stat">
             <span className="wf-stat-v num">{remMin}</span>
-            <span className="wf-stat-l">{remMin >= 3 && remMin <= 10 ? 'دقائق' : 'دقيقة'}</span>
+            <span className="wf-stat-l">{minutesWord(remMin)}</span>
           </div>
           <div className="wf-stat">
             <span className="wf-stat-v num">{remaining}</span>
-            <span className="wf-stat-l">{remaining >= 3 && remaining <= 10 ? 'أمتار' : 'متر'}</span>
+            <span className="wf-stat-l">{metersWord(remaining)}</span>
           </div>
         </div>
         <div className="wf-progress" aria-label={`الخطوة ${i + 1} من ${plan.steps.length}`}>

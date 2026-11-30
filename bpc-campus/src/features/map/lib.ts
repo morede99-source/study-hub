@@ -5,6 +5,7 @@
 import { BUILDINGS, CAMPUS, PLACES, PLAN, PLAN_M_PER_UNIT, buildingByNumber, directionsTo, directionsToBuilding, levelName, type Building, type Directions, type Place, type Pt, type Room } from '@/data/campus'
 import { SCHEDULE, WEEKDAYS_AR, studyDay, upcomingExams, type ClassSession, type ExamInfo } from '@/data/student'
 import { fmtTime, fmtWeekday, startOfDay } from '@/lib/time'
+import { plural } from '@/lib/arabic'
 
 export type StepIcon = Directions['steps'][number]['icon']
 
@@ -49,9 +50,46 @@ export function slicePath(pts: Pt[], t0: number, t1: number): Pt[] {
   return out.map(({ x, y }) => ({ x, y }))
 }
 
+/** Rounded figure for spoken turn-by-turn instructions («لمسافة 110 م»). */
 export const roundM = (m: number) => (m < 20 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5)
-export const fmtMeters = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} كم` : `${roundM(m)} م`)
+/** Distance label. Not rounded to 5 m, so a room's distance reads exactly like
+ *  directionsTo(code).totalMeters everywhere in the app (search, assistant…). */
+export const fmtMeters = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} كم` : `${Math.max(1, Math.round(m))} م`)
 export const walkMin = (m: number) => Math.max(1, Math.round(m / 75))
+/** Canonical origin of every demo route (CAMPUS.youAreHere). */
+export const ROUTE_ORIGIN = `من ${CAMPUS.youAreHere.label}`
+
+/** Unit word placed under / after a figure: «دقيقة / دقائق», «متر / أمتار / متراً». */
+export const minutesWord = (n: number) => (n % 100 >= 3 && n % 100 <= 10 ? 'دقائق' : 'دقيقة')
+export const metersWord = (n: number) => (n % 100 >= 3 && n % 100 <= 10 ? 'أمتار' : n >= 11 ? 'متراً' : 'متر')
+export const floorsLabel = (n: number) => plural(n, ['دور واحد', 'دوران', 'أدوار', 'دوراً'])
+export const seatsLabel = (n: number) => plural(n, ['مقعد واحد', 'مقعدان', 'مقاعد', 'مقعداً'])
+
+/* --------------------------- Building provenance -------------------------- */
+/**
+ * Only buildings 1–3 have an officially confirmed number (signs on the façades
+ * in official photos; 2 and 3 also on the college pages). Everything else is a
+ * conceptual number. AMS is «4» on its college page but «5» on its department
+ * pages and façade sign, so it is explicitly marked as a conflict.
+ */
+export function numberProvenance(b: Building): { official: boolean; note: string } {
+  switch (b.number) {
+    case 1:
+      return { official: true, note: 'الرقم 1 ظاهر على لوحة مبنى الإدارة في صورة رسمية من bpc.edu.sa.' }
+    case 2:
+      return { official: true, note: 'الرقم 2 مذكور في صفحات الكلية وظاهر على لوحة المبنى في الصور الرسمية.' }
+    case 3:
+      return { official: true, note: 'الرقم 3 مذكور في صفحات الكلية وظاهر على لوحة المبنى في الصور الرسمية.' }
+    case 4:
+      return { official: false, note: 'رقم تصوري: المصادر الرسمية متعارضة؛ صفحة الكلية تذكر «مبنى رقم 4»، بينما تذكر صفحات أقسامها ولوحة المبنى الرقم 5.' }
+    case 5:
+      return { official: false, note: 'رقم تصوري: صفحات الكلية تذكر «مبنى رقم 5»، لكن صفحات أقسام العلوم الطبية التطبيقية تذكر الرقم نفسه؛ بانتظار تأكيد رسمي.' }
+    default:
+      return { official: false, note: 'رقم المبنى وموقعه تصوريان لأغراض العرض.' }
+  }
+}
+/** College / central-library names are published on bpc.edu.sa. */
+export const nameIsOfficial = (b: Building) => b.kind === 'college' || b.id === 'b6'
 
 /* ------------------------------ Campus routes ----------------------------- */
 const MOSQUE_DOOR: Pt = { x: CAMPUS.mosque.x, y: CAMPUS.mosque.y + CAMPUS.mosque.d / 2 }
@@ -124,6 +162,17 @@ export function walkSteps(path: Pt[], destination: string, opts: { startLabel?: 
   return steps
 }
 
+/**
+ * The one step list for a room: turn-by-turn campus legs (as in the live
+ * navigation) followed by the indoor steps of directionsTo(). Used by the room
+ * screen, the map's route card and the navigation, so all show the same steps.
+ */
+export function roomRouteSteps(d: Directions): { icon: StepIcon; text: string }[] {
+  const ws = walkSteps(d.campus, '')
+  ws.pop() // arrival at the entrance is the indoor «ادخل من المدخل…» step
+  return [...ws.map(({ icon, text }) => ({ icon, text })), ...d.steps.slice(1)]
+}
+
 /* ------------------------------ Buildings -------------------------------- */
 /** Approximate walking distance between two buildings (orthogonal paths). */
 export function buildingDistance(a: Building, b: Building) {
@@ -148,10 +197,10 @@ export function floorSummary(b: Building, level: number) {
   const lab = count(['lab'])
   const off = count(['office'])
   const srv = count(['service', 'hall', 'clinic', 'cafe', 'prayer', 'study', 'library'])
-  if (lec) parts.push(`${lec} ${lec <= 10 && lec > 2 ? 'قاعات' : 'قاعة'}`)
-  if (lab) parts.push(`${lab} ${lab <= 10 && lab > 2 ? 'معامل' : lab === 2 ? 'معملان' : 'معمل'}`)
-  if (off) parts.push(`${off} ${off <= 10 && off > 2 ? 'مكاتب' : off === 2 ? 'مكتبان' : 'مكتب'}`)
-  if (srv) parts.push(`${srv} مرافق وخدمات`)
+  if (lec) parts.push(plural(lec, ['قاعة', 'قاعتان', 'قاعات', 'قاعة']))
+  if (lab) parts.push(plural(lab, ['معمل', 'معملان', 'معامل', 'معملاً']))
+  if (off) parts.push(plural(off, ['مكتب', 'مكتبان', 'مكاتب', 'مكتباً']))
+  if (srv) parts.push(plural(srv, ['مرفق خدمي', 'مرفقان خدميان', 'مرافق خدمية', 'مرفقاً خدمياً']))
   return parts.join(' · ')
 }
 
@@ -203,7 +252,7 @@ export function roomContext(code: string, now = new Date()): RoomContext | null 
       kind: 'class',
       session: s,
       title: `${isToday ? 'محاضرتك اليوم هنا' : 'محاضرتك هنا'} — ${s.title} ${nb(fmtTime(t))}`,
-      detail: `${s.code} · ${days} · ${s.instructor}`,
+      detail: `${s.code} · ${days}`,
     }
   }
   return null
