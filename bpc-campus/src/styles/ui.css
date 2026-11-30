@@ -832,3 +832,22 @@
   padding: 10px var(--gutter) 12px;
   box-shadow: 0 -0.5px 0 var(--separator);
 }
+
+/* ------------------------------ Adaptive logo ----------------------------- */
+.bpc-logo .on-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bpc-logo.is-adaptive .on-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .bpc-logo.is-adaptive .on-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .bpc-logo.is-adaptive .on-light {
+  display: none;
+}
+:root[data-theme="dark"] .bpc-logo.is-adaptive .on-dark {
+  display: block;
+}

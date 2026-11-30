@@ -69,7 +69,7 @@ export function PresenterPanel({ compact }: { compact?: boolean }) {
   return (
     <aside className={['presenter', compact ? 'is-compact' : ''].join(' ')} aria-label="لوحة العرض">
       <div className="pr-brand">
-        <BpcLogo height={44} />
+        <BpcLogo height={44} adaptive={false} />
         <div>
           <div className="pr-name en">BPC CAMPUS</div>
           <div className="pr-sub">كليات بريدة | مرافقك الجامعي</div>

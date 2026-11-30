@@ -1,10 +1,12 @@
 /* ============================================================================
    CAMPUS MODEL — CONCEPTUAL LAYOUT (مخطط تصوري)
    ---------------------------------------------------------------------------
-   College and department NAMES are official (bpc.edu.sa). Building numbers,
-   positions, floor plans and room numbers are a CONCEPTUAL layout created for
-   this prototype: no official architectural plan was available. Every screen
-   that shows this data must say so (use <ConceptTag/>).
+   College and department NAMES are official (bpc.edu.sa). Building numbers
+   1 (Administration), 2 (Engineering & IT) and 3 (Pharmacy & Dentistry) match
+   the signs in official photos; the official site publishes no campus map,
+   so positions, other numbers, floor plans and room numbers are a CONCEPTUAL
+   layout created for this prototype. Every screen that shows this data must
+   say so (use <ConceptTag/>).
 
    Room code convention (concept): B F RR  →  building, floor, room
      2111 = Building 2 · First floor (الدور الأول) · Room 11

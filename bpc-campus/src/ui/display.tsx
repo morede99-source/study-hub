@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import type { Icon } from '@phosphor-icons/react'
 import { Info, SealCheck, Flask, Compass } from '@phosphor-icons/react'
-import logoUrl from '@/assets/bpc-logo-official.png'
+import logoUrl from '@/assets/bpc-logo-hd.png'
+import logoWhiteUrl from '@/assets/bpc-logo-hd-white.png'
 import { Pressable } from './Pressable'
 
 export type ToneName = 'blue' | 'gold' | 'slate' | 'green' | 'red' | 'orange' | 'teal' | 'indigo'
@@ -244,11 +245,23 @@ export function Pass({ children, tone: t = 'blue', onPress, className, style, ar
 }
 
 /* ---------------------------------- Logo ---------------------------------- */
-/** The official Buraydah Colleges logo (bpc.edu.sa). `mono` renders it white for dark grounds. */
-export function BpcLogo({ height = 40, mono, style }: { height?: number; mono?: boolean; style?: CSSProperties }) {
-  return <img src={logoUrl} alt="كليات بريدة — Buraydah Colleges" height={height} style={{ height, width: 'auto', filter: mono ? 'brightness(0) invert(1)' : undefined, ...style }} draggable={false} />
+/**
+ * The official Buraydah Colleges logo (HD artwork published on sis.bpc.edu.sa).
+ * `mono` forces the official white version (for dark/colored grounds).
+ * By default the logo adapts: colour in light theme, white in dark theme. Pass adaptive={false} to always show colour.
+ */
+export function BpcLogo({ height = 40, mono, adaptive = true, style }: { height?: number; mono?: boolean; adaptive?: boolean; style?: CSSProperties }) {
+  const common = { height, style: { height, width: 'auto', ...style }, draggable: false, alt: 'كليات بريدة — Buraydah Colleges' }
+  if (mono) return <img src={logoWhiteUrl} {...common} />
+  if (!adaptive) return <img src={logoUrl} {...common} />
+  return (
+    <span className="bpc-logo is-adaptive" style={{ display: 'inline-flex' }}>
+      <img src={logoUrl} className="on-light" {...common} />
+      <img src={logoWhiteUrl} className="on-dark" {...common} aria-hidden />
+    </span>
+  )
 }
-export { logoUrl }
+export { logoUrl, logoWhiteUrl }
 
 /* ------------------------------- Typing dots ------------------------------ */
 export function TypingDots() {
