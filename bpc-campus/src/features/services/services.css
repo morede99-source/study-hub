@@ -116,6 +116,28 @@
   max-width: 330px;
   font-family: var(--font-display);
 }
+.svc-hero-aka {
+  max-width: 320px;
+  margin-top: -2px;
+}
+.svc-hero-office {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+}
+.svc-hero-office svg {
+  color: var(--teal);
+}
+.svc-official-ref {
+  margin-top: -2px;
+}
 .svc-hero-parent {
   display: inline-flex;
   align-items: center;
@@ -239,6 +261,52 @@
 /* --------------------------------- Location ------------------------------- */
 .svc-loc {
   overflow: hidden;
+}
+.svc-loc-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 132px;
+  overflow: hidden;
+  background: var(--surface-3);
+  isolation: isolate;
+}
+.svc-loc-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.svc-loc-photo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 16, 22, 0) 40%, rgba(8, 16, 22, 0.72) 100%);
+}
+.svc-loc-photo-credit {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(8, 16, 22, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.svc-loc-photo-name {
+  position: absolute;
+  inset: auto 14px 10px 14px;
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--fs-subhead);
+  text-align: start;
 }
 .svc-loc-main {
   display: flex;
@@ -1119,7 +1187,7 @@
 }
 .svc-tr {
   display: grid;
-  grid-template-columns: 1.45fr 1fr 0.7fr;
+  grid-template-columns: var(--svc-cols, 1.45fr 1fr 0.7fr);
   gap: 8px;
   padding: 8px 12px;
   color: var(--ink);
@@ -1135,6 +1203,17 @@
 }
 .svc-tr span:last-child {
   text-align: end;
+}
+.svc-tr .svc-td-code {
+  text-align: start;
+  white-space: nowrap;
+}
+.svc-tr .svc-td-code bdi {
+  display: inline-block;
+}
+.svc-td-sep {
+  margin-inline: 4px;
+  color: var(--ink-3);
 }
 .svc-faq-src {
   display: flex;

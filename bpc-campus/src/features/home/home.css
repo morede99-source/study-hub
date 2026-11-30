@@ -877,6 +877,13 @@
   background: var(--surface);
   box-shadow: var(--shadow-1), inset 0 0 0 0.5px var(--separator-strong);
 }
+.hs-bar .search-field {
+  transition: box-shadow 0.2s ease;
+}
+.hs-bar.is-typing .search-field,
+.hs-bar .search-field:focus-within {
+  box-shadow: var(--shadow-1), inset 0 0 0 1.5px var(--tint);
+}
 .hs-bar .search-field input {
   font-size: 17px;
   width: 100%;
@@ -1000,6 +1007,27 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+.hs-best-link {
+  width: 100%;
+  text-align: start;
+  border-radius: 14px;
+}
+.hs-walk {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: var(--fs-footnote);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.hs-walk svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--tint);
+}
+.hs-walk b {
+  color: var(--ink);
 }
 .hs-best-title {
   font-family: var(--font-display);
@@ -1458,4 +1486,16 @@
 .hx-foot {
   text-align: center;
   padding: 4px 20px 0;
+}
+
+/* Notifications — first-open skeleton */
+.hn-skel {
+  pointer-events: none;
+}
+.hn-skel-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+  min-width: 0;
 }

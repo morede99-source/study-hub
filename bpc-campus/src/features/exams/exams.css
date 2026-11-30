@@ -378,6 +378,32 @@
   border-bottom: 0.5px solid var(--separator);
 }
 .ex-loc-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.ex-loc-walk {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.ex-loc-walk svg { color: var(--tint); flex: 0 0 auto; }
+.ex-loc-walk b { color: var(--ink); font-weight: 700; }
+.ex-loc-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+.ex-loc-photo img {
+  width: 76px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  display: block;
+}
 .ex-prep { display: flex; align-items: center; gap: 16px; }
 .ex-check { display: grid; color: var(--ink-4); flex: 0 0 auto; }
 .ex-check.is-on { color: var(--green); }
@@ -394,6 +420,27 @@
 .ex-topics-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ex-topics-chips .chip { background: var(--surface-2); }
 .card.ex-rules { padding: 2px 16px; }
+.ex-rules-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0 10px;
+  border-bottom: 0.5px solid var(--separator-strong);
+}
+.ex-final { overflow: hidden; }
+.ex-final-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; width: 100%; text-align: start; }
+.ex-final-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  color: var(--ink-2);
+  flex: 0 0 auto;
+}
+.ex-final-body { padding: 0 16px 2px; border-top: 0.5px solid var(--separator-strong); }
 .ex-rule { display: flex; gap: 12px; padding: 14px 0; border-bottom: 0.5px solid var(--separator-strong); }
 .ex-rule:last-child { border-bottom: 0; }
 .ex-rule-n {
@@ -460,41 +507,114 @@
 .ex-sheet .list-group { background: var(--surface-2); box-shadow: none; }
 
 /* ------------------------------ Pre-check --------------------------------- */
-.ex-pc-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-top: 4px; }
+.ex-pc-pass { padding: 16px 16px 14px; }
+.ex-pc-pass-row { display: flex; align-items: flex-start; gap: 12px; }
 .ex-pc-lock {
-  width: 78px;
-  height: 78px;
-  border-radius: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
-  background: var(--pass-night);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--gold-bright);
-  box-shadow: var(--shadow-pass);
-  margin-bottom: 6px;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  flex: 0 0 auto;
 }
-.ex-pc-exam { display: flex; align-items: center; gap: 12px; }
-.ex-pc-exam-stats {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: 12.5px;
-  color: var(--ink-2);
+.ex-pc-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+.ex-pc-facts {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
   white-space: nowrap;
-  padding-inline-start: 12px;
-  border-inline-start: 0.5px solid var(--separator-strong);
 }
-.ex-pc-exam-stats b { font-size: 16px; color: var(--ink); }
-.ex-pc-state { display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto; }
+.ex-pc-facts b { font-size: 15px; font-weight: 700; color: #fff; }
+.card.ex-pc-checkcard { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.ex-pc-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ex-pc-count.is-done { background: var(--green-soft); color: var(--green); }
+.ex-pc-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ex-pc-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: var(--fill);
+  transition: background 0.25s ease;
+}
+.ex-pc-check.is-done { background: var(--green-soft); }
+.ex-pc-check-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink-2);
+  flex: 0 0 auto;
+}
+.ex-pc-check.is-done .ex-pc-check-icon { color: var(--green); }
+.ex-pc-check-t { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.ex-pc-check-v { display: block; font-size: 11px; color: var(--ink-3); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-pc-state { display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 auto; }
 .ex-pc-state.is-done { color: var(--green); }
 .ex-pc-state.is-run { color: var(--tint); }
-.ex-pc-wait { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--fill-3); }
+.ex-pc-wait { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--fill-3); }
 .ex-proctor { display: flex; align-items: center; gap: 12px; }
 .ex-proctor-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); flex: 0 0 auto; }
-.ex-proctor-dot.is-green { background: var(--green-soft); }
-.ex-proctor-dot.is-orange { background: var(--orange-soft); }
-.ex-proctor-dot.is-red { background: var(--red-soft); }
-.ex-pledge-note { display: block; font-size: 12px; line-height: 1.65; }
+.ex-proctor-dot.is-green { background: var(--green-soft); color: var(--green); }
+.ex-proctor-dot.is-orange { background: var(--orange-soft); color: var(--orange); }
+.ex-proctor-dot.is-red { background: var(--red-soft); color: var(--red); }
+.ex-pc-explain { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 4px; line-height: 1.6; }
+.ex-pc-explain b { color: var(--ink); }
+.ex-pc-pledge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--fill);
+  transition: background 0.2s ease;
+}
+.ex-pc-pledge.is-on { background: var(--tint-soft); }
+.ex-pc-pledge-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+.ex-pc-pledge.is-on .ex-pc-pledge-icon { color: var(--tint); }
+.ex-pc-pledge-text { font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+.ex-pledge-note { display: block; padding: 0 4px; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
 .ex-pledge-note .prov-tag { margin-inline-end: 4px; }
+.ex-pledge-ref { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-3); }
 
 /* ------------------------------- Activation ------------------------------- */
 .exa {
@@ -934,6 +1054,13 @@
 .exad-clock-num { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.12; color: #fff; text-align: start; }
 .exad-clock-num[dir='ltr'] { text-align: end; }
 .exad-clock-sub { font-size: 12.5px; color: rgba(255, 255, 255, 0.7); }
+.exad-live-cta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 14px; }
+.exad-live-cta .btn-gold {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold-bright) 88%, black), color-mix(in srgb, var(--gold-bright) 70%, black));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -8px color-mix(in srgb, var(--gold) 70%, transparent);
+  font-weight: 700;
+}
+.exad-live-cta-note { font-size: 11.5px; color: rgba(255, 255, 255, 0.66); text-align: center; line-height: 1.4; }
 .exad-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--green); }
 .exad-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: exBlink 1.6s ease-in-out infinite; }
 .exad-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

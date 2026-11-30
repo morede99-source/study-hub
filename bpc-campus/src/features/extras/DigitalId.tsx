@@ -4,6 +4,7 @@ import { ArrowsClockwise, Info, Package, SunDim, Sun, Warning, Wallet, X, FirstA
 import { nav } from '@/app/store'
 import { BpcLogo, BrandArc, BookStroke, Pressable, Toggle, useNow } from '@/ui'
 import { STUDENT } from '@/data/student'
+import { levelName, placeById } from '@/data/campus'
 import { ID_QR_TEXT, ID_VALID_UNTIL, LIB_OFFICIAL } from './data'
 import { Barcode39, PassTag, QR, useLightStatusBar } from './parts'
 
@@ -21,6 +22,7 @@ export function DigitalIdScreen() {
   const [zoom, setZoom] = useState(false)
   const now = useNow(1000)
   const qrText = ID_QR_TEXT(STUDENT.id)
+  const clinic = placeById('clinic')
 
   const info = () =>
     nav.alert({
@@ -113,7 +115,7 @@ export function DigitalIdScreen() {
               <div className="xt-id-fields">
                 <div>
                   <span>الكلية</span>
-                  <b>الهندسة وتكنولوجيا المعلومات</b>
+                  <b>{STUDENT.college.replace(/^كلية\s+/, '')}</b>
                 </div>
                 <div>
                   <span>البرنامج</span>
@@ -188,7 +190,7 @@ export function DigitalIdScreen() {
                   <FirstAidKit size={17} weight="duotone" />
                   <div className="grow">
                     <b>العيادة الطبية</b>
-                    <span>مبنى 7 — الدور الأرضي · 7003</span>
+                    <span>{clinic ? `مبنى ${clinic.building} — ${levelName(clinic.level)} · ${clinic.room}` : 'مبنى الخدمات الطلابية'}</span>
                   </div>
                   <PassTag kind="concept">تصوري</PassTag>
                 </div>

@@ -6,6 +6,7 @@ import { nav, setFlag, store, uid, useFlag } from '@/app/store'
 import { Badge, Button, Chip, ConceptTag, DemoTag, IconTile, Pressable, SegmentedControl, Toggle } from '@/ui'
 import { addDays, fmtDayMonth, fmtTime, fmtWeekday, startOfDay } from '@/lib/time'
 import { STUDENT } from '@/data/student'
+import { plural } from '@/lib/arabic'
 import { FLAG, deptById, makeRef, type Booking, type LetterRequest } from './data'
 
 const WD_SHORT = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
@@ -76,13 +77,7 @@ export function BookingSheet() {
         <div className="grow">
           <div className="t-headline">{dept.short}</div>
           <div className="t-footnote ink-2">
-            {dept.withAdvisor ? (
-              <>
-                مع مرشدك الأكاديمي: <span className="w6">{STUDENT.advisor}</span>
-              </>
-            ) : (
-              'موعد مع أحد موظفي الإدارة'
-            )}
+            {dept.withAdvisor ? 'موعد مع مرشدك الأكاديمي' : 'موعد مع أحد موظفي الإدارة'}
           </div>
         </div>
         <DemoTag label="مواعيد تجريبية" />
@@ -140,7 +135,7 @@ export function BookingSheet() {
       <section className="svc-sheet-sec">
         <div className="row between">
           <div className="svc-sheet-label">الوقت</div>
-          <span className="t-caption ink-3">{free ? `${free} مواعيد متاحة` : 'لا توجد مواعيد متاحة'}</span>
+          <span className="t-caption ink-3">{free ? plural(free, ['موعد واحد متاح', 'موعدان متاحان', 'مواعيد متاحة', 'موعداً متاحاً']) : 'لا توجد مواعيد متاحة'}</span>
         </div>
         <motion.div key={dayIdx} className="svc-slots" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
           {slots.map((s) => (

@@ -11,6 +11,15 @@ import { STUDENT } from '@/data/student'
 import { fmtDayMonth, fmtFull, fmtRelative, fmtTime, fmtWeekday } from '@/lib/time'
 import { DateBadge, QR, fadeUp } from './parts'
 import { daysFrom, daysWord } from './data'
+import { plural } from '@/lib/arabic'
+
+/* ------------------------------ Arabic counts ----------------------------- */
+const seatsAvail = (n: number) => plural(n, ['مقعد واحد متاح', 'مقعدان متاحان', 'مقاعد متاحة', 'مقعداً متاحاً'])
+const seatsLeftText = (n: number) => plural(n, ['مقعد واحد متبقٍّ', 'مقعدان متبقيان', 'مقاعد متبقية', 'مقعداً متبقياً'])
+/** the word after a big standalone number */
+const seatsLeftWord = (n: number) => (n === 1 ? 'مقعد متبقٍّ' : n === 2 ? 'مقعدان متبقيان' : n % 100 >= 3 && n % 100 <= 10 ? 'مقاعد متبقية' : 'مقعداً متبقياً')
+const lastSeats = (n: number) => (n === 1 ? 'آخر مقعد' : n === 2 ? 'آخر مقعدين' : `آخر ${n} مقاعد`)
+const registeredText = (n: number) => plural(n, ['مسجّل واحد', 'مسجّلان', 'مسجّلين', 'مسجّلاً'])
 
 /* ============================================================================
    EVENTS — campus events list + detail. Events are DEMO data (data/campuslife).
@@ -34,7 +43,7 @@ export function eventPlace(ev: CampusEvent): { title: string; sub: string; go: (
     const b = r ? buildingByNumber(r.building) : undefined
     return {
       title: r && r.kind !== 'lecture' ? `${r.name} · ${ev.room}` : `القاعة ${ev.room}`,
-      sub: b && r ? `مبنى ${b.number} — ${b.short} · ${levelName(r.level)}` : 'الحرم الجامعي',
+      sub: b && r ? `مبنى ${b.number} — ${b.short.replace(/^مبنى\s+/, '')} · ${levelName(r.level)}` : 'الحرم الجامعي',
       go: () => nav.go('map', 'room', { code: ev.room }),
     }
   }
@@ -42,10 +51,14 @@ export function eventPlace(ev: CampusEvent): { title: string; sub: string; go: (
   const b = p ? buildingByNumber(p.building) : undefined
   return {
     title: p ? p.name : 'الحرم الجامعي',
-    sub: b && p ? `مبنى ${b.number} — ${b.short} · ${levelName(p.level)}${p.room ? ` · ${p.room}` : ''}` : 'الحرم الجامعي',
+    sub: b && p ? `مبنى ${b.number} — ${b.short.replace(/^مبنى\s+/, '')} · ${levelName(p.level)}${p.room ? ` · ${p.room}` : ''}` : 'الحرم الجامعي',
     go: () => (p ? nav.go('map', 'place', { id: p.id }) : nav.go('map')),
   }
 }
+
+/** One name per unit across the app (the career office's official name is «قسم التخطيط المهني والتوجيه»). */
+const ORG_ALIAS: Record<string, string> = { 'الإرشاد المهني والتدريب': 'قسم التخطيط المهني والتوجيه' }
+export const organizerName = (o: string) => ORG_ALIAS[o] ?? o
 
 export function seatsLeft(ev: CampusEvent, mine: boolean) {
   return Math.max(0, ev.seats - ev.registered - (mine ? 1 : 0))
@@ -98,7 +111,7 @@ export function EventsScreen() {
   ].filter((g) => g.items.length)
 
   return (
-    <Screen title="الفعاليات" subtitle={`${events.length} فعاليات قادمة في الحرم الجامعي${reg.length ? ` · مسجّل في ${reg.length}` : ''}`}>
+    <Screen title="الفعاليات" subtitle={`${plural(events.length, ['فعالية واحدة قادمة', 'فعاليتان قادمتان', 'فعاليات قادمة', 'فعاليةً قادمة'])} في الحرم الجامعي${reg.length ? ` · مسجّل في ${plural(reg.length, ['فعالية', 'فعاليتين', 'فعاليات', 'فعالية'])}` : ''}`}>
       <div className="hscroll xt-chips" style={{ marginTop: -6, marginBottom: -4 }}>
         <Chip selected={cat === 'all'} onPress={() => setCat('all')}>
           الكل
@@ -190,7 +203,7 @@ function Featured({ ev, reg }: { ev: CampusEvent; reg: string[] }) {
             <motion.span initial={{ width: 0 }} animate={{ width: `${(taken / ev.seats) * 100}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
           </div>
           <span className="num">
-            {left} مقعداً متبقياً من {ev.seats}
+            {left === 0 ? 'اكتمل العدد' : `${seatsLeftText(left)} من ${ev.seats}`}
           </span>
         </div>
         <div className="row" style={{ gap: 8, marginTop: 14 }}>
@@ -247,7 +260,7 @@ function EventRow({ ev, reg }: { ev: CampusEvent; reg: string[] }) {
       <div className="xt-ev-row-foot">
         <span className={['xt-ev-seats t-caption w6', left <= 5 ? 'c-orange' : 'ink-3'].join(' ')}>
           <UsersThree size={14} weight="bold" />
-          {left === 0 ? 'اكتمل العدد' : left <= 5 ? `آخر ${left} مقاعد` : `${left} مقعداً متاحاً`}
+          {left === 0 ? 'اكتمل العدد' : left <= 5 ? lastSeats(left) : seatsAvail(left)}
         </span>
         <Pressable feedback="scale" className={['xt-ev-reg', mine ? 'is-on' : ''].join(' ')} onPress={() => toggleRegistration(ev, reg)} aria-pressed={mine} aria-label={mine ? 'إلغاء التسجيل' : 'تسجيل'}>
           {mine ? <Check size={14} weight="bold" /> : null}
@@ -320,7 +333,7 @@ export function EventDetailScreen() {
         <ListGroup>
           <ListRow icon={CalendarBlank} tone="blue" title={fmtFull(ev.start)} subtitle={`${fmtTime(ev.start)} – ${fmtTime(ev.end)}`} onPress={() => addToCalendar(ev)} accessory={<CalendarPlus size={18} className="c-tint" />} chevron={false} />
           <ListRow icon={MapPin} tone="teal" title={place.title} subtitle={place.sub} accessory={<ConceptTag label="تصوري" />} onPress={place.go} />
-          <ListRow icon={Buildings} tone="indigo" title={ev.organizer} subtitle="الجهة المنظمة" />
+          <ListRow icon={Buildings} tone="indigo" title={organizerName(ev.organizer)} subtitle="الجهة المنظمة" />
         </ListGroup>
       </motion.div>
 
@@ -341,10 +354,10 @@ export function EventDetailScreen() {
               <div className="t-title2 num" style={{ color: left <= 5 ? 'var(--orange)' : 'var(--ink)' }}>
                 {left}
               </div>
-              <div className="t-footnote ink-3">{left === 0 ? 'اكتمل العدد' : 'مقعداً متبقياً'}</div>
+              <div className="t-footnote ink-3">{left === 0 ? 'اكتمل العدد' : seatsLeftWord(left)}</div>
             </div>
             <div className="t-footnote ink-2 num" style={{ textAlign: 'end' }}>
-              {taken} مسجلاً من {ev.seats}
+              {registeredText(taken)} من {ev.seats}
             </div>
           </div>
           <div style={{ marginTop: 12 }}>

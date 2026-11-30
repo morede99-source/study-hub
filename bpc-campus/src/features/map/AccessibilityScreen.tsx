@@ -33,7 +33,7 @@ export function AccessibilityScreen() {
       </motion.div>
 
       <ListGroup>
-        <ListRow icon={Path} tone="teal" title="جرّب: مسار ميسّر إلى القاعة 2111" subtitle="مبنى 2 · الدور الأول — عبر المصعد" onPress={() => nav.push('room', { code: '2111' })} />
+        <ListRow icon={Path} tone="teal" title="جرّب: مسار ميسّر إلى القاعة 2111" subtitle="مبنى 2 · الدور الأول — عبر المصعد" onPress={() => nav.push('room', { code: '2111', accessible: true })} />
       </ListGroup>
 
       <section className="mp-col" style={{ gap: 10 }}>

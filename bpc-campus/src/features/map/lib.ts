@@ -81,9 +81,9 @@ export function numberProvenance(b: Building): { official: boolean; note: string
     case 3:
       return { official: true, note: 'الرقم 3 مذكور في صفحات الكلية وظاهر على لوحة المبنى في الصور الرسمية.' }
     case 4:
-      return { official: false, note: 'رقم تصوري: المصادر الرسمية متعارضة؛ صفحة الكلية تذكر «مبنى رقم 4»، بينما تذكر صفحات أقسامها ولوحة المبنى الرقم 5.' }
+      return { official: false, note: 'المصادر الرسمية متعارضة: صفحة الكلية تذكر «مبنى رقم 4»، بينما تذكر صفحات أقسامها ولوحة المبنى الرقم 5.' }
     case 5:
-      return { official: false, note: 'رقم تصوري: صفحات الكلية تذكر «مبنى رقم 5»، لكن صفحات أقسام العلوم الطبية التطبيقية تذكر الرقم نفسه؛ بانتظار تأكيد رسمي.' }
+      return { official: false, note: 'صفحات الكلية تذكر «مبنى رقم 5»، وتذكر صفحات أقسام العلوم الطبية التطبيقية الرقم نفسه؛ بانتظار تأكيد رسمي.' }
     default:
       return { official: false, note: 'رقم المبنى وموقعه تصوريان لأغراض العرض.' }
   }
@@ -197,10 +197,10 @@ export function floorSummary(b: Building, level: number) {
   const lab = count(['lab'])
   const off = count(['office'])
   const srv = count(['service', 'hall', 'clinic', 'cafe', 'prayer', 'study', 'library'])
-  if (lec) parts.push(plural(lec, ['قاعة', 'قاعتان', 'قاعات', 'قاعة']))
-  if (lab) parts.push(plural(lab, ['معمل', 'معملان', 'معامل', 'معملاً']))
-  if (off) parts.push(plural(off, ['مكتب', 'مكتبان', 'مكاتب', 'مكتباً']))
-  if (srv) parts.push(plural(srv, ['مرفق خدمي', 'مرفقان خدميان', 'مرافق خدمية', 'مرفقاً خدمياً']))
+  if (lec) parts.push(plural(lec, ['قاعة واحدة', 'قاعتان', 'قاعات', 'قاعة']))
+  if (lab) parts.push(plural(lab, ['معمل واحد', 'معملان', 'معامل', 'معملاً']))
+  if (off) parts.push(plural(off, ['مكتب واحد', 'مكتبان', 'مكاتب', 'مكتباً']))
+  if (srv) parts.push(plural(srv, ['مرفق خدمي واحد', 'مرفقان خدميان', 'مرافق خدمية', 'مرفقاً خدمياً']))
   return parts.join(' · ')
 }
 

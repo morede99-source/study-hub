@@ -30,9 +30,13 @@ import { nav } from '@/app/store'
 import { useParams } from '@/app/route'
 import { CampusMapSVG, fitViewBox, roofCenter } from '@/components/CampusMap'
 import { buildingById, directionsToBuilding, levelShort, type Building } from '@/data/campus'
-import { Button, Card, ConceptTag, DemoTag, EmptyState, IconButton, ListGroup, ListRow, OfficialTag, Screen, SectionHeader } from '@/ui'
+import { BUILDING_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
+import { Button, Card, ConceptTag, DemoTag, EmptyState, IconButton, ListGroup, ListRow, OfficialTag, Pressable, Screen, SectionHeader } from '@/ui'
 import { ActionRow, BuildingBadge, ConceptNote, StatStrip, StepList, shareLocation, toneCss } from './parts'
-import { DEPARTMENT_IDS, fmtMeters, floorHighlights, floorSummary, nearbyBuildings, placesIn, walkSteps } from './lib'
+import { DEPARTMENT_IDS, ROUTE_ORIGIN, fmtMeters, floorHighlights, floorSummary, nameIsOfficial, nearbyBuildings, numberProvenance, placesIn, walkSteps } from './lib'
+
+/** Crop of each official photo so the façade sign stays in frame. */
+const PHOTO_POS: Record<string, string> = { b1: '50% 22%', b2: '50% 30%', b3: '50% 52%', b6: '50% 60%' }
 
 const FAC_ICON: [RegExp, Icon][] = [
   [/مصعد/, Elevator],
@@ -68,11 +72,19 @@ function BuildingView({ b }: { b: Building }) {
   const routeRef = useRef<HTMLDivElement>(null)
   const places = placesIn(b)
   const isCollege = b.kind === 'college'
+  const prov = numberProvenance(b)
+  const nameOfficial = nameIsOfficial(b)
+  const photo = BUILDING_PHOTOS[b.id]
   const color = toneCss(b.tone)
   const heroVb = useMemo(() => {
     const c = roofCenter(b, 1.6)
     return fitViewBox([{ x: b.fp.x, y: b.fp.y }, { x: b.fp.x + b.fp.w, y: b.fp.y + b.fp.d }, c], 80, 361 / 232, 400)
   }, [b])
+  const insetVb = useMemo(() => {
+    const c = roofCenter(b, 1)
+    return fitViewBox([{ x: b.fp.x, y: b.fp.y }, { x: b.fp.x + b.fp.w, y: b.fp.y + b.fp.d }, c], 90, 104 / 78, 440)
+  }, [b])
+  const openInMap = () => nav.go('map', 'map', { focus: b.id, _n: Date.now() })
   const steps = useMemo(() => walkSteps(r.campus, `وصلت إلى المدخل الرئيسي لمبنى ${b.number}`), [r, b.number])
 
   const openRoute = () => {
@@ -82,17 +94,30 @@ function BuildingView({ b }: { b: Building }) {
 
   return (
     <Screen title={`مبنى ${b.number}`} compact trailing={<IconButton icon={ShareNetwork} label="مشاركة" onPress={() => shareLocation(`مبنى ${b.number} — ${b.name}`)} />}>
-      {/* hero: focused 3D mini map */}
-      <div className="mp-bhero" style={{ ['--c' as any]: color }}>
-        <CampusMapSVG viewBox={heroVb} selected={b.id} dim depth={1.6} labels="numbers" north={false} />
-        <div className="mp-bhero-fade" />
-        <div className="mp-bhero-tag">
-          <ConceptTag />
+      {photo ? (
+        /* hero: official photo of the building + its place on the (conceptual) map */
+        <motion.div className="mp-bphoto" initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+          <img className="mp-bphoto-img" src={photo} alt={`صورة رسمية لـ${b.short === b.name ? b.name : `مبنى ${b.number} — ${b.name}`}`} style={{ objectPosition: PHOTO_POS[b.id] ?? '50% 50%' }} draggable={false} />
+          <div className="mp-bphoto-shade" aria-hidden />
+          <span className="mp-bphoto-credit">{PHOTO_CREDIT}</span>
+          <Pressable feedback="scale" className="mp-bphoto-map" onPress={openInMap} aria-label="عرض المبنى في الخريطة">
+            <CampusMapSVG viewBox={insetVb} selected={b.id} dim depth={1} labels="numbers" north={false} />
+            <span className="mp-bphoto-map-label">الخريطة</span>
+          </Pressable>
+        </motion.div>
+      ) : (
+        /* hero: focused 3D mini map */
+        <div className="mp-bhero" style={{ ['--c' as any]: color }}>
+          <CampusMapSVG viewBox={heroVb} selected={b.id} dim depth={1.6} labels="numbers" north={false} />
+          <div className="mp-bhero-fade" />
+          <div className="mp-bhero-tag">
+            <ConceptTag />
+          </div>
+          <button className="mp-bhero-open" onClick={openInMap}>
+            عرض في الخريطة
+          </button>
         </div>
-        <button className="mp-bhero-open" onClick={() => nav.go('map', 'map', { focus: b.id, _n: Date.now() })}>
-          عرض في الخريطة
-        </button>
-      </div>
+      )}
 
       <div className="mp-btitle">
         <BuildingBadge b={b} size={56} />
@@ -101,7 +126,7 @@ function BuildingView({ b }: { b: Building }) {
             <span className="t-footnote w7" style={{ color }}>
               مبنى رقم {b.number}
             </span>
-            {isCollege ? <OfficialTag compact source="bpc.edu.sa — صفحات الكليات" /> : <ConceptTag label="رقم تصوري" />}
+            {prov.official ? <OfficialTag compact source={prov.note} /> : <ConceptTag label="رقم تصوري" />}
           </div>
           <h1 className="t-title1 mp-btitle-name">{b.name}</h1>
           <div className="en t-footnote ink-3">{b.nameEn}</div>
@@ -119,26 +144,32 @@ function BuildingView({ b }: { b: Building }) {
       <StatStrip
         items={[
           { label: 'الأدوار', value: b.levels, hint: b.floors.map((f) => levelShort(f.level)).join(' · ') },
-          { label: 'المسافة', value: fmtMeters(r.meters), hint: <DemoTag label="تقديري" /> },
-          { label: 'سيراً', value: `${r.minutes} د`, hint: 'من موقعك' },
+          { label: 'إلى المدخل', value: fmtMeters(r.meters), hint: ROUTE_ORIGIN },
+          { label: 'سيراً', value: `${r.minutes} د`, hint: <DemoTag label="تقديري" /> },
         ]}
       />
 
       <Card>
         <div className="t-callout">{b.summary}</div>
-        {isCollege && (
-          <div className="mp-card-foot">
-            <OfficialTag source="bpc.edu.sa" />
-            <span className="t-footnote ink-3">اسم الكلية ورقم المبنى كما في صفحة الكلية</span>
+        <div className="mp-card-foot mp-prov">
+          {nameOfficial && (
+            <div className="mp-prov-row">
+              <OfficialTag compact source="bpc.edu.sa" />
+              <span className="t-footnote ink-2">{isCollege ? 'اسم الكلية' : 'اسم المرفق'} كما في الموقع الرسمي bpc.edu.sa.</span>
+            </div>
+          )}
+          <div className="mp-prov-row">
+            {prov.official ? <OfficialTag compact source="bpc.edu.sa — صور المباني" /> : <ConceptTag label="رقم تصوري" />}
+            <span className="t-footnote ink-2">{prov.note}</span>
           </div>
-        )}
+        </div>
       </Card>
 
       {/* inline directions */}
       <AnimatePresence initial={false}>
         {showRoute && (
           <motion.section ref={routeRef} className="mp-col" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ scrollMarginTop: 100 }}>
-            <SectionHeader title="الاتجاهات" sub={`من ${'مواقف الطلاب (P1)'} · ${r.minutes} د · ${fmtMeters(r.meters)}`} />
+            <SectionHeader title="الاتجاهات" sub={`${ROUTE_ORIGIN} · ${r.minutes} د · ${fmtMeters(r.meters)}`} />
             <div className="mp-mini" style={{ height: 210 }}>
               <CampusMapSVG viewBox={fitViewBox(r.campus, 44, 361 / 210, 240)} route={r.campus} selected={b.id} dim youAreHere labels="full" north={false} />
               <div className="mp-mini-tag">
@@ -187,7 +218,7 @@ function BuildingView({ b }: { b: Building }) {
 
       {isCollege && (
         <ListGroup>
-          <ListRow icon={GraduationCap} tone="blue" title="البرامج الأكاديمية" subtitle="برامج الكليات المعتمدة وخططها الدراسية" onPress={() => nav.push('programs')} />
+          <ListRow icon={GraduationCap} tone="blue" title="البرامج الأكاديمية" subtitle="برامج الكلية وخططها الدراسية" onPress={() => nav.push('programs')} />
         </ListGroup>
       )}
 

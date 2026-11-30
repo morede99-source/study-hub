@@ -25,6 +25,8 @@ export const SRC = {
   conduct: { title: 'قواعد السلوك والانضباط الطلابي', url: 'https://www.bpc.edu.sa/pdf_docs/arts/rules_of_conduct.pdf' },
   cePlan: { title: 'منهج برنامج هندسة الحاسب (162 ساعة)', url: 'https://www.bpc.edu.sa/pdf_docs/eit/eit_program_curriculum.pdf' },
   colleges: { title: 'كليات بريدة الأهلية — الكليات', url: 'https://www.bpc.edu.sa/ar/colleges_arabic' },
+  cyber: { title: 'برنامج الأمن السيبراني — كلية الهندسة وتقنية المعلومات', url: 'https://www.bpc.edu.sa/ar/colleges_arabic/eitcollege_arabic/eit_ar_csec' },
+  creation: { title: 'النشأة — مباني الكليات', url: 'https://www.bpc.edu.sa/ar/about_arabic/creation_arabic' },
 } satisfies Record<string, OfficialSource>
 
 /* ------------------------------ Programs 1448 ----------------------------- */
@@ -38,11 +40,19 @@ export interface OfficialProgram {
   /** minimum admission (high school % / achievement / aptitude). null = not required */
   min?: { hs: string; tahsili: string | null; qudrat: string }
   note?: string
+  /** the only accreditation-type statement published (NCA alignment — research/programs.md A1) */
+  alignment?: string
 }
 
 export interface OfficialCollege {
   id: CollegeId
-  building: number // official «مبنى رقم N» from the college address block
+  /** building number on the campus map */
+  building: number
+  /** true only where the number is confirmed by the official building signage (1, 2, 3 — research/campus.md).
+   *  AMS is «مبنى رقم 4» on its college page but 5 on its department pages and façade sign (conflict);
+   *  everything from 4 up is shown as conceptual. */
+  buildingOfficial: boolean
+  buildingNote?: string
   buildingId: string
   page: string
   name: string
@@ -59,14 +69,15 @@ export const COLLEGES: OfficialCollege[] = [
   {
     id: 'eit',
     building: 2,
+    buildingOfficial: true,
     buildingId: 'b2',
     page: 'https://www.bpc.edu.sa/ar/colleges_arabic/eitcollege_arabic',
-    name: 'كلية الهندسة وتكنولوجيا المعلومات',
+    name: 'كلية الهندسة وتقنية المعلومات',
     nameEn: 'College of Engineering and Information Technology',
     qualification: 'ثانوية عامة [علمي / عام / مسار علوم الحاسب والهندسة] أو دبلوم في نفس المجال بشرط ألا تكون الثانوية شرعي',
     programs: [
       { name: 'هندسة الحاسب', nameEn: 'Computer Engineering', years: '5', gender: 'بنين / بنات', min: T('70%', '50%', '50%') },
-      { name: 'الأمن السيبراني', nameEn: 'Cybersecurity', years: '4', gender: 'بنين / بنات', min: T('70%', '50%', '50%') },
+      { name: 'الأمن السيبراني', nameEn: 'Cybersecurity', years: '4', gender: 'بنين / بنات', min: T('70%', '50%', '50%'), alignment: 'منحت الهيئة الوطنية للأمن السيبراني البرنامج التوافق الكامل مع الإطار السعودي للتعليم العالي في مجال الأمن السيبراني لمدة خمس سنوات تبدأ من 3/11/2024.' },
       { name: 'الهندسة المعمارية', nameEn: 'Architecture', years: '5', gender: 'بنين / بنات', min: T('70%', '50%', '50%') },
       { name: 'الهندسة الكهربائية — هندسة القوى الكهربائية', nameEn: 'Electrical Power Engineering', years: '5', gender: 'بنين فقط', min: T('70%', '50%', '50%') },
       { name: 'الهندسة الكهربائية — الاتصالات والإلكترونيات', nameEn: 'Communications & Electronics', years: '5', gender: 'بنات فقط', min: T('70%', '50%', '50%') },
@@ -77,6 +88,7 @@ export const COLLEGES: OfficialCollege[] = [
   {
     id: 'pd',
     building: 3,
+    buildingOfficial: true,
     buildingId: 'b3',
     page: 'https://www.bpc.edu.sa/ar/colleges_arabic/pdcollege_arabic',
     name: 'كلية الصيدلة وطب الأسنان',
@@ -98,6 +110,8 @@ export const COLLEGES: OfficialCollege[] = [
   {
     id: 'ams',
     building: 4,
+    buildingOfficial: false,
+    buildingNote: 'رقم المبنى غير مؤكد: صفحة الكلية تذكر «مبنى رقم 4» وصفحات الأقسام ولوحة المبنى تذكر 5.',
     buildingId: 'b4',
     page: 'https://www.bpc.edu.sa/ar/colleges_arabic/ams_college_arabic',
     name: 'كلية العلوم الطبية التطبيقية',
@@ -113,6 +127,7 @@ export const COLLEGES: OfficialCollege[] = [
   {
     id: 'arts',
     building: 5,
+    buildingOfficial: false,
     buildingId: 'b5',
     page: 'https://www.bpc.edu.sa/ar/colleges_arabic/arts_ar_college',
     name: 'كلية العلوم الإدارية والإنسانية',
@@ -153,13 +168,14 @@ export interface OfficialContact {
 }
 
 export const CONTACTS = {
-  main: { kind: 'phone', label: 'هاتف الكليات', value: '0163800085', source: SRC.contact },
+  main: { kind: 'phone', label: 'هاتف الكليات', value: '016 380 0085', source: SRC.contact },
   email: { kind: 'email', label: 'البريد الرسمي', value: 'info@bpc.edu.sa', source: SRC.contact },
-  whatsapp: { kind: 'whatsapp', label: 'واتساب', value: '0537836666', source: SRC.sis },
+  whatsapp: { kind: 'whatsapp', label: 'واتساب', value: '053 783 6666', source: SRC.sis },
   admissionsManager: { kind: 'phone', label: 'مدير القبول والتسجيل', value: '+966 59 259 7417', source: SRC.contact },
   admissionsEmail: { kind: 'email', label: 'إدارة القبول والمنح', value: 'adm.grants@bpc.edu.sa', source: SRC.admission },
-  eduAffairs: { kind: 'phone', label: 'الشؤون التعليمية — تحويلة 105', value: '063803334', source: SRC.eduAffairs },
-  library: { kind: 'phone', label: 'المكتبة المركزية — تحويلة 601', value: '063803334', source: SRC.library },
+  // published in the old form «063803334 تحويلة: 105 / 601» — shown in the Directory's normalised format
+  eduAffairs: { kind: 'phone', label: 'الشؤون التعليمية · تحويلة 105', value: '016 380 3334', source: SRC.eduAffairs },
+  library: { kind: 'phone', label: 'المكتبة المركزية · تحويلة 601', value: '016 380 3334', source: SRC.library },
   blackboard: { kind: 'web', label: 'منصة Blackboard', value: 'buraydah.blackboard.com', source: SRC.elearning },
   sis: { kind: 'web', label: 'بوابة الخدمات الإلكترونية', value: 'sis.bpc.edu.sa', source: SRC.sis },
 } satisfies Record<string, OfficialContact>
@@ -187,6 +203,12 @@ export const CALENDAR = {
     { label: 'آخر موعد للحذف والإضافة — الفصل الثاني', hijri: '1447/08/10', greg: '2026/01/29' },
     { label: 'الفصل الصيفي: بداية الدراسة والتسجيل والحذف والإضافة', hijri: '1448/01/13', greg: '2026/06/28' },
   ],
+  /** «موعد إعلان نتائج الاختبارات» in the last published calendar — for reference only */
+  previousResults: [
+    { label: 'إعلان نتائج الفصل الأول', hijri: '1447/07/22', greg: '2026/01/11' },
+    { label: 'إعلان نتائج الفصل الثاني', hijri: '1448/01/13', greg: '2026/06/28' },
+    { label: 'إعلان نتائج الفصل الصيفي', hijri: '1448/03/10', greg: '2026/08/23' },
+  ],
   previousExams: [
     { label: 'بداية الاختبارات النهائية — الفصل الأول', hijri: '1447/07/08', greg: '2025/12/28' },
     { label: 'نهاية الاختبارات النهائية — الفصل الأول', hijri: '1447/07/19', greg: '2026/01/08' },
@@ -198,14 +220,27 @@ export const CALENDAR = {
   registrationMode: 'يتم التسجيل إلكترونياً أو عن طريق القسم.',
 }
 
-export const EXAM_RULES = [
-  'لا يُسمح للطالب بدخول الاختبار النهائي بعد خروج أول طالب من الاختبار، ولا يُسمح له بالخروج قبل مضي نصف مدة الاختبار المعتمدة.',
+/** Official clauses that apply to EVERY exam (conduct rules: «في قاعة الاختبار أو المعامل وغيرها أيا كان نمط التعلم»). */
+export const EXAM_RULES_ALL = [
   'يُمنع إدخال مواد أو أجهزة ممنوعة إلى قاعة الاختبار، وأي محاولة غش أو مساعدة عليه تستوجب عقوبة تأديبية.',
   'التقيد بإرشادات المراقب في قاعة الاختبار وعدم الإخلال بالهدوء أثناء أداء الاختبار.',
+]
+/** Official clauses written for the FINAL exam (shown «للاطلاع» for midterms). */
+export const EXAM_RULES_FINAL = [
+  'لا يُسمح للطالب بدخول الاختبار النهائي بعد خروج أول طالب من الاختبار، ولا يُسمح له بالخروج قبل مضي نصف مدة الاختبار المعتمدة.',
   'الغائب عن الاختبار النهائي تكون درجته صفراً في اختبار المقرر، ويُحسب تقديره على أساس الأعمال الفصلية.',
-  'من تعذّر عليه الاختبار لعذر قهري يتقدم لمجلس الكلية بطلب اختبار بديل خلال أسبوعين من تاريخ الاختبار.',
+  'من تعذّر عليه الاختبار النهائي لعذر قهري يتقدم لمجلس الكلية بطلب اختبار بديل خلال أسبوعين من تاريخ الاختبار.',
 ]
 export const EXAM_DURATION_RULE = 'لا تتجاوز مدة الاختبار النهائي ثلاث ساعات للمقررات النظرية وأربع ساعات للمقررات العملية.'
+export const FINALS_RULE = 'تُعقد الاختبارات النهائية في الفترة المحددة وفق التقويم الأكاديمي المعتمد.'
+export const REMARK_RULE = 'يحق للطالب طلب إعادة تصحيح أوراق إجابته خلال خمسة عشر يوماً من تاريخ إعلان نتيجة الاختبار النهائي، ويُقدَّم الطلب لعميد الكلية.'
+
+/** Midterm guidance the prototype suggests — NOT official (no standalone «تعليمات الاختبارات» document is published). */
+export const MIDTERM_GUIDANCE = {
+  base: ['احضر إلى القاعة قبل موعد الاختبار بـ 15 دقيقة على الأقل.', 'أحضر بطاقتك الجامعية أو افتح البطاقة الرقمية في التطبيق.'],
+  digital: ['اشحن جهازك بنسبة 80% فأكثر وحدّث التطبيق قبل يوم الاختبار.', 'لا تغلق التطبيق حتى التسليم وإذن المراقب.'],
+  paper: ['أحضر أدوات الكتابة الخاصة بك، ولا تُدخل أوراقاً أو أجهزة إلا ما يسمح به المراقب.'],
+}
 
 export const ATTENDANCE_RULES = [
   'يُحرم الطالب من دخول الاختبار النهائي إذا قلّت نسبة حضوره عن 75% من غير عذر من إجمالي ساعات الاتصال للمقرر.',

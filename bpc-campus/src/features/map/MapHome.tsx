@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch'
 import {
   ArrowsIn,
@@ -40,7 +40,8 @@ import { KIND_META, groupResults, search, type SearchItem, type SearchKind } fro
 import { fmtTime } from '@/lib/time'
 import { Button, Chip, ConceptTag, DemoTag, IconTile, ListGroup, ListRow, OfficialTag, Pressable, SearchField } from '@/ui'
 import { ActionRow, BuildingBadge, ConceptNote, StepList, shareLocation, toneCss } from './parts'
-import { DEPARTMENT_IDS, fmtMeters, placesIn, routeToMosque, walkSteps } from './lib'
+import { DEPARTMENT_IDS, ROUTE_ORIGIN, floorsLabel, fmtMeters, metersWord, minutesWord, numberProvenance, placesIn, roomRouteSteps, routeToMosque, walkSteps } from './lib'
+import { plural } from '@/lib/arabic'
 
 /* ============================================================================
    MAP — tab root. Apple-Maps-style full-bleed illustrated campus with
@@ -575,13 +576,7 @@ export function MapHome() {
         <Pressable
           feedback="scale"
           className="mp-concept-pill"
-          onPress={() =>
-            nav.alert({
-              title: 'خريطة تصورية للحرم',
-              message: 'تخطيط تصوري لأغراض العرض — ليس مخططاً معمارياً رسمياً. أسماء الكليات والإدارات من الموقع الرسمي، وأرقام مباني الكليات (2 إلى 5) كما وردت في صفحات الكليات. أما مواقع المباني والأدوار وأرقام القاعات فتوضيحية.',
-              actions: [{ label: 'حسناً', style: 'primary' }],
-            })
-          }
+          onPress={() => nav.openSheet('mapAbout', { title: 'عن خريطة الحرم' })}
           aria-label="عن الخريطة التصورية"
         >
           <Compass size={13} weight="fill" />
@@ -727,7 +722,7 @@ function HomePane({ examRoom, examLabel, classRoom, classLabel, onBuilding }: { 
       <ListGroup header="مباني الحرم" action={<ConceptTag />}>
         {BUILDINGS.map((b) => {
           const r = directionsToBuilding(b)
-          return <ListRow key={b.id} leading={<BuildingBadge b={b} size={32} />} title={b.name} subtitle={`مبنى ${b.number} · ${b.levels === 2 ? 'دوران' : `${b.levels} أدوار`} · ${r.minutes} د سيراً`} onPress={() => onBuilding(b)} />
+          return <ListRow key={b.id} leading={<BuildingBadge b={b} size={32} />} title={b.name} subtitle={`مبنى ${b.number} · ${floorsLabel(b.levels)} · ${r.minutes} د سيراً`} onPress={() => onBuilding(b)} />
         })}
       </ListGroup>
 
@@ -778,7 +773,7 @@ function HomePane({ examRoom, examLabel, classRoom, classLabel, onBuilding }: { 
 function BuildingCard({ b, onClose, onDirections }: { b: Building; onClose: () => void; onDirections: () => void }) {
   const r = directionsToBuilding(b)
   const places = placesIn(b)
-  const isCollege = b.kind === 'college'
+  const prov = numberProvenance(b)
   return (
     <div className="mp-col">
       <PaneHeader
@@ -787,9 +782,9 @@ function BuildingCard({ b, onClose, onDirections }: { b: Building; onClose: () =
         sub={
           <span className="row wrap" style={{ gap: 6 }}>
             <span>
-              مبنى {b.number} · {b.levels === 2 ? 'دوران' : `${b.levels} أدوار`} · {fmtMeters(r.meters)}
+              مبنى {b.number} · {floorsLabel(b.levels)} · {fmtMeters(r.meters)} إلى المدخل
             </span>
-            {isCollege ? <OfficialTag compact source="bpc.edu.sa — صفحات الكليات" /> : <ConceptTag />}
+            {prov.official ? <OfficialTag compact source={prov.note} /> : <ConceptTag label="رقم تصوري" />}
           </span>
         }
         onClose={onClose}
@@ -844,16 +839,16 @@ function RouteCard({ route, accessible, onClose }: { route: RouteState; accessib
     }
     if (route.kind === 'room') {
       const d = directionsTo(route.code, { accessible })!
-      return { title: `القاعة ${route.code}`, full: `مبنى ${d.building.number} · ${d.floor.name}`, campus: d.campus, meters: d.totalMeters, minutes: d.minutes, dest: `المدخل الرئيسي لمبنى ${d.building.number}`, present: { code: route.code, accessible } }
+      return { title: `القاعة ${route.code}`, full: `مبنى ${d.building.number} · ${d.floor.name}`, campus: d.campus, meters: d.totalMeters, minutes: d.minutes, dest: `المدخل الرئيسي لمبنى ${d.building.number}`, present: { code: route.code, accessible }, steps: roomRouteSteps(d) }
     }
     const r = routeToMosque()
     return { title: 'جامع الكليات', full: 'الحرم الجامعي', campus: r.campus, meters: r.meters, minutes: r.minutes, dest: 'مدخل جامع الكليات', present: { place: 'mosque' } }
   }, [route, accessible])
-  const steps = useMemo(() => walkSteps(info.campus, `وصلت إلى ${info.dest}`), [info])
+  const steps = useMemo(() => ('steps' in info && info.steps ? info.steps : walkSteps(info.campus, `وصلت إلى ${info.dest}`)), [info])
   const eta = new Date(Date.now() + info.minutes * 60000)
   return (
     <div className="mp-col">
-      <PaneHeader title="مسار المشي" sub={<span className="row" style={{ gap: 6 }}>من موقعك الحالي <DemoTag label="تقديري" /></span>} onClose={onClose} />
+      <PaneHeader title="مسار المشي" sub={<span className="row" style={{ gap: 6 }}>{ROUTE_ORIGIN} <DemoTag label="تقديري" /></span>} onClose={onClose} />
       <div className="mp-route-card">
         <div className="mp-route-ends">
           <div className="mp-route-end">
@@ -876,12 +871,12 @@ function RouteCard({ route, accessible, onClose }: { route: RouteState; accessib
         <div className="mp-route-stats">
           <div>
             <span className="mp-route-big num">{info.minutes}</span>
-            <span className="t-footnote ink-2"> دقيقة</span>
+            <span className="t-footnote ink-2"> {minutesWord(info.minutes)}</span>
           </div>
           <div className="mp-route-sep" />
           <div>
             <span className="mp-route-big num">{info.meters}</span>
-            <span className="t-footnote ink-2"> متر</span>
+            <span className="t-footnote ink-2"> {metersWord(info.meters)}</span>
           </div>
           <div className="mp-route-sep" />
           <div>
@@ -1002,7 +997,7 @@ function categorySpec(c: Category): CategorySpec {
             </div>
             <ListGroup>
               {BUILDINGS.map((b) => (
-                <ListRow key={b.id} leading={<BuildingBadge b={b} size={30} />} title={`مبنى ${b.number} — ${b.short}`} subtitle={`${b.levels === 2 ? 'دوران' : `${b.levels} أدوار`} · بجوار الدرج في كل دور`} onPress={() => select(b)} />
+                <ListRow key={b.id} leading={<BuildingBadge b={b} size={30} />} title={`مبنى ${b.number} — ${b.short}`} subtitle={`${floorsLabel(b.levels)} · بجوار الدرج في كل دور`} onPress={() => select(b)} />
               ))}
             </ListGroup>
           </>
@@ -1026,7 +1021,7 @@ function categorySpec(c: Category): CategorySpec {
       return {
         highlight: [],
         pins: [
-          ...CAMPUS.parking.map((p) => ({ id: p.id, x: p.x + p.w / 2, y: p.y + p.d / 2 - 14, icon: Car, label: p.name.replace(/ \(P\d\)/, ''), color: 'var(--tint)', onPress: () => nav.toast({ title: p.name, body: `${p.stalls * 2} موقفاً تقريباً في المخطط التصوري.`, tone: 'info' }) })),
+          ...CAMPUS.parking.map((p) => ({ id: p.id, x: p.x + p.w / 2, y: p.y + p.d / 2 - 14, icon: Car, label: p.name.replace(/ \(P\d\)/, ''), color: 'var(--tint)', onPress: () => nav.toast({ title: p.name, body: `${plural(p.stalls * 2, ['موقف واحد', 'موقفان', 'مواقف', 'موقفاً'])} تقريباً في المخطط التصوري.`, tone: 'info' }) })),
           { id: 'acc-park', x: 236, y: 640, icon: Wheelchair, label: 'مواقف ذوي الإعاقة', color: 'var(--teal)', onPress: () => nav.push('accessibility') },
         ],
         list: () => (
@@ -1104,7 +1099,7 @@ function SearchResults({ groups, otherCount, query, onOpen }: { groups: ReturnTy
         <div className="t-subhead ink-2">جرّب رقم قاعة من 4 أرقام مثل 2111، أو اسم إدارة أو مبنى.</div>
         {otherCount > 0 && (
           <Button variant="tinted" size="sm" onPress={() => nav.go('home', 'search', { q: query })}>
-            عرض {otherCount} نتيجة في التطبيق
+            عرض {plural(otherCount, ['نتيجة واحدة', 'نتيجتين', 'نتائج', 'نتيجة'])} في التطبيق
           </Button>
         )}
       </div>
@@ -1120,7 +1115,7 @@ function SearchResults({ groups, otherCount, query, onOpen }: { groups: ReturnTy
       ))}
       {otherCount > 0 && (
         <ListGroup>
-          <ListRow icon={MagnifyingGlass} tone="slate" title={`ابحث عن «${query}» في كل التطبيق`} subtitle={`${otherCount} نتيجة أخرى: مقررات، خدمات، فعاليات…`} onPress={() => nav.go('home', 'search', { q: query })} />
+          <ListRow icon={MagnifyingGlass} tone="slate" title={`ابحث عن «${query}» في كل التطبيق`} subtitle={`${plural(otherCount, ['نتيجة أخرى', 'نتيجتان أخريان', 'نتائج أخرى', 'نتيجة أخرى'])}: مقررات، خدمات، فعاليات…`} onPress={() => nav.go('home', 'search', { q: query })} />
         </ListGroup>
       )}
     </div>

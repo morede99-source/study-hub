@@ -27,6 +27,8 @@ import { Badge, Button, Card, Chip, DemoTag, EmptyState, IconTile, ListGroup, Li
 import { OPTION_A, OPTION_B, PROGRAM } from '@/data/studyplan'
 import { PROGRESS, STUDENT, CURRENT_COURSES } from '@/data/student'
 import { fmtDayMonth, fmtTime, fmtWeekday } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { levelName, placeById } from '@/data/campus'
 import { GRAD_CHECKLIST, GRAD_DONE_DEFAULT, OPP_KIND_AR, SRC, daysFrom, daysWord, guidanceSessions, oppById, opportunities, type OppKind } from './data'
 import { PassTag, SourceLine, fadeUp } from './parts'
 
@@ -49,7 +51,13 @@ const useChecks = () => useFlag<string[]>(K_CHECK, GRAD_DONE_DEFAULT)
 const COOP_MIN = 85 // COE494 prerequisite «85 C.H.» (official)
 const SUMMER_MIN = 65 // COE391 prerequisite «65 C.H.» (official)
 
-const hours = (n: number) => (n === 1 ? 'ساعة واحدة' : n === 2 ? 'ساعتان' : n <= 10 ? `${n} ساعات` : `${n} ساعة`)
+const hours = (n: number) => (n === 1 ? 'ساعة واحدة' : plural(n, ['ساعة', 'ساعتان', 'ساعات', 'ساعة']))
+/** Official name of the career unit (إدارة شئون الطلاب والخريجين — bpc.edu.sa). One name everywhere. */
+const CAREER_UNIT = 'قسم التخطيط المهني والتوجيه'
+const careerPlace = () => {
+  const p = placeById('career')
+  return p ? `مبنى ${p.building} — ${levelName(p.level)} · ${p.room}` : 'مركز الخدمات الطلابية'
+}
 
 /* ---------------------------- Official options ---------------------------- */
 type Opt = 'A' | 'B'
@@ -78,7 +86,7 @@ function optionTerms(opt: Opt): Term[] {
       label,
       credits: l.total_credits_stated ?? l.courses.reduce((s, c) => s + c.credits, 0),
       key,
-      extra: others.length ? `+ ${others.length} ${others.length > 2 ? 'مقررات' : 'مقرران'} (${hours(others.reduce((s, c) => s + c.credits, 0))})` : undefined,
+      extra: others.length ? `+ ${plural(others.length, ['مقرر واحد', 'مقرران', 'مقررات', 'مقرراً'])} (${hours(others.reduce((s, c) => s + c.credits, 0))})` : undefined,
     }
   })
 }
@@ -99,7 +107,7 @@ export function CareerScreen() {
   const checkPct = checks.length / GRAD_CHECKLIST.length
 
   return (
-    <Screen title="التدريب والتوظيف" subtitle="الإرشاد المهني والتدريب · مبنى 7 — 7102">
+    <Screen title="التدريب والتوظيف" subtitle={`${CAREER_UNIT} · إدارة شئون الطلاب والخريجين`}>
       {/* ----------------------------- readiness ----------------------------- */}
       <motion.div {...fadeUp(0)}>
         <Pass tone="night" className="xt-car-pass" arc={false}>
@@ -108,7 +116,7 @@ export function CareerScreen() {
               <div className="xt-car-eyebrow">جاهزيتك للتدريب</div>
               <div className="xt-car-big">
                 <span className="num">{done}</span>
-                <small>ساعة معتمدة مكتملة</small>
+                <small>{done % 100 >= 3 && done % 100 <= 10 ? 'ساعات معتمدة مكتملة' : 'ساعة معتمدة مكتملة'}</small>
               </div>
               <div className="muted t-footnote">من أصل {PROGRAM.totalCredits} ساعة في خطتك الدراسية</div>
             </div>
@@ -266,7 +274,7 @@ export function CareerScreen() {
 
       {/* ---------------------------- guidance ------------------------------- */}
       <motion.section {...fadeUp(3)}>
-        <ListGroup header="جلسات الإرشاد المهني" footer="جلسات فردية في مكتب الإرشاد المهني والتدريب (مبنى 7). المواعيد تجريبية.">
+        <ListGroup header="جلسات الإرشاد المهني" footer={`جلسات فردية يقدمها ${CAREER_UNIT}. المكان تصوري والمواعيد تجريبية.`}>
           {guidanceSessions().map((g) => {
             const slotId = sessions[g.id]
             const slot = g.slots.find((s) => s.id === slotId)
@@ -347,8 +355,8 @@ export function CareerScreen() {
 
       {/* ------------------------------ office ------------------------------- */}
       <motion.section {...fadeUp(6)}>
-        <ListGroup header="مكتب الإرشاد المهني والتدريب">
-          <ListRow icon={MapPin} tone="teal" title="مبنى 7 — الدور الأول · 7102" subtitle="مركز الخدمات الطلابية" accessory={<ConceptTag label="تصوري" />} onPress={() => nav.go('map', 'place', { id: 'career' })} />
+        <ListGroup header={CAREER_UNIT}>
+          <ListRow icon={MapPin} tone="teal" title={careerPlace()} subtitle="مكتب القسم في مبنى الخدمات الطلابية" accessory={<ConceptTag label="تصوري" />} onPress={() => nav.go('map', 'place', { id: 'career' })} />
           <ListRow icon={Buildings} tone="blue" title="صفحة الإدارة والتواصل" subtitle="الخدمات وحجز موعد" onPress={() => nav.push('department', { id: 'career' })} />
           <ListRow icon={CalendarStar} tone="gold" title="ملتقى التدريب التعاوني" subtitle="فعالية قادمة في قاعة الأنشطة" onPress={() => nav.push('event', { id: 'ev-career' })} />
         </ListGroup>
@@ -410,7 +418,7 @@ export function OpportunitySheet() {
       <div className={['xt-elig', eligible ? 'is-ok' : ''].join(' ')}>
         {eligible ? <CheckCircle size={20} weight="fill" /> : <Clock size={20} weight="fill" />}
         <div className="grow">
-          <b>{need ? (eligible ? `مؤهل — أكملت ${PROGRESS.completed} ساعة` : `تحتاج ${need} ساعة معتمدة`) : 'متاحة للخريجين والمتوقع تخرجهم'}</b>
+          <b>{need ? (eligible ? `مؤهل — أكملت ${hours(PROGRESS.completed)} معتمدة` : `تحتاج ${hours(need)} معتمدة`) : 'متاحة للخريجين والمتوقع تخرجهم'}</b>
           <span>{o.kind === 'coop' ? 'متطلب COE494 حسب الخطة الرسمية: 85 ساعة معتمدة' : o.kind === 'summer' ? 'متطلب COE391 حسب الخطة الرسمية: 65 ساعة معتمدة' : 'تُراجع المؤهلات مع الجهة مباشرة'}</span>
         </div>
       </div>
@@ -422,16 +430,16 @@ export function OpportunitySheet() {
           variant={isApplied ? 'tinted' : 'filled'}
           loading={sending}
           onPress={() => {
-            if (isApplied) return nav.toast({ title: 'تم التقديم مسبقاً', body: 'سيتواصل معك مكتب الإرشاد المهني عند تحديث الطلب.', tone: 'info' })
+            if (isApplied) return nav.toast({ title: 'تم التقديم مسبقاً', body: `سيتواصل معك ${CAREER_UNIT} عند تحديث الطلب.`, tone: 'info' })
             setSending(true)
             window.setTimeout(() => {
               setSending(false)
               setFlag(K_APPLIED, [...applied, o.id])
-              nav.toast({ title: 'أُرسل طلبك (تصور)', body: `${o.role} — يراجعه مكتب الإرشاد المهني قبل إرساله للجهة.`, tone: 'success' })
+              nav.toast({ title: 'أُرسل طلبك (تصور)', body: `${o.role} — يراجعه ${CAREER_UNIT} قبل إرساله للجهة.`, tone: 'success' })
             }, 800)
           }}
         >
-          {isApplied ? 'تم التقديم' : 'قدّم عبر مكتب الإرشاد المهني'}
+          {isApplied ? 'تم التقديم' : 'قدّم عبر التخطيط المهني والتوجيه'}
         </Button>
         <Button full variant="gray" icon={BookmarkSimple} onPress={() => setFlag(K_SAVED, isSaved ? saved.filter((x) => x !== o.id) : [...saved, o.id])}>
           {isSaved ? 'محفوظة — إزالة' : 'حفظ لوقت لاحق'}
@@ -463,7 +471,7 @@ export function SessionSheet() {
           {g.minutes} دقيقة
         </Badge>
         <Badge tone="teal" icon={MapPin}>
-          مبنى 7 · 7102
+          {careerPlace()}
         </Badge>
       </div>
       <div className="field">
@@ -539,9 +547,9 @@ export function CvSheet() {
         <div className="xt-cv-sec">التعليم</div>
         <div className="xt-cv-item">
           <b>{PROGRAM.degreeAr}</b>
-          <span>كليات بريدة الأهلية — كلية الهندسة وتكنولوجيا المعلومات</span>
+          <span>كليات بريدة الأهلية — {STUDENT.college}</span>
           <span className="num">
-            {PROGRESS.completed} ساعة مكتملة من {PROGRAM.totalCredits} · المعدل {PROGRESS.gpa.toFixed(2)} من 5.00
+            {hours(PROGRESS.completed)} مكتملة من {PROGRAM.totalCredits} · المعدل {PROGRESS.gpa.toFixed(2)} من 5.00
           </span>
         </div>
 

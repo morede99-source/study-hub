@@ -1,22 +1,95 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarBlank, CalendarCheck, ChalkboardTeacher, Exam, GraduationCap, Medal, Path, UserCheck, UserCircle } from '@phosphor-icons/react'
-import { nav } from '@/app/store'
-import { Screen, Card, ActivityRings, ListGroup, ListRow, SectionHeader, Badge, Avatar, DemoTag, OfficialTag, useNow } from '@/ui'
+import { ArrowsClockwise, CalendarBlank, CalendarCheck, ChalkboardTeacher, Exam, GraduationCap, Medal, Path, UserCheck, UserCircle } from '@phosphor-icons/react'
+import { nav, onReset } from '@/app/store'
+import { Screen, Card, ActivityRings, ListGroup, ListRow, SectionHeader, Badge, Avatar, DemoTag, OfficialTag, Skeleton, useNow, useFakeLoad } from '@/ui'
 import { STUDENT, CURRENT_COURSES } from '@/data/student'
-import { PROGRESS, PROGRAM, overallAttendance, semesterProgress, standing, honours, nameAr, currentCalendar, attendanceOf, attRate, attState, sessionsOf, SRC } from './data'
-import { CollegeIcon, Stat, Code, Pct, fadeUp, hoursAr } from './parts'
-import { fmtDayMonth, fmtRelative } from '@/lib/time'
+import { placeById, levelName } from '@/data/campus'
+import { plural } from '@/lib/arabic'
+import { PROGRESS, PROGRAM, PROGRAMS, COLLEGES, semesterProgress, standing, honours, nameAr, currentCalendar, attRate, attState, sessionsOf, SRC } from './data'
+import { CollegeIcon, Stat, Code, Pct, fadeUp, hoursAr, daysAway } from './parts'
+import { useAttendance } from './checkin'
+import { fmtDayMonth } from '@/lib/time'
+
+/* First open per session shows a short «syncing» skeleton (≤ 450 ms). Cleared by «إعادة ضبط العرض». */
+let synced = false
+onReset(() => {
+  synced = false
+})
 
 export function AcademicHome() {
+  const fake = useFakeLoad(450)
+  const loading = !synced && fake
+  useEffect(() => {
+    if (!fake) synced = true
+  }, [fake])
+  return (
+    <Screen title="السجل الأكاديمي" subtitle={STUDENT.semester}>
+      {loading ? <SyncSkeleton /> : <Record />}
+    </Screen>
+  )
+}
+
+function SyncSkeleton() {
+  return (
+    <div className="col ac-sync" style={{ gap: 16 }} aria-busy="true" aria-label="جارٍ المزامنة">
+      <div className="ac-sync-pill">
+        <ArrowsClockwise size={14} weight="bold" className="ac-spin" />
+        جارٍ المزامنة مع السجل الأكاديمي…
+      </div>
+      <Card>
+        <div className="row" style={{ gap: 12 }}>
+          <Skeleton w={52} h={52} r={26} />
+          <div className="grow col" style={{ gap: 8 }}>
+            <Skeleton w="55%" h={16} />
+            <Skeleton w="35%" h={12} />
+          </div>
+        </div>
+        <Skeleton h={54} r={12} style={{ marginTop: 14 }} />
+      </Card>
+      <Card>
+        <div className="row" style={{ gap: 18 }}>
+          <Skeleton w={128} h={128} r={64} />
+          <div className="grow col" style={{ gap: 14 }}>
+            <Skeleton w="70%" h={14} />
+            <Skeleton w="60%" h={14} />
+            <Skeleton w="65%" h={14} />
+          </div>
+        </div>
+      </Card>
+      <div className="ac-stats">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} h={68} r={14} />
+        ))}
+      </div>
+      <Card>
+        <div className="col" style={{ gap: 14 }}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="row" style={{ gap: 12 }}>
+              <Skeleton w={30} h={30} r={8} />
+              <div className="grow col" style={{ gap: 6 }}>
+                <Skeleton w={`${60 - i * 6}%`} h={13} />
+                <Skeleton w="30%" h={11} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+function Record() {
   const now = useNow(60000)
   const p = PROGRESS
-  const att = overallAttendance()
+  const { overall: att, of: attendanceOf } = useAttendance()
   const sem = semesterProgress(now)
   const next = currentCalendar().find((e) => e.date > now)
   const hon = honours(p.gpa)
+  const advising = placeById(STUDENT.advisorPlaceId)
 
   return (
-    <Screen title="السجل الأكاديمي" subtitle={STUDENT.semester}>
+    <>
       {/* --------------------------- Identity card --------------------------- */}
       <motion.div {...fadeUp(0)}>
         <Card className="ac-id">
@@ -106,7 +179,7 @@ export function AcademicHome() {
 
       {/* --------------------------- Current courses ------------------------- */}
       <motion.section {...fadeUp(3)}>
-        <SectionHeader title="مقررات الفصل الحالي" sub={`${CURRENT_COURSES.length} مقررات · ${hoursAr(p.inProgress)}`} action="الجدول" onAction={() => nav.push('schedule')} />
+        <SectionHeader title="مقررات الفصل الحالي" sub={`${plural(CURRENT_COURSES.length, ['مقرر واحد', 'مقرران', 'مقررات', 'مقرراً'])} · ${hoursAr(p.inProgress)}`} action="الجدول" onAction={() => nav.push('schedule')} />
         <ListGroup>
           {CURRENT_COURSES.map((c) => {
             const a = attendanceOf(c.code)
@@ -136,9 +209,28 @@ export function AcademicHome() {
       {/* ------------------------------- Advisor ------------------------------ */}
       <motion.div {...fadeUp(4)}>
         <ListGroup header="الإرشاد الأكاديمي">
-          <ListRow icon={UserCircle} tone="indigo" title={STUDENT.advisor} subtitle="المرشد الأكاديمي · بيانات تجريبية" onPress={() => nav.go('map', 'place', { id: STUDENT.advisorPlaceId })} />
+          <ListRow
+            icon={UserCircle}
+            tone="indigo"
+            title={STUDENT.advisor}
+            subtitle={advising ? `مكتب الإرشاد — مبنى ${advising.building}، ${levelName(advising.level)} · عرض الموقع` : 'عرض الموقع على الخريطة'}
+            onPress={() => nav.go('map', 'place', { id: STUDENT.advisorPlaceId })}
+          />
           {next && (
-            <ListRow icon={CalendarCheck} tone="gold" title={next.title} subtitle={`${fmtDayMonth(next.date)} · ${fmtRelative(next.date, now)}`} onPress={() => nav.push('calendar')} />
+            <ListRow
+              icon={CalendarCheck}
+              tone="gold"
+              title={next.title}
+              subtitle={
+                <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <span>
+                    {fmtDayMonth(next.date)} · {daysAway(next.date, now)}
+                  </span>
+                  {next.official ? <OfficialTag compact /> : <DemoTag label="موعد توضيحي" />}
+                </span>
+              }
+              onPress={() => nav.push('calendar')}
+            />
           )}
         </ListGroup>
       </motion.div>
@@ -151,7 +243,7 @@ export function AcademicHome() {
           <ListRow icon={UserCheck} tone="green" title="الحضور والغياب" subtitle="نسبة الحضور وحد الحرمان" onPress={() => nav.push('attendance')} />
           <ListRow icon={CalendarBlank} tone="teal" title="التقويم الأكاديمي" subtitle="المواعيد والإجازات والاختبارات" onPress={() => nav.push('calendar')} />
           <ListRow icon={Exam} tone="orange" title="الاختبارات" subtitle="الجدول والنتائج" onPress={() => nav.go('exams', 'exams')} />
-          <ListRow icon={GraduationCap} tone="indigo" title="الكليات والبرامج" subtitle="17 برنامج بكالوريوس في 4 كليات" onPress={() => nav.push('programs')} />
+          <ListRow icon={GraduationCap} tone="indigo" title="الكليات والبرامج" subtitle={`${plural(PROGRAMS.length, ['برنامج', 'برنامجان', 'برامج', 'برنامجاً'])} للبكالوريوس في ${plural(COLLEGES.length, ['كلية', 'كليتين', 'كليات', 'كلية'])} · الخطط الرسمية`} onPress={() => nav.push('programs')} />
         </ListGroup>
       </motion.div>
 
@@ -160,7 +252,7 @@ export function AcademicHome() {
         <span>الخطة: {SRC.plan.short}</span>
         <DemoTag label="بيانات الطالب تجريبية" />
       </div>
-    </Screen>
+    </>
   )
 }
 

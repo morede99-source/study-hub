@@ -36,8 +36,8 @@ import { useParams } from '@/app/route'
 import { Screen, SearchField, Pressable, IconTile, Button, Chip, ConceptTag, OfficialTag, EmptyState, Badge, type ToneName } from '@/ui'
 import { FloorPlanSVG } from '@/components/FloorPlan'
 import { search, groupResults, KIND_META, type SearchKind, type SearchResult } from '@/lib/search'
-import { normalize, extractRoomCodes } from '@/lib/arabic'
-import { buildingById, buildingByNumber, directionsTo, explainCode, levelName, placeById, roomByCode } from '@/data/campus'
+import { normalize, extractRoomCodes, plural } from '@/lib/arabic'
+import { CAMPUS, buildingById, buildingByNumber, directionsTo, explainCode, levelName, placeById, roomByCode } from '@/data/campus'
 import { SCHEDULE, WEEKDAYS_AR, CURRENT_COURSES, upcomingExams } from '@/data/student'
 import { courseByCode, PLAN_SOURCE } from '@/data/studyplan'
 import { BUILDING_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
@@ -110,10 +110,18 @@ export function SearchScreen() {
   const recents = useRecents()
   const inputId = useRef(`hs-input-${Math.random().toString(36).slice(2, 7)}`).current
 
-  /* demo: animate the typing of a prefilled query (e.g. "2111") */
+  /* demo: animate the typing of a prefilled query (e.g. "2111").
+     A deep link (presenter step, «ابحث عن …» buttons) never takes keyboard focus,
+     so the presenter's arrow keys / clicker keep working; the field only shows
+     a focus ring while the query is being "typed". */
   useEffect(() => {
     if (!params.q) return
     const target = String(params.q)
+    const blurField = () => {
+      const el = document.getElementById(inputId)
+      if (el && document.activeElement === el) (el as HTMLInputElement).blur()
+    }
+    blurField()
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
       setQ(target)
@@ -122,7 +130,6 @@ export function SearchScreen() {
     }
     setQ('')
     setTyping(true)
-    ;(document.getElementById(inputId) as HTMLInputElement | null)?.focus({ preventScroll: true })
     let i = 0
     let iv = 0
     const start = window.setTimeout(() => {
@@ -133,12 +140,14 @@ export function SearchScreen() {
           window.clearInterval(iv)
           setTyping(false)
           addRecent(target)
+          blurField()
         }
       }, 150)
     }, 420)
     return () => {
       window.clearTimeout(start)
       window.clearInterval(iv)
+      setTyping(false)
     }
   }, [params.q, params._n])
 
@@ -159,7 +168,7 @@ export function SearchScreen() {
 
   return (
     <Screen title="البحث" compact className="hs-screen">
-      <div className="hs-bar">
+      <div className={['hs-bar', typing ? 'is-typing' : ''].join(' ')}>
         <SearchField
           id={inputId}
           value={q}
@@ -375,7 +384,7 @@ function RoomBest({ code, onOpen }: { code: string; onOpen: () => void }) {
   const kindLabel = room.kind === 'lecture' ? 'قاعة محاضرات' : room.name
   return (
     <>
-      <div className="hs-best-head">
+      <Pressable feedback="dim" className="hs-best-head hs-best-link" onPress={onOpen} aria-label={`تفاصيل القاعة ${room.code}`}>
         <IconTile icon={DoorOpen} tone="blue" size={46} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="row" style={{ gap: 6 }}>
@@ -386,15 +395,14 @@ function RoomBest({ code, onOpen }: { code: string; onOpen: () => void }) {
             القاعة <span className="num">{room.code}</span>
           </div>
         </div>
-      </div>
+        <CaretLeft size={16} weight="bold" className="ink-3" />
+      </Pressable>
       <div className="hs-crumbs">
         <span>مبنى {b.number}</span>
         <i />
         <span>{b.name}</span>
         <i />
-        <span>{levelName(room.level)}</span>
-        <i />
-        <span className="w7 c-tint">القاعة {room.code}</span>
+        <span className="w7 c-tint">{levelName(room.level)}</span>
       </div>
 
       {(examHere || classes.length > 0) && (
@@ -423,22 +431,25 @@ function RoomBest({ code, onOpen }: { code: string; onOpen: () => void }) {
       <div className="hs-facts">
         {room.capacity && (
           <span>
-            <Users size={15} weight="duotone" /> {room.capacity} مقعداً
-          </span>
-        )}
-        {d && (
-          <span>
-            <PersonSimpleWalk size={15} weight="duotone" /> {d.minutes} د · {d.totalMeters} م من البوابة
+            <Users size={15} weight="duotone" /> {plural(room.capacity, ['مقعد واحد', 'مقعدان', 'مقاعد', 'مقعداً'])}
           </span>
         )}
         <span>
-          <Path size={15} weight="duotone" /> {room.level > 0 ? 'درج ومصعد' : 'الدور الأرضي'}
+          <Path size={15} weight="duotone" /> {room.level > 0 ? 'بالدرج أو المصعد' : 'الدور الأرضي'}
         </span>
       </div>
+      {d && (
+        <div className="hs-walk">
+          <PersonSimpleWalk size={16} weight="duotone" />
+          <span>
+            <b className="num">{fmtM(d.totalMeters)}</b> · {plural(d.minutes, ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'])} مشياً {ROUTE_ORIGIN}
+          </span>
+        </div>
+      )}
 
       <div className="hs-best-actions">
-        <Button variant="filled" size="md" icon={MapTrifold} onPress={onOpen} className="grow">
-          عرض على المخطط
+        <Button variant="filled" size="md" icon={DoorOpen} onPress={onOpen} className="grow">
+          تفاصيل القاعة
         </Button>
         <Button variant="tinted" size="md" icon={NavigationArrow} onPress={() => nav.present('wayfinding', { code })}>
           الاتجاهات
@@ -448,6 +459,10 @@ function RoomBest({ code, onOpen }: { code: string; onOpen: () => void }) {
   )
 }
 
+/** Canonical route origin and distance format — same as the room screen. */
+const ROUTE_ORIGIN = `من ${CAMPUS.youAreHere.label}`
+const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} كم` : `${Math.max(1, Math.round(m))} م`)
+
 const DEPT_IDS = new Set(['admissions', 'registration', 'finance', 'student-affairs', 'exams-unit', 'it-support', 'elearning', 'library', 'advising-eit', 'complaints', 'career', 'quality', 'community', 'research', 'reception', 'clinic'])
 
 function PlaceBest({ id, onOpen }: { id: string; onOpen: () => void }) {
@@ -456,7 +471,7 @@ function PlaceBest({ id, onOpen }: { id: string; onOpen: () => void }) {
   const room = p.room ? roomByCode(p.room) : undefined
   return (
     <>
-      <div className="hs-best-head">
+      <Pressable feedback="dim" className="hs-best-head hs-best-link" onPress={onOpen}>
         <IconTile icon={p.kind === 'facility' || p.kind === 'clinic' ? MapPin : Briefcase} tone={p.kind === 'facility' || p.kind === 'clinic' ? 'teal' : 'slate'} size={46} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="row wrap" style={{ gap: 6 }}>
@@ -468,7 +483,8 @@ function PlaceBest({ id, onOpen }: { id: string; onOpen: () => void }) {
             <span className="en">{p.nameEn}</span>
           </div>
         </div>
-      </div>
+        <CaretLeft size={16} weight="bold" className="ink-3" />
+      </Pressable>
       {b ? (
         <div className="hs-crumbs">
           <span>مبنى {b.number}</span>
@@ -520,7 +536,7 @@ function BuildingBest({ id, onOpen }: { id: string; onOpen: () => void }) {
           <span className="hs-photo-credit">{PHOTO_CREDIT}</span>
         </div>
       )}
-      <div className="hs-best-head">
+      <Pressable feedback="dim" className="hs-best-head hs-best-link" onPress={onOpen}>
         <IconTile icon={Buildings} tone="teal" size={46} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="row" style={{ gap: 6 }}>
@@ -529,11 +545,12 @@ function BuildingBest({ id, onOpen }: { id: string; onOpen: () => void }) {
           </div>
           <div className="hs-best-title">{b.name}</div>
         </div>
-      </div>
+        <CaretLeft size={16} weight="bold" className="ink-3" />
+      </Pressable>
       <p className="t-subhead ink-2">{b.summary}</p>
       <div className="hs-facts">
         <span>
-          <Stack size={15} weight="duotone" /> {b.floors.length} أدوار
+          <Stack size={15} weight="duotone" /> {plural(b.floors.length, ['دور واحد', 'دوران', 'أدوار', 'دوراً'])}
         </span>
         <span>
           <Clock size={15} weight="duotone" /> {b.hours}
@@ -551,11 +568,14 @@ function BuildingBest({ id, onOpen }: { id: string; onOpen: () => void }) {
   )
 }
 
-/** Building numbers published in the colleges' official address blocks. */
+/** Building numbers confirmed officially (façade signs in official photos; 2 and 3 also in the college address blocks). 4–8 are conceptual. */
 const OFFICIAL_BUILDING_NO: Record<number, string> = {
-  2: 'bpc.edu.sa — «مبنى رقم 2» عنوان كلية الهندسة',
-  3: 'bpc.edu.sa — «مبنى رقم 3» عنوان كلية طب الأسنان والصيدلة',
+  1: 'bpc.edu.sa — لافتة «1 / الإدارة» في صورة رسمية',
+  2: 'bpc.edu.sa — «مبنى رقم 2» عنوان كلية الهندسة وتقنية المعلومات ولافتة المبنى',
+  3: 'bpc.edu.sa — «مبنى رقم 3» عنوان كلية الصيدلة وطب الأسنان ولافتة المبنى',
 }
+
+export const creditsLabel = (n: number) => plural(n, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])
 
 function CourseBest({ code, onOpen }: { code: string; onOpen: () => void }) {
   const c = courseByCode(code)!
@@ -567,11 +587,11 @@ function CourseBest({ code, onOpen }: { code: string; onOpen: () => void }) {
   const t = (h: [number, number]) => fmtTime(new Date(2000, 0, 1, h[0], h[1]))
   return (
     <>
-      <div className="hs-best-head">
+      <Pressable feedback="dim" className="hs-best-head hs-best-link" onPress={onOpen}>
         <IconTile icon={BookOpenText} tone="indigo" size={46} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="row wrap" style={{ gap: 6 }}>
-            <span className="t-caption ink-3 w6">مقرر · {c.credits} ساعات معتمدة</span>
+            <span className="t-caption ink-3 w6">مقرر · {creditsLabel(c.credits)}</span>
             {cur && <Badge tone="blue">تدرسه هذا الفصل</Badge>}
           </div>
           <div className="hs-best-title">{nameAr || c.name_en}</div>
@@ -581,7 +601,8 @@ function CourseBest({ code, onOpen }: { code: string; onOpen: () => void }) {
             </span>
           </div>
         </div>
-      </div>
+        <CaretLeft size={16} weight="bold" className="ink-3" />
+      </Pressable>
       {(exam || sessions.length > 0) && (
         <div className="hs-context">
           {exam && (
@@ -596,7 +617,7 @@ function CourseBest({ code, onOpen }: { code: string; onOpen: () => void }) {
             <div key={s.id} className="hs-ctx">
               {s.kind === 'lab' ? <Flask size={16} weight="duotone" /> : <ChalkboardTeacher size={16} weight="duotone" />}
               <span>
-                {WEEKDAYS_AR[s.day]} · {t(s.start)} · القاعة <b className="num">{s.room}</b> · {s.instructor}
+                {s.kind === 'lab' ? 'معمل' : 'محاضرة'} {WEEKDAYS_AR[s.day]} · {t(s.start)} · القاعة <b className="num">{s.room}</b>
               </span>
             </div>
           ))}
@@ -624,7 +645,7 @@ function GenericBest({ r, q, onOpen }: { r: SearchResult; q: string; onOpen: () 
   const meta = KIND_ICON[r.kind] ?? KIND_ICON.page
   return (
     <>
-      <div className="hs-best-head">
+      <Pressable feedback="dim" className="hs-best-head hs-best-link" onPress={onOpen}>
         <IconTile icon={meta.icon} tone={meta.tone} size={46} />
         <div className="grow" style={{ minWidth: 0 }}>
           <span className="t-caption ink-3 w6">{KIND_META[r.kind]?.label}</span>
@@ -632,7 +653,8 @@ function GenericBest({ r, q, onOpen }: { r: SearchResult; q: string; onOpen: () 
             <Highlight text={r.title} q={q} />
           </div>
         </div>
-      </div>
+        <CaretLeft size={16} weight="bold" className="ink-3" />
+      </Pressable>
       {r.subtitle && <p className="t-subhead ink-2">{r.subtitle}</p>}
       <div className="hs-best-actions">
         <Button variant="filled" size="md" iconEnd={CaretLeft} onPress={onOpen} className="grow">

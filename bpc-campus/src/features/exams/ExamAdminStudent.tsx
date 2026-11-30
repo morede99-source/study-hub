@@ -234,7 +234,7 @@ function Actions({ s }: { s: LiveStudent }) {
           icon={PlusCircle}
           tone="green"
           title="تمديد الوقت لهذا الطالب"
-          subtitle={running || s.status === 'waiting' ? '+10 دقائق — لعذر يقدّره المراقب' : 'غير متاح لهذه الحالة'}
+          subtitle={running || s.status === 'waiting' ? '10 دقائق إضافية — لعذر يقدّره المراقب' : 'غير متاح لهذه الحالة'}
           onPress={
             running || s.status === 'waiting'
               ? () =>

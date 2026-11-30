@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import {
   ArrowCounterClockwise,
   Bell,
+  Clock,
+  SunHorizon,
   ChalkboardTeacher,
   Check,
   CircleHalf,
@@ -23,7 +25,9 @@ import {
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 import { nav, setFlag, store, useFlag, useStore, type ThemePref } from '@/app/store'
-import { Badge, BpcLogo, ConceptTag, IconTile, ListGroup, ListRow, Screen, SegmentedControl, Toggle } from '@/ui'
+import { Badge, BpcLogo, ConceptTag, IconTile, ListGroup, ListRow, Screen, SegmentedControl, Toggle, useNow } from '@/ui'
+import { demoClock } from '@/lib/demoClock'
+import { fmtTime, fmtWeekday } from '@/lib/time'
 import { APP_NAME, APP_VERSION, LARGE_TEXT_FLAG, setNotifPref, useNotifPrefs, type NotifKey } from './shared'
 
 const fade = (i: number) => ({
@@ -66,6 +70,23 @@ export function SettingsScreen() {
     system: 'يتبع إعداد المظهر في الجهاز تلقائياً.',
     light: 'المظهر الفاتح دائماً.',
     dark: 'المظهر الداكن دائماً — مريح للعين ليلاً.',
+  }
+
+  const now = useNow(30000)
+  const clock: 'demo' | 'real' = demoClock.enabled ? 'demo' : 'real'
+  const switchClock = (v: 'demo' | 'real') => {
+    if (v === clock) return
+    nav.alert({
+      title: v === 'demo' ? 'التبديل إلى صباح يوم دراسي؟' : 'التبديل إلى الوقت الفعلي؟',
+      message:
+        v === 'demo'
+          ? 'يبدأ التطبيق من 8:40 ص في يوم دراسي ثم يتقدم الوقت طبيعياً. سيُعاد تحميل التطبيق.'
+          : 'يتبع التطبيق ساعة جهازك، فقد يختلف المحتوى مساءً وفي عطلة نهاية الأسبوع. سيُعاد تحميل التطبيق.',
+      actions: [
+        { label: 'إلغاء', style: 'cancel' },
+        { label: 'تبديل', style: 'primary', onPress: () => demoClock.set(v === 'demo') },
+      ],
+    })
   }
 
   const reset = () =>
@@ -194,8 +215,31 @@ export function SettingsScreen() {
         </ListGroup>
       </motion.div>
 
-      {/* ------------------------------ Presentation --------------------------- */}
+      {/* ------------------------------ Demo clock ----------------------------- */}
       <motion.div {...fade(5)}>
+        <ListGroup
+          header="ساعة العرض"
+          footer={clock === 'demo' ? 'يعرض التطبيق صباح يوم دراسي (من 8:40 ص) أياً كان وقت التقديم، ليظهر يوم الطالب كما في العرض.' : 'يتبع التطبيق ساعة جهازك الفعلية — قد تختلف المحاضرات والتحية مساءً وفي عطلة نهاية الأسبوع.'}
+        >
+          <div className="pf-clock">
+            <SegmentedControl<'demo' | 'real'>
+              value={clock}
+              onChange={switchClock}
+              options={[
+                { value: 'demo', label: <span className="pf-seg"><SunHorizon size={15} weight="fill" /> صباح يوم دراسي</span> },
+                { value: 'real', label: <span className="pf-seg"><Clock size={15} weight="fill" /> الوقت الفعلي</span> },
+              ]}
+            />
+            <div className="pf-clock-now">
+              <Clock size={14} weight="bold" />
+              الوقت في التطبيق الآن: <b>{fmtWeekday(now)} · <span className="num">{fmtTime(now)}</span></b>
+            </div>
+          </div>
+        </ListGroup>
+      </motion.div>
+
+      {/* ------------------------------ Presentation --------------------------- */}
+      <motion.div {...fade(6)}>
         <ListGroup header="العرض التقديمي" footer="إعادة الضبط تمسح البيانات التجريبية التي أُدخلت أثناء العرض فقط.">
           <ListRow icon={PlayCircle} tone="gold" title="إعادة عرض المقدمة" subtitle="شاشات الترحيب بالتطبيق" onPress={() => nav.replayIntro()} />
           <ListRow icon={Sparkle} tone="indigo" title="جولة العرض المقترحة" subtitle="ابدأ من الرئيسية" onPress={() => nav.go('home')} />

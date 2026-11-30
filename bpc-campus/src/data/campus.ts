@@ -367,8 +367,8 @@ export const BUILDINGS: Building[] = [
     fp: { x: 300, y: 300, w: 92, d: 44 },
     levels: 2,
     entrance: { x: 300, y: 330 },
-    summary: 'الكافتيريا، العيادة الطبية، الأندية الطلابية، ومكتب الإرشاد المهني.',
-    facilities: ['كافتيريا', 'عيادة الإسعافات الأولية', 'مصلى', 'مكتب الإرشاد المهني'],
+    summary: 'الكافتيريا، العيادة الطبية، الأندية الطلابية، ومكتب التخطيط المهني والتوجيه.',
+    facilities: ['كافتيريا', 'عيادة الإسعافات الأولية', 'مصلى', 'مكتب التخطيط المهني والتوجيه'],
     hours: 'الأحد – الخميس · 7:00 ص – 4:00 م',
     floors: [
       makeFloor(7, 0, {
@@ -380,7 +380,7 @@ export const BUILDINGS: Building[] = [
       }, { name: 'منطقة خدمات', nameEn: 'Services area', kind: 'service' }),
       makeFloor(7, 1, {
         1: { name: 'الأندية الطلابية', nameEn: 'Student clubs', kind: 'service', placeId: 'clubs' },
-        2: { name: 'مكتب الإرشاد المهني', nameEn: 'Career guidance office', kind: 'office', placeId: 'career' },
+        2: { name: 'مكتب التخطيط المهني والتوجيه', nameEn: 'Career Planning & Guidance', kind: 'office', placeId: 'career' },
         3: { name: 'قاعة الأنشطة', nameEn: 'Activities hall', kind: 'hall', placeId: 'activities-hall' },
       }, { name: 'غرفة أنشطة', nameEn: 'Activity room', kind: 'service' }),
     ],
@@ -462,7 +462,7 @@ export const PLACES: Place[] = [
   { id: 'cafeteria', name: 'الكافتيريا', nameEn: 'Cafeteria', building: 7, level: 0, room: '7001', kind: 'facility', keywords: ['كافتيريا', 'مطعم', 'أكل', 'قهوة', 'cafeteria', 'food', 'coffee'], official: false },
   { id: 'clinic', name: 'العيادة الطبية', nameEn: 'Medical Clinic', building: 7, level: 0, room: '7003', kind: 'clinic', keywords: ['عيادة', 'إسعاف', 'طبيب', 'clinic', 'first aid'], official: false },
   { id: 'clubs', name: 'الأندية الطلابية', nameEn: 'Student Clubs', building: 7, level: 1, room: '7101', kind: 'service', keywords: ['الأندية', 'نادي', 'أنشطة', 'clubs'], official: false },
-  { id: 'career', name: 'الإرشاد المهني والتدريب', nameEn: 'Career Guidance', building: 7, level: 1, room: '7102', kind: 'office', keywords: ['التدريب', 'تدريب تعاوني', 'وظائف', 'career', 'internship'], official: false },
+  { id: 'career', name: 'مكتب التخطيط المهني والتوجيه', nameEn: 'Career Planning & Guidance', building: 7, level: 1, room: '7102', kind: 'office', keywords: ['التدريب', 'تدريب تعاوني', 'وظائف', 'career', 'internship'], official: false },
   { id: 'activities-hall', name: 'قاعة الأنشطة', nameEn: 'Activities Hall', building: 7, level: 1, room: '7103', kind: 'facility', keywords: ['فعاليات', 'ورش', 'events'], official: false },
   { id: 'dental-clinics', name: 'العيادات التعليمية لطب الأسنان', nameEn: 'Dental Teaching Clinics', building: 8, level: 0, room: '8001', kind: 'clinic', keywords: ['عيادات الأسنان', 'علاج أسنان', 'dental clinic'], official: false },
   { id: 'mosque', name: 'جامع الكليات', nameEn: 'Mosque', building: 0, level: 0, kind: 'facility', keywords: ['جامع', 'مسجد', 'صلاة', 'mosque', 'prayer'], official: false },

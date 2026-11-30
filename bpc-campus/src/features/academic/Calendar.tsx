@@ -5,7 +5,7 @@ import { nav, setFlag, useFlag } from '@/app/store'
 import { Screen, Pass, SegmentedControl, Chip, Card, Badge, Notice, Pressable, Button, DemoTag, OfficialTag, useNow } from '@/ui'
 import { fmtDayMonth, fmtHijri, fmtShortDate } from '@/lib/time'
 import { currentCalendar, OFFICIAL_CALENDAR, CAL_KIND, SRC, type CalEntry, type CalKind } from './data'
-import { Source, fadeUp, showSource } from './parts'
+import { Source, fadeUp, showSource, nounFor, F_DAY, F_HOUR, F_MINUTE } from './parts'
 
 type Filter = 'all' | 'deadline' | 'exam' | 'holiday'
 const FILTERS: [Filter, string][] = [
@@ -93,13 +93,16 @@ function NextMilestone({ e, now }: { e: CalEntry; now: Date }) {
             {fmtDayMonth(e.date)} · {fmtHijri(e.date)}
           </div>
         </div>
-        <span className="ac-pass-kind">{CAL_KIND[e.kind].label}</span>
+        <div className="col" style={{ gap: 6, alignItems: 'flex-end' }}>
+          <span className="ac-pass-kind">{CAL_KIND[e.kind].label}</span>
+          {!e.official && <span className="ac-pass-demo">موعد توضيحي</span>}
+        </div>
       </div>
       <div className="ac-count">
         {[
-          [days, days === 1 ? 'يوم' : days === 2 ? 'يومان' : 'أيام'],
-          [hours, 'ساعة'],
-          [mins, 'دقيقة'],
+          [days, nounFor(days, F_DAY)],
+          [hours, nounFor(hours, F_HOUR)],
+          [mins, nounFor(mins, F_MINUTE)],
         ].map(([v, l]) => (
           <div key={l as string}>
             <b className="num">{String(v).padStart(2, '0')}</b>

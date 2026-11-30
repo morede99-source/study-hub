@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BellSlash, Checks, GearSix, CaretLeft, BellRinging } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
-import { Screen, SegmentedControl, IconTile, Pressable, EmptyState, DemoTag, ListGroup, ListRow, useNow } from '@/ui'
+import { Screen, SegmentedControl, IconTile, Pressable, EmptyState, DemoTag, ListGroup, ListRow, Skeleton, useNow } from '@/ui'
 import type { CampusNotice, NoticeKind } from '@/data/campuslife'
-import { NOTICE_META, dayBucket, markRead, noticeTime, notices, openNotice, useReadIds } from './shared'
+import { plural } from '@/lib/arabic'
+import { useNotifPrefs } from '@/features/profile/shared'
+import { NOTICE_META, dayBucket, markRead, noticeTime, notices, openNotice, useFirstOpenLoading, useReadIds } from './shared'
 
 type Filter = 'all' | NoticeKind
 
@@ -28,8 +30,12 @@ const LINK_HINT: Record<string, string> = {
   map: 'خريطة الحرم',
 }
 
+const noticesLabel = (n: number) => plural(n, ['إشعار واحد', 'إشعاران', 'إشعارات', 'إشعاراً'])
+
 export function NotificationsScreen() {
   const now = useNow(60000)
+  const loading = useFirstOpenLoading('notifications')
+  const prefs = useNotifPrefs()
   const [filter, setFilter] = useState<Filter>('all')
   const read = useReadIds()
   const all = notices()
@@ -49,13 +55,13 @@ export function NotificationsScreen() {
   const markAll = () => {
     if (!unread.length) return
     markRead(all.map((n) => n.id))
-    nav.toast({ title: 'تم تعليم الكل كمقروء', body: `${unread.length} ${unread.length > 2 && unread.length <= 10 ? 'إشعارات' : 'إشعار'}`, tone: 'success' })
+    nav.toast({ title: 'تم تعليم الكل كمقروء', body: noticesLabel(unread.length), tone: 'success' })
   }
 
   return (
     <Screen
       title="الإشعارات"
-      subtitle={unread.length ? `${unread.length} ${unread.length > 2 && unread.length <= 10 ? 'إشعارات غير مقروءة' : 'إشعار غير مقروء'}` : 'لا توجد إشعارات غير مقروءة'}
+      subtitle={loading ? 'جارٍ المزامنة…' : unread.length ? `${noticesLabel(unread.length)} ${unread.length === 2 ? 'غير مقروءين' : unread.length >= 3 && unread.length <= 10 ? 'غير مقروءة' : 'غير مقروء'}` : 'لا توجد إشعارات غير مقروءة'}
       trailing={
         <Pressable feedback="dim" className="link-btn hn-markall" onPress={markAll} disabled={!unread.length} aria-label="تعليم الكل كمقروء">
           <Checks size={18} weight="bold" />
@@ -66,6 +72,11 @@ export function NotificationsScreen() {
       <SegmentedControl<Filter> size="sm" options={FILTERS.map((f) => ({ value: f.value, label: <FilterLabel label={f.label} count={f.value === 'all' ? unread.length : unread.filter((n) => n.kind === f.value).length} /> }))} value={filter} onChange={setFilter} />
 
       <AnimatePresence mode="wait" initial={false}>
+        {loading ? (
+          <motion.div key="loading" exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            <NoticesSkeleton />
+          </motion.div>
+        ) : (
         <motion.div key={filter} className="hn-groups" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
           {groups.length === 0 ? (
             <EmptyState icon={BellSlash} title="لا توجد إشعارات هنا" message={`لم يصلك أي إشعار في «${FILTERS.find((f) => f.value === filter)?.label}» خلال الأيام الماضية.`} />
@@ -84,10 +95,11 @@ export function NotificationsScreen() {
             ))
           )}
         </motion.div>
+        )}
       </AnimatePresence>
 
       <ListGroup footer={<span className="row" style={{ gap: 6 }}>إشعارات توضيحية لأغراض العرض <DemoTag /></span>}>
-        <ListRow icon={BellRinging} tone="blue" title="تذكير قبل الاختبار" subtitle="قبل الموعد بساعة وبـ 15 دقيقة" value="مفعّل" onPress={() => nav.push('settings')} />
+        <ListRow icon={BellRinging} tone="blue" title="تذكيرات الاختبارات" subtitle="قبل الاختبار بيوم وبساعة، وعند تغيير القاعة" value={prefs.exams ? 'مفعّلة' : 'متوقفة'} onPress={() => nav.push('settings')} />
         <ListRow icon={GearSix} tone="slate" title="إعدادات الإشعارات" subtitle="اختر ما يصلك من تنبيهات" onPress={() => nav.push('settings')} />
       </ListGroup>
     </Screen>
@@ -130,5 +142,35 @@ function NoticeItem({ n, unread, now }: { n: CampusNotice; unread: boolean; now:
         )}
       </div>
     </Pressable>
+  )
+}
+
+/** First-open placeholder while the (simulated) notification feed syncs. */
+function NoticesSkeleton() {
+  return (
+    <div className="hn-groups" aria-busy="true" aria-label="جارٍ تحميل الإشعارات">
+      {[3, 2].map((rows, g) => (
+        <section key={g} className="list-section">
+          <div className="list-header">
+            <Skeleton h={11} w={g ? 64 : 40} r={6} />
+          </div>
+          <div className="list-group">
+            {Array.from({ length: rows }, (_, i) => (
+              <div key={i}>
+                <div className="hn-item hn-skel">
+                  <Skeleton h={38} w={38} r={11} />
+                  <div className="grow hn-skel-lines">
+                    <Skeleton h={10} w="28%" r={5} />
+                    <Skeleton h={14} w={i % 2 ? '58%' : '74%'} r={6} />
+                    <Skeleton h={10} w="94%" r={5} />
+                    <Skeleton h={10} w="66%" r={5} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   )
 }

@@ -42,6 +42,71 @@ export function showSource(title: string, url: string) {
   nav.alert({ title, message: url.replace(/^https?:\/\//, ''), actions: [{ label: 'تم', style: 'primary' }] })
 }
 
+/** Official PDF on bpc.edu.sa: show the link, open it in a new browser tab, or copy it. */
+export function openDoc(title: string, url: string) {
+  nav.alert({
+    title,
+    message: `ملف رسمي منشور على موقع الكليات:\n${url.replace(/^https?:\/\//, '')}`,
+    actions: [
+      { label: 'إغلاق', style: 'cancel' },
+      {
+        label: 'نسخ الرابط',
+        onPress: () => {
+          try {
+            void navigator.clipboard?.writeText(url)
+            nav.toast({ title: 'نُسخ رابط الملف', tone: 'success' })
+          } catch {
+            nav.toast({ title: 'تعذّر النسخ', body: url, tone: 'info' })
+          }
+        },
+      },
+      {
+        label: 'فتح الملف',
+        style: 'primary',
+        onPress: () => {
+          try {
+            window.open(url, '_blank', 'noopener')
+          } catch {
+            /* popup blocked — the link is still shown above */
+          }
+        },
+      },
+    ],
+  })
+}
+
+/* ------------------------------ Arabic counting ---------------------------- */
+type Forms = [one: string, two: string, few: string, many: string]
+/** Noun agreeing with a number displayed separately (stat tiles): 1, 2, 3–10, 11+. */
+export function nounFor(n: number, [one, two, few, many]: Forms) {
+  const r = Math.abs(n) % 100
+  if (n === 1) return one
+  if (n === 2) return two
+  if (n === 0 || (r >= 3 && r <= 10)) return few
+  return many
+}
+export const F_COURSE: Forms = ['مقرر', 'مقرران', 'مقررات', 'مقرراً']
+export const F_PROGRAM: Forms = ['برنامج', 'برنامجان', 'برامج', 'برنامجاً']
+export const F_LECTURE: Forms = ['محاضرة', 'محاضرتان', 'محاضرات', 'محاضرة']
+export const F_EXAM: Forms = ['اختبار', 'اختباران', 'اختبارات', 'اختباراً']
+export const F_ABSENCE: Forms = ['غياب', 'غيابان', 'غيابات', 'غياباً']
+export const F_DAY: Forms = ['يوم', 'يومان', 'أيام', 'يوماً']
+export const F_HOUR: Forms = ['ساعة', 'ساعتان', 'ساعات', 'ساعة']
+export const F_MINUTE: Forms = ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة']
+
+/** Calendar-day distance: «اليوم» · «غداً» · «بعد يومين» · «بعد 3 أيام» · «بعد 11 يوماً» (and «منذ …» for the past). */
+export function daysAway(target: Date, now = new Date()) {
+  const a = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime()
+  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const d = Math.round((a - b) / 864e5)
+  if (d === 0) return 'اليوم'
+  if (d === 1) return 'غداً'
+  if (d === -1) return 'أمس'
+  const n = Math.abs(d)
+  const phrase = n === 2 ? 'يومين' : `${n} ${nounFor(n, F_DAY)}`
+  return d > 0 ? `بعد ${phrase}` : `منذ ${phrase}`
+}
+
 /* ------------------------------ College icons ----------------------------- */
 const COLLEGE_ICON: Record<CollegeId, string> = { eit: eitIcon, pd: pdIcon, ams: amsIcon, arts: artsIcon }
 /** Official college glyph (white artwork) on a brand-tinted squircle. */

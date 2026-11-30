@@ -287,6 +287,9 @@ export function absenceDate(code: string, r: AbsenceRecord) {
   const s = ss[r.session % Math.max(1, ss.length)]
   const d = new Date(SEMESTER_SPAN.start)
   d.setDate(d.getDate() + r.week * 7 + (s?.day ?? 0))
+  // never log an absence on a holiday (e.g. National Day): use the same session the following week
+  const holidays = currentCalendar().filter((e) => e.kind === 'holiday').map((e) => e.date.toDateString())
+  while (holidays.includes(d.toDateString())) d.setDate(d.getDate() + 7)
   return { date: d, kind: s?.kind ?? 'lecture' }
 }
 export const attendanceOf = (code: string) => ATTENDANCE.find((a) => a.code === code)
@@ -299,9 +302,9 @@ export function attState(a: CourseAttendance): 'ok' | 'caution' | 'barred' {
   if (r < CAUTION_ATT || allowedAbsences(a) - a.absent <= 2) return 'caution'
   return 'ok'
 }
-export function overallAttendance() {
-  const held = ATTENDANCE.reduce((s, a) => s + a.held, 0)
-  const absent = ATTENDANCE.reduce((s, a) => s + a.absent, 0)
+export function overallAttendance(list: CourseAttendance[] = ATTENDANCE) {
+  const held = list.reduce((s, a) => s + a.held, 0)
+  const absent = list.reduce((s, a) => s + a.absent, 0)
   return { held, absent, rate: (held - absent) / held }
 }
 
@@ -442,7 +445,10 @@ export interface College {
   short: string
   tone: ToneName
   building: number
+  /** Only buildings 1–3 are confirmed by official signage photos; 4–8 are conceptual. */
   buildingOfficial: boolean
+  /** Shown when official sources disagree about the building. */
+  buildingNote?: string
   founded?: string
   vision: string
   mission: string
@@ -471,6 +477,13 @@ export interface Program {
   page?: string
   mine?: boolean
 }
+/** A published programme document (study plan, curriculum, handbook). */
+export interface PlanDoc {
+  title: string
+  meta?: string
+  url: string
+  kind: 'plan' | 'handbook' | 'guide'
+}
 
 export const COLLEGES: College[] = [
   {
@@ -487,9 +500,9 @@ export const COLLEGES: College[] = [
   },
   {
     id: 'pd',
-    name: 'كلية طب الأسنان والصيدلة',
+    name: 'كلية الصيدلة وطب الأسنان',
     nameEn: 'College of Dentistry and Pharmacy',
-    short: 'طب الأسنان والصيدلة',
+    short: 'الصيدلة وطب الأسنان',
     tone: 'teal',
     building: 3,
     buildingOfficial: true,
@@ -505,7 +518,8 @@ export const COLLEGES: College[] = [
     short: 'العلوم الطبية التطبيقية',
     tone: 'indigo',
     building: 4,
-    buildingOfficial: true,
+    buildingOfficial: false,
+    buildingNote: 'تذكر صفحة الكلية مبنى 4، وتذكر صفحات الأقسام واللوحة في الصورة الرسمية مبنى 5',
     founded: '1426 هـ',
     vision: 'كلية أهلية متميزة في مجال العلوم الطبية التطبيقية على مستوى مؤسسات التعليم العالي الأهلي في المملكة العربية السعودية.',
     mission: 'تقديم تعليم جامعي في مجال العلوم الطبية التطبيقية يسهم في سد حاجة سوق العمل والشراكة المجتمعية وفقاً لمعايير الجودة.',
@@ -597,14 +611,41 @@ export const PROGRAMS: Program[] = [
   /* --- Applied Medical Sciences --- */
   { id: 'nursing', college: 'ams', name: 'التمريض', nameEn: 'Nursing', years: 5, gender: BG, degree: 'بكالوريوس التمريض', credits: '134', creditsNote: 'يتبعها عام من تدريب الامتياز', description: 'يعد البرنامج خريجين قادرين على دمج المعرفة والمهارات والقيم المهنية لتقديم رعاية تمريضية آمنة، وأخلاقية، ومبنية على الأدلة، ومتمحورة حول المريض.', head: 'د. وسام كمال على فرج محمود', headRole: 'رئيس القسم', admission: { hs: 70, tahsili: 50, qudrat: 50 }, fee: FEE_HEALTH, qualification: Q_HEALTH, page: 'ams_ar_nur' },
   { id: 'pt', college: 'ams', name: 'العلاج الطبيعي', nameEn: 'Physical Therapy', years: 5, gender: BG, degree: 'بكالوريوس العلاج الطبيعي', credits: '136', creditsNote: 'وفق الخطة الدراسية', description: 'يعد برنامج بكالوريوس العلاج الطبيعي خريجين يمتلكون المعرفة العلمية والمهارات السريرية والتفكير النقدي اللازم لممارسة العلاج الطبيعي بكفاءة ومهنية.', head: 'د. اسلام حسن فايد', headRole: 'رئيس القسم', admission: { hs: 70, tahsili: 50, qudrat: 50 }, fee: FEE_HEALTH, qualification: Q_HEALTH, page: 'ams_ar_pt' },
-  { id: 'him', college: 'ams', name: 'إدارة المعلومات الصحية', nameEn: 'Health Information Management', years: 4.5, gender: BG, degree: 'بكالوريوس العلوم في إدارة المعلومات الصحية (السجلات الطبية)', description: 'يُعنى برنامج إدارة المعلومات الصحية (إدارة السجلات الطبية) بإدارة البيانات الصحية التي يعتمد عليها الأطباء والممرضون وغيرهم من مقدّمي الرعاية الصحية في رعاية المرضى.', head: 'د. المعتز خلف الله محمد ادريس', headRole: 'مشرف القسم', admission: { hs: 70, tahsili: 50, qudrat: 50 }, fee: FEE_HEALTH, qualification: Q_HEALTH, page: 'ams_ar_mr' },
+  { id: 'him', college: 'ams', name: 'إدارة المعلومات الصحية', nameEn: 'Health Information Management', years: 4.5, gender: BG, degree: 'بكالوريوس العلوم في إدارة المعلومات الصحية (السجلات الطبية)', description: 'يُعنى برنامج إدارة المعلومات الصحية (إدارة السجلات الطبية) بإدارة البيانات الصحية التي يعتمد عليها الأطباء والممرضون وغيرهم من مقدّمي الرعاية الصحية في رعاية المرضى.', admission: { hs: 70, tahsili: 50, qudrat: 50 }, fee: FEE_HEALTH, qualification: Q_HEALTH, page: 'ams_ar_mr' },
   /* --- Administrative & Human Sciences --- */
   { id: 'ba', college: 'arts', name: 'إدارة الأعمال', nameEn: 'Business Administration', years: 4, gender: BG, degree: 'بكالوريوس إدارة الأعمال', credits: '127', creditsNote: 'ثمانية فصول دراسية', description: 'يهدف البرنامج إلى تزويد الطلاب بالمعارف والمهارات في مجال إدارة الأعمال والتي تؤهلهم لإدارة الشركات، والمؤسسات، والمنظمات أو الوحدات الإدارية التي يديرونها ويشرفون عليها.', head: 'د. مصطفى آدم محمد أبكر', headRole: 'رئيس القسم', admission: { hs: 65, qudrat: 45 }, fee: FEE_AHS, qualification: Q_AHS, page: 'arts_ba_ar' },
-  { id: 'acc', college: 'arts', name: 'المحاسبة', nameEn: 'Accounting', years: 4, gender: BG, degree: 'بكالوريوس المحاسبة', credits: '124', creditsNote: 'ثمانية فصول · صباحي / مسائي', description: 'إعداد خريجين مؤهلين تأهيلاً علمياً ومهنياً في مجال المحاسبة وتدقيق الحسابات، بما يسهم في سد حاجة سوق العمل، ويحقق المشاركة المجتمعية.', head: 'د. خالد عبد الصبور محمد', headRole: 'رئيس القسم', admission: { hs: 65, qudrat: 45 }, fee: FEE_AHS, qualification: Q_AHS, page: 'arts_ar_dept_accounts' },
+  { id: 'acc', college: 'arts', name: 'المحاسبة', nameEn: 'Accounting', years: 4, gender: BG, degree: 'بكالوريوس المحاسبة', credits: '124', creditsNote: 'ثمانية فصول · صباحي / مسائي', description: 'إعداد خريجين مؤهلين تأهيلاً علمياً ومهنياً في مجال المحاسبة وتدقيق الحسابات، بما يسهم في سد حاجة سوق العمل، ويحقق المشاركة المجتمعية.', admission: { hs: 65, qudrat: 45 }, fee: FEE_AHS, qualification: Q_AHS, page: 'arts_ar_dept_accounts' },
   { id: 'hrm', college: 'arts', name: 'إدارة الموارد البشرية', nameEn: 'Human Resource Management', years: 4, gender: BG, degree: 'بكالوريوس إدارة الموارد البشرية', credits: '130', creditsNote: 'ثمانية فصول · صباحي ومسائي', description: 'يهدف هذا البرنامج إلى تزويد الطالب بالمبادئ والأسس والنظريات المختلفة في مجال إدارة الموارد البشرية وإلمامه بالأنظمة واللوائح الرسمية التي تنظم تلك الموارد بالمملكة.', head: 'د. السيد عزت السيد صالح', headRole: 'رئيس القسم', admission: { hs: 65, qudrat: 45 }, fee: FEE_AHS, qualification: Q_AHS, page: 'arts_ar_dept_hrm' },
   { id: 'law', college: 'arts', name: 'الحقوق', nameEn: 'Law', years: 4, gender: BG, degree: 'بكالوريوس الحقوق', credits: '135', creditsNote: 'ثمانية فصول · صباحي أو مسائي', description: 'اللغة العربية هي لغة الدراسة، وفي بعض المقررات لغة الدراسة هي اللغة الإنجليزية.', head: 'د. عادل السيد محمد علي', headRole: 'رئيس القسم', admission: { hs: 65, qudrat: 45 }, fee: FEE_AHS, qualification: Q_AHS, page: 'arts_ar_dept_law' },
 ]
-export const programById = (id: string) => PROGRAMS.find((p) => p.id === id)
+/* ===================== Official programme documents ======================= */
+/** Study plans / curricula / handbooks published on bpc.edu.sa (programs.md A3/A5, studyplan.md S1–S6). */
+const BPC = 'https://www.bpc.edu.sa'
+const EE_CURRICULUM: PlanDoc = { kind: 'plan', title: 'منهج برنامج الهندسة الكهربائية', meta: 'Electrical Engineering Program Curriculum · 165 ساعة', url: `${BPC}/images/academia/colleges/eit/pdfs/program_curriculum.pdf` }
+const PROGRAM_DOCS: Record<string, PlanDoc[]> = {
+  coe: [{ kind: 'plan', title: 'منهج برنامج هندسة الحاسب', meta: 'Program Structure (Curriculum) · 162 ساعة', url: PLAN_SOURCE.url }],
+  'ee-power': [EE_CURRICULUM],
+  'ee-comm': [EE_CURRICULUM],
+  cys: [{ kind: 'plan', title: 'الخطة الدراسية لبرنامج الأمن السيبراني', meta: 'ثمانية مستويات · 134 ساعة', url: `${BPC}/pdf_docs/eit/cys_study_plan.pdf` }],
+  dent: [{ kind: 'plan', title: 'خطة برنامج طب وجراحة الأسنان', meta: 'Bachelor of Dental Surgery Program · 1442', url: `${BPC}/pdf_docs/dentistry/course_specification_1443_dc.pdf` }],
+  pharmd: [
+    { kind: 'plan', title: 'الخطة الدراسية — دكتور صيدلي', meta: 'Pharm.D. Study Plan · 197 ساعة', url: `${BPC}/pdf_docs/dentistry/study_plan_pharmd.pdf` },
+    { kind: 'handbook', title: 'دليل برنامج دكتور صيدلي', meta: 'PharmD Handbook', url: `${BPC}/pdf_docs/pharma/PharmDHB.pdf` },
+  ],
+  bpharm: [
+    { kind: 'plan', title: 'الخطة الدراسية — العلوم الصيدلية', meta: 'B.Pharm Study Plan · 167 ساعة', url: `${BPC}/pdf_docs/dentistry/study_plan_bpharm.pdf` },
+    { kind: 'handbook', title: 'دليل برنامج العلوم الصيدلية', meta: 'B.Pharm Handbook', url: `${BPC}/pdf_docs/pharma/BPharmHandBook.pdf` },
+  ],
+  nursing: [{ kind: 'plan', title: 'الخطة الدراسية لبرنامج التمريض', meta: 'ساعات الخطة 134', url: `${BPC}/pdf_docs/ams/study_plan/nursing_ar.pdf` }],
+  pt: [{ kind: 'plan', title: 'الخطة الدراسية لبرنامج العلاج الطبيعي', meta: 'ساعات الخطة 136', url: `${BPC}/pdf_docs/ams/study_plan/physiotherapy_ar.pdf` }],
+  him: [{ kind: 'plan', title: 'الخطة الدراسية لإدارة المعلومات الصحية', meta: 'Health Information Management · ثمانية مستويات', url: `${BPC}/pdf_docs/ams/study_plan/him_studyplan.pdf` }],
+  acc: [{ kind: 'guide', title: 'الدليل التعريفي لبرنامج المحاسبة', meta: 'يتضمن جداول الخطة الدراسية', url: `${BPC}/pdf_docs/arts/accounts_definition.pdf` }],
+  law: [{ kind: 'guide', title: 'الدليل التعريفي لقسم الحقوق', meta: 'يتضمن جدول الخطة الدراسية · 135 ساعة', url: `${BPC}/images/academia/colleges/arts/law/definition_law_department.pdf` }],
+}
+export const docsOf = (id: string): PlanDoc[] => PROGRAM_DOCS[id] ?? []
+
+const PROGRAM_ALIAS: Record<string, string> = { ce: 'coe', cs: 'cys', cyber: 'cys', pharm: 'bpharm' }
+export const programById = (id: string) => PROGRAMS.find((p) => p.id === (PROGRAM_ALIAS[id] ?? id))
 export const programsOf = (c: CollegeId) => PROGRAMS.filter((p) => p.college === c)
 
 /** CE programme extras (official, bpc.edu.sa CE page). */

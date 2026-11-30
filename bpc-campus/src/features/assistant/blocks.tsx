@@ -383,15 +383,15 @@ function Fees({ b }: { b: Extract<Block, { k: 'fees' }> }) {
 
 /* ---------------------------------- Rules --------------------------------- */
 function Rules({ b }: { b: Extract<Block, { k: 'rules' }> }) {
-  const [open, setOpen] = useState(b.items.length <= 4)
-  const items = open ? b.items : b.items.slice(0, 3)
+  const [open, setOpen] = useState(!b.fold && b.items.length <= 4)
+  const items = open ? b.items : b.fold ? [] : b.items.slice(0, 3)
   return (
-    <div className="as-sec">
+    <div className={['as-sec', b.fold && !open ? 'as-sec-folded' : ''].join(' ')}>
       <SecHead title={b.title} prov={b.prov} />
       {b.items.length === 1 ? (
         <p className="as-rule-single">{b.items[0]}</p>
       ) : (
-        <ol className="as-rules">
+        items.length > 0 && <ol className="as-rules">
           {items.map((t, i) => (
             <li key={i}>
               <span className="as-rule-n num">{i + 1}</span>
@@ -401,11 +401,63 @@ function Rules({ b }: { b: Extract<Block, { k: 'rules' }> }) {
         </ol>
       )}
       {!open && (
-        <Pressable feedback="dim" className="as-more" onPress={() => setOpen(true)}>
-          عرض كل البنود ({b.items.length})
+        <Pressable feedback="dim" className="as-more" onPress={() => setOpen(true)} aria-expanded={false}>
+          {b.fold ? `عرض البنود (${b.items.length})` : `عرض كل البنود (${b.items.length})`}
           <CaretDown size={13} weight="bold" />
         </Pressable>
       )}
+    </div>
+  )
+}
+
+/* ------------------------- Official citation / quote ---------------------- */
+function Quote({ b }: { b: Extract<Block, { k: 'quote' }> }) {
+  return (
+    <div className="as-sec">
+      <SecHead title={b.text ? 'من المصدر الرسمي' : 'المرجع'} prov="official" />
+      {b.text && <blockquote className="as-quote">{b.text}</blockquote>}
+      <div className="as-cite">
+        <SealCheck size={15} weight="fill" />
+        <span>
+          {b.ref && <b>{b.ref}</b>}
+          {b.ref && ' · '}
+          {b.doc}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------------------------- Table --------------------------------- */
+function Table({ b }: { b: Extract<Block, { k: 'table' }> }) {
+  const cols = b.cols ?? `1.4fr repeat(${b.head.length - 1}, minmax(0, 1fr))`
+  return (
+    <div className="as-sec">
+      <SecHead prov={b.prov} title={b.title ?? 'الجدول'} />
+      <div className="as-table" role="table">
+        <div className="as-tr as-th" role="row" style={{ gridTemplateColumns: cols }}>
+          {b.head.map((h) => (
+            <span key={h} role="columnheader">
+              {h}
+            </span>
+          ))}
+        </div>
+        {b.rows.map((r, i) => (
+          <div className="as-tr" role="row" key={i} style={{ gridTemplateColumns: cols }}>
+            {r.map((c, j) => (
+              <span key={j} role="cell" className={j > 0 ? 'num' : undefined}>
+                {/* «أ+ · A+» — isolate each part so mixed Arabic/Latin symbols keep their order */}
+                {c.split(' · ').map((part, k, all) => (
+                  <span key={k}>
+                    <bdi>{part}</bdi>
+                    {k < all.length - 1 && ' · '}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -624,6 +676,10 @@ export function BlockView({ b }: { b: Block }): ReactNode {
       return <Placeholder b={b} />
     case 'tags':
       return <Tags b={b} />
+    case 'quote':
+      return <Quote b={b} />
+    case 'table':
+      return <Table b={b} />
     case 'notice':
       return (
         <div className="as-sec">

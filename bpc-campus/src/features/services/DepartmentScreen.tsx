@@ -20,12 +20,14 @@ import {
   Info,
   TreeStructure,
   CaretLeft,
+  Camera,
 } from '@phosphor-icons/react'
 import { useParams } from '@/app/route'
 import { nav, setFlag, store } from '@/app/store'
 import { Button, Card, ConceptTag, DemoTag, EmptyState, IconTile, ListGroup, ListRow, Notice, OfficialTag, Pressable, Screen, useNow } from '@/ui'
 import { FloorPlanSVG } from '@/components/FloorPlan'
 import { buildingByNumber, levelName, placeById, roomByCode } from '@/data/campus'
+import { BUILDING_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
 import { FLAG, SOURCES, contactById, deptById, faqById, hoursRows, type Booking, type Department, type SourceKey } from './data'
 import { ContactRows, OpenStatus, SourceList, Src, confirmContact, runLink, useBookings, useOpenState, Bullets } from './shared'
 import { fmtBooking } from './Sheets'
@@ -58,6 +60,7 @@ function DepartmentView({ d }: { d: Department }) {
   const place = placeById(d.placeId)
   const room = place?.room ? roomByCode(place.room) : undefined
   const b = place ? buildingByNumber(place.building) : undefined
+  const photo = b ? BUILDING_PHOTOS[b.id] : undefined
   const bookings = useBookings()
   const now = useNow(30000).getTime()
   const upcoming = useMemo(() => bookings.filter((x) => x.deptId === d.id && x.at > now).sort((a, b2) => a.at - b2.at), [bookings, d.id, now])
@@ -119,6 +122,13 @@ function DepartmentView({ d }: { d: Department }) {
         <IconTile icon={d.icon} tone={d.tone} size={64} solid />
         <h1 className="t-title2 svc-hero-name">{d.name}</h1>
         <div className="en t-footnote ink-3">{d.nameEn}</div>
+        {d.aka && <div className="t-caption ink-3 svc-hero-aka">{d.aka}</div>}
+        {d.office && (
+          <div className="svc-hero-office">
+            <MapPin size={13} weight="fill" />
+            <span>{d.office}</span>
+          </div>
+        )}
         <div className="t-footnote ink-2 svc-hero-parent">
           <TreeStructure size={14} weight="duotone" />
           <span>{d.parent}</span>
@@ -179,6 +189,7 @@ function DepartmentView({ d }: { d: Department }) {
         {d.officialNote && (
           <div className="svc-official">
             <div className={d.officialNote.quote ? 'svc-quote' : 't-footnote'}>{d.officialNote.quote ? `«${d.officialNote.text}»` : d.officialNote.text}</div>
+            {d.officialNote.ref && <div className="t-caption ink-3 svc-official-ref">{d.officialNote.ref}</div>}
             <Src k={d.officialNote.source} />
           </div>
         )}
@@ -218,12 +229,23 @@ function DepartmentView({ d }: { d: Department }) {
             <ConceptTag />
           </div>
           <Card className="svc-loc" padded={false}>
+            {photo && (
+              <Pressable feedback="none" className="svc-loc-photo" onPress={() => nav.go('map', 'building', { id: b.id })} aria-label={`صورة ${b.name}`}>
+                <img src={photo} alt="" draggable={false} />
+                <span className="svc-loc-photo-shade" aria-hidden />
+                <span className="svc-loc-photo-credit">
+                  <Camera size={12} weight="fill" />
+                  {PHOTO_CREDIT}
+                </span>
+                <span className="svc-loc-photo-name">{b.name}</span>
+              </Pressable>
+            )}
             <Pressable feedback="none" className="svc-loc-main" onPress={() => nav.go('map', 'place', { id: place.id })} aria-label="عرض الموقع على الخريطة">
               <div className="svc-loc-plan">
                 <FloorPlanSVG building={b.number} level={place.level} highlight={place.room} compact />
               </div>
               <div className="grow" style={{ minWidth: 0 }}>
-                <div className="t-subhead w6">مبنى {b.number} · {b.short}</div>
+                <div className="t-subhead w6">مبنى {b.number} · {b.short.replace(/^مبنى\s+/, '')}</div>
                 <div className="t-footnote ink-2">{levelName(place.level)}</div>
                 {room && (
                   <div className="svc-loc-room">

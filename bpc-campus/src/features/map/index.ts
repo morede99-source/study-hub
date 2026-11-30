@@ -6,6 +6,8 @@ import { FloorPlanScreen } from './FloorPlanScreen'
 import { PlaceScreen, RoomScreen } from './RoomScreen'
 import { Wayfinding } from './Wayfinding'
 import { AccessibilityScreen } from './AccessibilityScreen'
+import { MapAboutSheet } from './MapAbout'
+import { floorsLabel } from './lib'
 
 export const mapScreens = {
   map: MapHome,
@@ -15,6 +17,7 @@ export const mapScreens = {
   place: PlaceScreen,
   wayfinding: Wayfinding,
   accessibility: AccessibilityScreen,
+  mapAbout: MapAboutSheet,
 }
 
 /* Extra searchable items owned by the map feature (rooms, buildings and
@@ -30,6 +33,6 @@ registerSearch(() => {
     { id: 'map:map', kind: 'page', title: 'خريطة الحرم الجامعي', subtitle: 'المباني والإدارات والمرافق', keywords: ['خريطة', 'الحرم', 'map', 'campus'], action: { tab: 'map', screen: 'map' }, weight: 4 },
   ]
   for (const b of BUILDINGS)
-    items.push({ id: `map:plan:${b.id}`, kind: 'page', title: `مخطط أدوار مبنى ${b.number}`, subtitle: `${b.short} · ${b.floors.length === 2 ? 'دوران' : `${b.floors.length} أدوار`}`, keywords: ['مخطط', 'دور', 'أدوار', 'floor plan', b.short], action: { tab: 'map', screen: 'floorPlan', params: { building: b.number, level: 0 } } })
+    items.push({ id: `map:plan:${b.id}`, kind: 'page', title: `مخطط أدوار مبنى ${b.number}`, subtitle: `${b.short} · ${floorsLabel(b.floors.length)}`, keywords: ['مخطط', 'دور', 'أدوار', 'floor plan', b.short], action: { tab: 'map', screen: 'floorPlan', params: { building: b.number, level: 0 } } })
   return items
 })

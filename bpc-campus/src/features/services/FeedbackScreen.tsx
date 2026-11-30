@@ -545,7 +545,7 @@ function LocationPicker({ bNum, setBNum, level, setLevel, room, setRoom }: { bNu
         >
           {BUILDINGS.map((x) => (
             <option key={x.id} value={x.number}>
-              مبنى {x.number} · {x.short}
+              مبنى {x.number} · {x.short.replace(/^مبنى\s+/, '')}
             </option>
           ))}
         </select>

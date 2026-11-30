@@ -48,6 +48,8 @@ import { Screen, SearchField, Pressable, IconTile, Pass, EmptyState, Button, Off
 import { STUDENT } from '@/data/student'
 import { CAMPUS_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
 import { normalize, tokens } from '@/lib/arabic'
+import { plural } from '@/lib/arabic'
+import { APP_NAME, APP_VERSION } from '@/features/profile/shared'
 import { useUnreadCount } from './shared'
 
 /* ============================================================================
@@ -186,7 +188,7 @@ export function MoreScreen() {
   const groups = useMemo(() => (filtering ? GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => matches(it, g, q)) })).filter((g) => g.items.length) : GROUPS), [q, filtering])
 
   return (
-    <Screen title="كل الخدمات" subtitle={`${TOTAL} خدمة في ${GROUPS.length} أقسام — كل ما تحتاجه في الحرم بمكان واحد`}>
+    <Screen title="كل الخدمات" subtitle={`${plural(TOTAL, ['خدمة واحدة', 'خدمتان', 'خدمات', 'خدمة'])} في ${plural(GROUPS.length, ['قسم واحد', 'قسمين', 'أقسام', 'قسماً'])} — كل ما تحتاجه في الحرم بمكان واحد`}>
       <SearchField value={q} onChange={setQ} placeholder="ابحث في الخدمات" />
 
       {!filtering && (
@@ -195,7 +197,7 @@ export function MoreScreen() {
             <BookStroke width={330} stroke={7} color="rgba(255,255,255,.10)" style={{ position: 'absolute', left: -60, bottom: -38, pointerEvents: 'none' }} />
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div>
-                <div className="muted t-caption w6">الهوية الجامعية الرقمية</div>
+                <div className="muted t-caption w6">الهوية الجامعية الرقمية · بيانات تجريبية</div>
                 <div className="hx-id-name">{STUDENT.fullName}</div>
                 <div className="muted t-footnote">{STUDENT.college}</div>
               </div>
@@ -281,7 +283,9 @@ export function MoreScreen() {
         </Pressable>
       )}
 
-      <div className="hx-foot t-caption ink-3">BPC CAMPUS · الإصدار التجريبي 1.0 — نموذج أولي للعرض على إدارة الكليات</div>
+      <div className="hx-foot t-caption ink-3">
+        <span className="en">{APP_NAME}</span> · {APP_VERSION} — للعرض على إدارة الكليات
+      </div>
     </Screen>
   )
 }

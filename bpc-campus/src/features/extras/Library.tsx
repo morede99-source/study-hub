@@ -54,10 +54,11 @@ import {
 } from '@/ui'
 import { BUILDING_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
 import { buildingByNumber } from '@/data/campus'
-import { normalize } from '@/lib/arabic'
+import { normalize, plural } from '@/lib/arabic'
 import { fmtDayMonth, fmtWeekday, addDays } from '@/lib/time'
 import {
   CATALOG,
+  LIB_DAYS_NOTE,
   LIB_OFFICIAL,
   LOANS,
   ROOM_SLOTS,
@@ -69,6 +70,7 @@ import {
   dayAt,
   daysFrom,
   daysWord,
+  libraryOpenSlot,
   libraryStatus,
   nextWorkdayOffsets,
   slotTaken,
@@ -77,6 +79,7 @@ import {
   type RoomBooking,
 } from './data'
 import { SourceLine, Stepper, fadeUp, openLink } from './parts'
+import { openHref } from '@/features/services/shared'
 
 /* ============================================================================
    LIBRARY — المكتبة المركزية (building 6).
@@ -97,6 +100,8 @@ const useNotify = () => useFlag<string[]>(K_NOTIFY, [])
 const openRoomSheet = () => nav.openSheet('xStudyRoom', { title: 'حجز غرفة مذاكرة' })
 const openBook = (b: Book) => nav.openSheet('xBook', { title: 'تفاصيل الكتاب', id: b.id })
 
+const books = (n: number) => plural(n, ['كتاب واحد', 'كتابان', 'كتب', 'كتاباً'])
+const people = (n: number) => (n === 1 ? 'فردي' : plural(n, ['شخص واحد', 'شخصان', 'أشخاص', 'شخصاً']))
 const slotLabel = (id: string) => ROOM_SLOTS.find((s) => s.id === id)?.label ?? id
 const dayLabel = (offset: number) => (offset === 0 ? 'اليوم' : offset === 1 ? 'غداً' : fmtWeekday(dayAt(offset)))
 
@@ -179,7 +184,7 @@ export function LibraryScreen() {
   const upcoming = [...bookings].sort((a, b) => a.dayOffset - b.dayOffset || a.slot.localeCompare(b.slot))
 
   return (
-    <Screen title="المكتبة المركزية" subtitle="مبنى 6 · مصادر التعلم وقاعات المذاكرة">
+    <Screen title="المكتبة المركزية" subtitle="مصادر التعلم وقاعات المذاكرة والإعارة">
       {/* ------------------------------- hero ------------------------------- */}
       <motion.div {...fadeUp(0)}>
         <Pressable className="xt-lib-hero" onPress={() => nav.go('map', 'building', { id: 'b6' })} aria-label="المكتبة المركزية على الخريطة">
@@ -224,7 +229,7 @@ export function LibraryScreen() {
                     icon={room.kind === 'quiet' ? SpeakerSlash : UsersThree}
                     tone="teal"
                     title={`${room.name} · ${room.code}`}
-                    subtitle={`${dayLabel(bk.dayOffset)} ${fmtDayMonth(dayAt(bk.dayOffset))} · ${slotLabel(bk.slot)} · ${bk.people === 1 ? 'فردي' : `${bk.people} أشخاص`}`}
+                    subtitle={`${dayLabel(bk.dayOffset)} ${fmtDayMonth(dayAt(bk.dayOffset))} · ${slotLabel(bk.slot)} · ${people(bk.people)}`}
                     accessory={
                       <Pressable
                         feedback="dim"
@@ -261,7 +266,7 @@ export function LibraryScreen() {
 
       {/* ---------------------------- borrowed books ------------------------ */}
       <motion.section {...fadeUp(2)} ref={loansRef} className="xt-anchor">
-        <SectionHeader title="كتبي المستعارة" sub={`${LOANS.length} من ${LIB_OFFICIAL.loan.books} كتب — الحد الأقصى للطلبة المنتظمين`} />
+        <SectionHeader title="كتبي المستعارة" sub={`${LOANS.length} من ${books(LIB_OFFICIAL.loan.books)} — الحد الأقصى للطلبة المنتظمين`} />
         <div className="col" style={{ gap: 10 }}>
           {LOANS.map((l) => {
             const book = bookById(l.bookId)!
@@ -332,7 +337,7 @@ export function LibraryScreen() {
 
       {/* ------------------------------ catalog ----------------------------- */}
       <motion.section {...fadeUp(3)} ref={searchRef} className="xt-anchor">
-        <SectionHeader title="البحث في الفهرس" sub={`${CATALOG.length} عنواناً في فهرس تجريبي · ${LIB_OFFICIAL.classification}`} />
+        <SectionHeader title="البحث في الفهرس" sub={`${plural(CATALOG.length, ['عنوان واحد', 'عنوانان', 'عناوين', 'عنواناً'])} في فهرس تجريبي · ${LIB_OFFICIAL.classification}`} />
         <SearchField value={q} onChange={setQ} placeholder="العنوان، المؤلف، رقم الطلب أو المقرر" />
         <div className="hscroll xt-chips">
           <Chip selected={topic === 'all'} onPress={() => setTopic('all')}>
@@ -394,8 +399,7 @@ export function LibraryScreen() {
         <SectionHeader title="مواعيد الدوام" />
         <Card className="xt-hours">
           {[LIB_OFFICIAL.morning, LIB_OFFICIAL.evening].map((s, i) => {
-            const m = now.getHours() * 60 + now.getMinutes()
-            const on = m >= s.from[0] * 60 + s.from[1] && m < s.to[0] * 60 + s.to[1]
+            const on = libraryOpenSlot(now) === (i === 0 ? 'morning' : 'evening')
             return (
               <div key={i} className={['xt-hours-row', on ? 'is-now' : ''].join(' ')}>
                 <IconTile icon={i === 0 ? Sun : Moon} tone={i === 0 ? 'gold' : 'indigo'} size={36} />
@@ -409,7 +413,7 @@ export function LibraryScreen() {
           })}
           <div className="xt-hours-foot">
             <OfficialTag source="صفحة المكتبة المركزية — bpc.edu.sa" />
-            <span className="t-caption ink-3">لا يحدد المصدر أيام الأسبوع.</span>
+            <span className="t-caption ink-3">{LIB_DAYS_NOTE}</span>
           </div>
         </Card>
         <div style={{ marginTop: 10 }}>
@@ -418,15 +422,20 @@ export function LibraryScreen() {
               icon={Phone}
               tone="green"
               title="هاتف المكتبة"
-              subtitle={<span className="num">{LIB_OFFICIAL.phone} · تحويلة {LIB_OFFICIAL.ext}</span>}
+              subtitle={
+                <span>
+                  <span className="num ltr">{LIB_OFFICIAL.phone}</span> · تحويلة <span className="num">{LIB_OFFICIAL.ext}</span>
+                </span>
+              }
               accessory={<OfficialTag compact />}
               onPress={() =>
                 nav.alert({
-                  title: 'الاتصال بالمكتبة',
-                  message: `${LIB_OFFICIAL.phone} — تحويلة ${LIB_OFFICIAL.ext}\nالرقم منشور على صفحة المكتبة الرسمية بالصيغة القديمة (06).`,
+                  title: `${LIB_OFFICIAL.phone} · تحويلة ${LIB_OFFICIAL.ext}`,
+                  message: `المكتبة المركزية — السنترال\nمنشور على صفحة المكتبة بالصيغة القديمة: ${LIB_OFFICIAL.phonePublished} تحويلة ${LIB_OFFICIAL.ext}.`,
                   actions: [
                     { label: 'إلغاء', style: 'cancel' },
-                    { label: 'اتصال', style: 'primary', onPress: () => nav.toast({ title: 'محاكاة اتصال', body: 'لا يُجري النموذج الأولي اتصالات فعلية.', tone: 'info' }) },
+                    { label: 'دليل التواصل', onPress: () => nav.push('directory', { focus: 'library-phone' }) },
+                    { label: 'اتصال', style: 'primary', onPress: () => openHref(LIB_OFFICIAL.tel) },
                   ],
                 })
               }
@@ -442,10 +451,10 @@ export function LibraryScreen() {
         <Card>
           <KeyValue
             rows={[
-              { label: 'عدد الكتب', value: `${LIB_OFFICIAL.loan.books} كتب` },
+              { label: 'عدد الكتب', value: books(LIB_OFFICIAL.loan.books) },
               { label: 'مدة الإعارة', value: `${LIB_OFFICIAL.loan.days} يوماً` },
               { label: 'التجديد', value: 'مرة واحدة قبل انتهاء المدة', hint: 'شخصياً من كاونتر الإعارة' },
-              { label: 'غرامة التأخير', value: `${LIB_OFFICIAL.finePerDay} ريال يومياً لكل مجلد`, hint: `بحد أقصى ${LIB_OFFICIAL.fineCapDays} يوماً` },
+              { label: 'غرامة التأخير', value: `${LIB_OFFICIAL.finePerDay} ريال يومياً لكل مجلد`, hint: `حتى ${LIB_OFFICIAL.fineCapDays} يوماً، ثم ${LIB_OFFICIAL.finePerMonthAfter} ريالاً عن كل شهر تأخير بعدها` },
             ]}
           />
           <Pressable feedback="dim" className="xt-inline-note" onPress={() => nav.present('digitalId')}>
@@ -631,7 +640,7 @@ export function BookSheet() {
             {notified ? 'سننبهك عند توفره' : 'نبّهني عند توفره'}
           </Button>
         )}
-        {atLimit && <div className="t-caption c-orange" style={{ textAlign: 'center' }}>وصلت إلى الحد الأقصى ({LIB_OFFICIAL.loan.books} كتب) — أرجع كتاباً أولاً.</div>}
+        {atLimit && <div className="t-caption c-orange" style={{ textAlign: 'center' }}>وصلت إلى الحد الأقصى ({books(LIB_OFFICIAL.loan.books)}) — أرجع كتاباً أولاً.</div>}
         <Button
           full
           variant="gray"

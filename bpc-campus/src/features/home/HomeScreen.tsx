@@ -54,6 +54,9 @@ import { STUDENT, PROGRESS, studyDay, upcomingExams, type ExamInfo } from '@/dat
 import { campusEvents, studentTasks, EVENT_CATEGORY_AR, type CampusEvent, type StudentTask } from '@/data/campuslife'
 import { BUILDINGS, placeById, roomByCode } from '@/data/campus'
 import { fmtFull, fmtHijri, fmtDayMonth, fmtWeekday, fmtTime, fmtDuration, fmtRelative, fmtSAR, fmtClock, greeting } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { FEE, daysLabel, daysUntil, useFinance } from '@/features/finance/data'
+import { CheckInStrip, slotFor } from '@/features/academic/checkin'
 import {
   agendaFor,
   nextStudyDay,
@@ -68,7 +71,8 @@ import {
   noticeTime,
   useTasksDone,
   toggleTask,
-  FEES,
+  relDays,
+  FEE_SOURCE,
   ATTENDANCE_RATE,
   PassArc,
   type AgendaItem,
@@ -293,6 +297,8 @@ function ExamHero({ exam }: { exam: ExamInfo }) {
 }
 
 /* ------------------------------- Intent cards ----------------------------- */
+const lecturesLabel = (n: number) => plural(n, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])
+
 function IntentCard({ icon: I, title, helper, onPress, badge, wide }: { icon: Icon; title: string; helper: string; onPress: () => void; badge?: string; wide?: boolean }) {
   return (
     <Pressable className={['hm-intent', wide ? 'is-wide' : ''].join(' ')} onPress={onPress} aria-label={title}>
@@ -318,7 +324,15 @@ function IntentGrid({ agenda, day }: { agenda: AgendaItem[]; day: ReturnType<typ
   const classesToday = agenda.filter((a) => a.kind !== 'exam')
   const nextClass = day.isToday ? classesToday.find((a) => a.start > now) : classesToday[0]
   const pct = Math.round(PROGRESS.percent * 100)
-  const daysToFee = Math.max(0, Math.round((FEES.next.due.getTime() - now.getTime()) / 86400000))
+  const fin = useFinance()
+  const feeDays = fin.next ? daysUntil(fin.next.due, now) : 0
+  const feeHelper = fin.settled
+    ? 'رسوم الفصل مسددة بالكامل'
+    : fin.next?.status === 'review'
+      ? 'إثبات السداد قيد المراجعة'
+      : fin.next
+        ? `${fin.next.title} ${feeDays < 0 ? 'متأخر' : daysLabel(feeDays)}`
+        : 'الرسوم والأقساط'
 
   let roomHelper = 'ابحث برقم القاعة أو اسمها'
   if (target) {
@@ -330,15 +344,15 @@ function IntentGrid({ agenda, day }: { agenda: AgendaItem[]; day: ReturnType<typ
 
   const cards = [
     { icon: DoorOpen, title: 'أبي أعرف قاعتي', helper: roomHelper, badge: target ? target.room : undefined, run: () => (target ? nav.push('room', { code: target.room }) : nav.push('search')) },
-    { icon: MapTrifold, title: 'أبي أروح لمبنى معين', helper: `${BUILDINGS.length} مبانٍ · خريطة الحرم التفاعلية`, run: () => nav.go('map') },
+    { icon: MapTrifold, title: 'أبي أروح لمبنى معين', helper: `${plural(BUILDINGS.length, ['مبنى واحد', 'مبنيان', 'مبانٍ', 'مبنى'])} · خريطة الحرم التفاعلية`, run: () => nav.go('map') },
     {
       icon: CalendarDots,
       title: 'أبي أراجع جدولي',
-      helper: day.isToday ? (classesToday.length ? `${classesToday.length} ${classesToday.length > 2 ? 'محاضرات' : 'محاضرة'}${nextClass ? ` · التالية ${fmtTime(nextClass.start)}` : ' · انتهت لليوم'}` : 'لا محاضرات اليوم') : `جدول ${fmtWeekday(day.date)} · ${classesToday.length} محاضرات`,
+      helper: day.isToday ? (classesToday.length ? `${lecturesLabel(classesToday.length)}${nextClass ? ` · التالية ${fmtTime(nextClass.start)}` : ' · انتهت لليوم'}` : 'لا محاضرات اليوم') : `جدول ${fmtWeekday(day.date)} · ${lecturesLabel(classesToday.length)}`,
       run: () => nav.push('schedule'),
     },
     { icon: Path, title: 'أبي أشوف خطتي الدراسية', helper: `أنجزت ${pct}% من ${PROGRESS.total} ساعة`, run: () => nav.push('studyPlan') },
-    { icon: Wallet, title: 'أبي أسدد رسوم دراستي', helper: `القسط القادم بعد ${daysToFee <= 10 && daysToFee > 2 ? `${daysToFee} أيام` : fmtDuration(daysToFee * 86400000)}`, run: () => nav.push('finance') },
+    { icon: Wallet, title: 'أبي أسدد رسوم دراستي', helper: feeHelper, run: () => nav.push('finance') },
     { icon: ChatsCircle, title: 'أبي أتواصل مع الكلية', helper: 'هاتف، بريد رسمي وواتساب', run: () => nav.push('contact') },
   ]
   return (
@@ -395,7 +409,7 @@ function TodaySection({ day, agenda, now }: { day: ReturnType<typeof studyDay>; 
 
   const title = day.isToday ? 'اليوم' : `جدول ${fmtWeekday(day.date)}`
   const sub = day.isToday
-    ? `${fmtWeekday(day.date)} ${fmtDayMonth(day.date)} · ${classes.length ? `${classes.length} ${classes.length > 2 ? 'محاضرات' : 'محاضرة'}` : 'لا محاضرات'}`
+    ? `${fmtWeekday(day.date)} ${fmtDayMonth(day.date)} · ${classes.length ? lecturesLabel(classes.length) : 'لا محاضرات'}`
     : `عطلة نهاية الأسبوع — أول يوم دراسي ${fmtDayMonth(day.date)}`
 
   return (
@@ -452,6 +466,9 @@ function ClassFocus({ item, isNow, now, weekendLabel }: { item: AgendaItem; isNo
   const total = item.end.getTime() - item.start.getTime()
   const elapsed = Math.max(0, Math.min(1, (now.getTime() - item.start.getTime()) / total))
   const KindIcon = item.kind === 'lab' ? Flask : ChalkboardTeacher
+  const minutes = Math.round(total / 60000)
+  // smart attendance (simulated) — only for today's classes, from the academic feature
+  const slot = !weekendLabel && item.session ? slotFor(item.session, item.start, now) : null
   return (
     <div className="hm-class-focus">
       <div className="row between">
@@ -471,7 +488,7 @@ function ClassFocus({ item, isNow, now, weekendLabel }: { item: AgendaItem; isNo
           <span className="en">{item.code}</span> · {KIND_AR[item.kind]}
         </span>
         <span className="hm-sep" />
-        <span>{item.instructor}</span>
+        <span>{plural(minutes, ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'])}</span>
       </div>
       {isNow ? (
         <div className="hm-class-progress">
@@ -494,6 +511,7 @@ function ClassFocus({ item, isNow, now, weekendLabel }: { item: AgendaItem; isNo
           خذني للقاعة
         </Button>
       </div>
+      {slot && <CheckInStrip slot={slot} />}
     </div>
   )
 }
@@ -510,8 +528,10 @@ function DateTile({ date, tone = 'gold' }: { date: Date; tone?: 'gold' | 'green'
 
 function ComingUp({ exams, now }: { exams: ExamInfo[]; now: Date }) {
   const nextExam = exams.find((e) => !sameDay(e.start, now) && e.start > now)
-  const days = Math.max(0, Math.round((FEES.next.due.getTime() - now.getTime()) / 86400000))
-  const paid = FEES.paid / FEES.semester
+  const fin = useFinance()
+  const next = fin.next
+  const days = next ? daysUntil(next.due, now) : 0
+  const inReview = next?.status === 'review'
   return (
     <motion.section {...fadeUp(11)}>
       <SectionHeader title="قريباً" sub="اختبارك القادم والتزاماتك المالية" />
@@ -522,32 +542,40 @@ function ComingUp({ exams, now }: { exams: ExamInfo[]; now: Date }) {
               leading={<DateTile date={nextExam.start} />}
               title={`اختبار ${nextExam.title}`}
               subtitle={`${fmtWeekday(nextExam.start)} · ${fmtTime(nextExam.start)} · القاعة ${nextExam.room}`}
-              value={fmtRelative(nextExam.start, now)}
+              value={relDays(nextExam.start, now)}
               onPress={() => nav.push('examDetail', { id: nextExam.id })}
             />
           </ListGroup>
         )}
         <Pressable className="card card-pad hm-fee" onPress={() => nav.push('finance')} aria-label="الرسوم الدراسية">
           <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-            <IconTile icon={Wallet} tone="green" size={40} />
+            <IconTile icon={fin.settled ? CheckCircle : Wallet} tone="green" size={40} />
             <div className="grow">
               <div className="row between" style={{ alignItems: 'baseline' }}>
-                <span className="t-headline">{FEES.next.label}</span>
-                <span className="hm-fee-amount num">{fmtSAR(FEES.next.amount)}</span>
+                <span className="t-headline">{fin.settled || !next ? 'رسوم الفصل' : next.title}</span>
+                <span className="hm-fee-amount num">{fin.settled || !next ? fmtSAR(FEE.after) : fmtSAR(next.amount - next.covered)}</span>
               </div>
               <div className="t-footnote ink-2">
-                يستحق {fmtWeekday(FEES.next.due)} {fmtDayMonth(FEES.next.due)} · <span className={days <= 3 ? 'c-red w6' : 'c-orange w6'}>بعد {days > 2 && days <= 10 ? `${days} أيام` : fmtDuration(days * 86400000)}</span>
+                {fin.settled || !next ? (
+                  <span className="c-green w6">مسددة بالكامل — لا مانع مالي من تنزيل جدول الفصل التالي</span>
+                ) : inReview ? (
+                  <span className="c-orange w6">أرسلت إثبات السداد — بانتظار اعتماد الإدارة المالية</span>
+                ) : (
+                  <>
+                    يستحق {fmtWeekday(next.due)}، {fmtDayMonth(next.due)} · <span className={days <= 3 ? 'c-red w6' : 'c-orange w6'}>{days < 0 ? 'متأخر' : daysLabel(days)}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
           <div className="hm-fee-bar">
-            <ProgressBar value={paid} tone="green" height={6} />
+            <ProgressBar value={fin.pct} tone="green" height={6} />
             <div className="row between t-caption ink-3">
               <span>
-                مدفوع <b className="num ink-2">{fmtSAR(FEES.paid)}</b> من <span className="num">{fmtSAR(FEES.semester)}</span>
+                مدفوع <b className="num ink-2">{fmtSAR(fin.paid)}</b> من <span className="num">{fmtSAR(FEE.after)}</span>
               </span>
               <span className="row" style={{ gap: 4 }}>
-                <OfficialTag compact source={FEES.source} />
+                <OfficialTag compact source={FEE_SOURCE} />
                 <DemoTag label="تجريبي" />
               </span>
             </div>
@@ -598,6 +626,17 @@ function Announcements({ now }: { now: Date }) {
 
 /* ---------------------------------- Tasks --------------------------------- */
 const TASK_ICON: Record<StudentTask['kind'], Icon> = { assignment: Notepad, lab: Flask, survey: ClipboardText, admin: UsersThree }
+const TASK_VERB: Record<StudentTask['kind'], string> = { assignment: 'التسليم', lab: 'التسليم', survey: 'تُغلق', admin: 'الموعد' }
+
+/** «التسليم اليوم 11:59 م» · «التسليم غداً 12:00 م» · «الموعد الخميس» · «تُغلق بعد 8 أيام». */
+function taskDue(t: StudentTask, now: Date) {
+  if (t.due.getTime() <= now.getTime()) return 'انتهى الموعد'
+  const verb = TASK_VERB[t.kind]
+  const rd = relDays(t.due, now)
+  if (rd === 'اليوم' || rd === 'غداً') return `${verb} ${rd} ${fmtTime(t.due)}`
+  const n = Math.round((new Date(t.due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000)
+  return n <= 6 ? `${verb} ${fmtWeekday(t.due)}` : `${verb} ${rd}`
+}
 
 function Tasks({ now }: { now: Date }) {
   const tasks = useMemo(() => studentTasks().sort((a, b) => a.due.getTime() - b.due.getTime()), [])
@@ -627,7 +666,7 @@ function Tasks({ now }: { now: Date }) {
                     <TI size={13} weight="duotone" />
                     {t.course && <span className="en">{t.course}</span>}
                     {t.course && <span>·</span>}
-                    {isDone ? <span>مكتملة</span> : <span className={soon ? 'c-orange w6' : ''}>{ms > 0 ? `التسليم ${fmtRelative(t.due, now)}` : 'انتهى الموعد'}</span>}
+                    {isDone ? <span>مكتملة</span> : <span className={soon ? 'c-orange w6' : ''}>{taskDue(t, now)}</span>}
                   </div>
                 </div>
               </Pressable>
@@ -688,7 +727,7 @@ function EventsCarousel({ now }: { now: Date }) {
                 <div className="hm-event-track">
                   <span style={{ width: `${Math.round(fill * 100)}%` }} />
                 </div>
-                <span className={['t-caption', left <= 5 ? 'c-red w6' : 'ink-3'].join(' ')}>{left <= 5 ? `باقي ${left} مقاعد` : `${e.registered} مسجّل من ${e.seats}`}</span>
+                <span className={['t-caption', left <= 5 ? 'c-red w6' : 'ink-3'].join(' ')}>{left <= 0 ? 'اكتمل العدد' : left <= 5 ? `باقي ${plural(left, ['مقعد واحد', 'مقعدان', 'مقاعد', 'مقعداً'])}` : `${e.registered} مسجّل من ${e.seats}`}</span>
               </div>
             </Pressable>
           )

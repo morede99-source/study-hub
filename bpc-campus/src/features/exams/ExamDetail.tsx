@@ -1,15 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Icon } from '@phosphor-icons/react'
-import { motion } from 'framer-motion'
-import { BookOpen, PencilSimpleLine, PencilSimple, BatteryHigh, ArrowsClockwise, IdentificationCard, TestTube, MapPin, Path, BellSimple, BellRinging, LockKey, SignIn, Play, Receipt, CheckCircle, Circle, Sparkle, ArrowSquareOut, UserCheck } from '@phosphor-icons/react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { BookOpen, PencilSimpleLine, PencilSimple, BatteryHigh, ArrowsClockwise, IdentificationCard, TestTube, MapPin, Path, BellSimple, BellRinging, LockKey, SignIn, Play, Receipt, CheckCircle, Circle, Sparkle, ArrowSquareOut, UserCheck, PersonSimpleWalk, CaretDown, Scales } from '@phosphor-icons/react'
 import { nav, setFlag, useStore } from '@/app/store'
 import { useParams } from '@/app/route'
 import { Screen, IconTile, Card, KeyValue, ListGroup, ListRow, SectionHeader, Button, Ring, Toggle, Chip, DemoTag, ConceptTag, OfficialTag, ProgressBar, EmptyState, Pressable, Badge } from '@/ui'
 import { FloorPlanSVG } from '@/components/FloorPlan'
-import { fmtFull, fmtHijri, fmtTime, fmtTimeLong, fmtDuration, fmtDayMonth } from '@/lib/time'
-import { levelName } from '@/data/campus'
+import { fmtFull, fmtHijri, fmtTime, fmtDuration, fmtDayMonth } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { directionsTo, levelName } from '@/data/campus'
+import { BUILDING_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
 import { Exam as ExamIcon } from '@phosphor-icons/react'
-import { examInfo, examEnd, ATTENDANCE, MIN_ATTENDANCE, OFFICIAL_RULES, demoGuidance, readinessItems, ruleById, PROCTOR, SRC_BYLAWS, type TimetableExam } from './data'
+import { examInfo, examEnd, ATTENDANCE, MIN_ATTENDANCE, ALL_EXAM_RULES, FINAL_EXAM_RULES, demoGuidance, readinessItems, ruleById, PROCTOR, SRC_BYLAWS, SRC_CONDUCT, type TimetableExam } from './data'
 import { NONE, ExamPass, RuleBlock, roomLine, isToday, fadeUp, SimPill } from './parts'
 import { NET_TOPICS, NET_QUESTIONS } from './questions'
 import { useExamWatchdog } from './session'
@@ -46,9 +48,9 @@ function Facts({ exam }: { exam: TimetableExam }) {
     { label: 'التاريخ', value: fmtFull(exam.start), hint: fmtHijri(exam.start) },
     { label: 'الوقت', value: `${fmtTime(exam.start)} – ${fmtTime(examEnd(exam))}`, hint: `المدة ${fmtDuration(exam.durationMin * 60000)}` },
     { label: 'طريقة الاختبار', value: modeText, hint: exam.mode === 'digital' ? 'بالوضع الآمن (محاكاة)' : undefined },
-    ...(exam.id === 'net' ? [{ label: 'الأسئلة', value: `${NET_QUESTIONS.length} سؤالاً`, hint: 'اختيار من متعدد · صح أو خطأ' }] : []),
-    { label: 'أستاذ المقرر', value: exam.instructor },
-    ...(isToday(exam.start) ? [{ label: 'المراقب', value: PROCTOR.name }] : []),
+    ...(exam.id === 'net' ? [{ label: 'الأسئلة', value: plural(NET_QUESTIONS.length, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً']), hint: 'اختيار من متعدد · صح أو خطأ' }] : []),
+    { label: 'المسؤول عن الاختبار', value: exam.instructor },
+    ...(isToday(exam.start) ? [{ label: 'المراقبة', value: PROCTOR.role, hint: exam.mode === 'digital' ? 'ومتابعة رقمية عبر لوحة المراقبة (تصور)' : undefined }] : []),
   ]
   return (
     <motion.section {...fadeUp(1)}>
@@ -88,7 +90,7 @@ function Eligibility({ exam }: { exam: TimetableExam }) {
         </div>
         <div className="ex-elig-foot">
           <OfficialTag compact source={`${SRC_BYLAWS.doc} — ${ruleById('attendance').ref}`} />
-          <span>يُحرم الطالب من دخول الاختبار النهائي إذا قلّت نسبة حضوره عن 75% من غير عذر.</span>
+          <span>«يحرم من دخول الاختبار النهائي إذا قلت نسبة حضوره عن (75%) من غير عذر…»</span>
         </div>
       </Card>
     </motion.div>
@@ -98,7 +100,9 @@ function Eligibility({ exam }: { exam: TimetableExam }) {
 /* -------------------------------- Location -------------------------------- */
 function Location({ exam }: { exam: TimetableExam }) {
   const { room, building } = roomLine(exam.room)
+  const dir = useMemo(() => directionsTo(exam.room), [exam.room])
   if (!room || !building) return null
+  const photo = BUILDING_PHOTOS[building.id]
   return (
     <motion.section {...fadeUp(3)}>
       <SectionHeader title="مكان الاختبار" sub={<ConceptTag />} />
@@ -119,6 +123,23 @@ function Location({ exam }: { exam: TimetableExam }) {
             </div>
             <Badge tone="gold">المقعد {exam.seat}</Badge>
           </div>
+          {dir && (
+            <div className="ex-loc-walk">
+              <PersonSimpleWalk size={16} weight="bold" />
+              <span>
+                <b className="num">{dir.totalMeters}</b> م · {plural(dir.minutes, ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'])} مشياً من مواقف الطلاب (P1)
+              </span>
+            </div>
+          )}
+          {photo && (
+            <div className="ex-loc-photo">
+              <img src={photo} alt={`مبنى ${building.number} — ${building.name}`} loading="lazy" />
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="t-footnote w6">مبنى {building.number} من الخارج</div>
+                <div className="t-caption ink-3">{PHOTO_CREDIT}</div>
+              </div>
+            </div>
+          )}
           <div className="row" style={{ gap: 8 }}>
             <Button variant="tinted" size="sm" icon={MapPin} onPress={() => nav.go('map', 'room', { code: exam.room })}>
               عرض على الخريطة
@@ -159,7 +180,11 @@ function Preparation({ exam }: { exam: TimetableExam }) {
           </Ring>
           <div className="grow">
             <div className="t-headline">{value >= 1 ? 'أنت جاهز تماماً' : value >= 0.5 ? 'تقدّم جيد' : 'لنبدأ الاستعداد'}</div>
-            <div className="t-footnote ink-2">{value >= 1 ? 'راجع التعليمات واحضر قبل الموعد بربع ساعة.' : `بقيت ${items.length - done} من ${items.length} خطوات قبل الاختبار ${isToday(exam.start) ? 'اليوم' : `يوم ${fmtDayMonth(exam.start)}`}.`}</div>
+            <div className="t-footnote ink-2">
+              {value >= 1
+                ? 'راجع التعليمات واحضر قبل الموعد بربع ساعة.'
+                : `${items.length - done === 1 ? 'بقيت خطوة واحدة' : `بقيت ${items.length - done} من ${items.length} خطوات`} قبل الاختبار ${isToday(exam.start) ? 'اليوم' : `يوم ${fmtDayMonth(exam.start)}`}.`}
+            </div>
             <div style={{ marginTop: 10 }}>
               <Button
                 variant={reminder ? 'gray' : 'tinted'}
@@ -220,27 +245,35 @@ function Preparation({ exam }: { exam: TimetableExam }) {
 
 /* ------------------------------- Instructions ----------------------------- */
 function Instructions({ exam }: { exam: TimetableExam }) {
-  const rules = OFFICIAL_RULES.filter((r) => r.id !== 'attendance')
+  const kind = exam.mode === 'practical' ? 'العملي' : 'الفصلي'
   return (
     <motion.section {...fadeUp(5)} className="ex-col" style={{ gap: 12 }}>
-      <SectionHeader title="تعليمات الاختبار" sub={<OfficialTag source="bpc.edu.sa" />} />
-      <Card className="ex-rules">
-        {rules.map((r, i) => (
-          <RuleBlock key={r.id} rule={r} n={i + 1} />
-        ))}
-      </Card>
-      <div className="ex-foot-note" style={{ marginTop: -4 }}>
-        نصوص منقولة حرفياً من لوائح الكليات المنشورة على bpc.edu.sa، وتخص الاختبارات النهائية كما وردت فيها.
-        <Pressable feedback="dim" className="ex-link" onPress={() => nav.openSheet('examSources', { title: 'المصادر الرسمية' })}>
-          <ArrowSquareOut size={14} weight="bold" /> المصادر
-        </Pressable>
-      </div>
+      <SectionHeader title="تعليمات الاختبار" sub="إرشادات هذا الاختبار، والقواعد الرسمية العامة" />
 
-      <ListGroup header={<span className="row" style={{ gap: 6 }}>إرشادات عملية <DemoTag label="إرشاد مقترح" /></span>}>
+      <ListGroup header={<span className="row" style={{ gap: 6 }}>إرشادات الاختبار {kind} <DemoTag label="مقترحة" /></span>} footer="لم تُنشر وثيقة مستقلة لتعليمات الاختبارات الفصلية؛ هذه إرشادات مقترحة في التصور، ويعتمد ما يوجّه به أستاذ المقرر والمراقب.">
         {demoGuidance(exam.mode).map((g, i) => (
           <ListRow key={i} leading={<span className="ex-num-dot num">{i + 1}</span>} title={<span className="t-subhead">{g}</span>} wrap />
         ))}
       </ListGroup>
+
+      <Card className="ex-rules">
+        <div className="ex-rules-head">
+          <span className="t-subhead w7">قواعد تنطبق على جميع الاختبارات</span>
+          <OfficialTag compact source={SRC_CONDUCT.doc} />
+        </div>
+        {ALL_EXAM_RULES.map((r, i) => (
+          <RuleBlock key={r.id} rule={r} n={i + 1} />
+        ))}
+      </Card>
+
+      <FinalRules />
+
+      <div className="ex-foot-note" style={{ marginTop: -2 }}>
+        النصوص الرسمية منقولة حرفياً من لوائح الكليات المنشورة على bpc.edu.sa.
+        <Pressable feedback="dim" className="ex-link" onPress={() => nav.openSheet('examSources', { title: 'المصادر الرسمية' })}>
+          <ArrowSquareOut size={14} weight="bold" /> المصادر
+        </Pressable>
+      </div>
 
       {exam.mode === 'digital' && (
         <ListGroup>
@@ -248,6 +281,41 @@ function Instructions({ exam }: { exam: TimetableExam }) {
         </ListGroup>
       )}
     </motion.section>
+  )
+}
+
+/** Final-exam clauses: official, but NOT the rules of this midterm — collapsed, «للاطلاع». */
+function FinalRules() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Card padded={false} className="ex-final">
+      <Pressable feedback="dim" className="ex-final-head" onPress={() => setOpen(!open)} aria-expanded={open}>
+        <span className="ex-final-icon">
+          <Scales size={18} weight="duotone" />
+        </span>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <span className="t-subhead w7">تعليمات الاختبارات النهائية</span>
+            <OfficialTag compact source={SRC_BYLAWS.doc} />
+          </div>
+          <div className="t-caption ink-3">للاطلاع — الدخول والخروج والغياب في الاختبار النهائي، ولا تخص هذا الاختبار</div>
+        </div>
+        <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }} className="ink-3" style={{ display: 'grid' }}>
+          <CaretDown size={16} weight="bold" />
+        </motion.span>
+      </Pressable>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} style={{ overflow: 'hidden' }}>
+            <div className="ex-final-body">
+              {FINAL_EXAM_RULES.map((r, i) => (
+                <RuleBlock key={r.id} rule={r} n={i + 1} />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Card>
   )
 }
 

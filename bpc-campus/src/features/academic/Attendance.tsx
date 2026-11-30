@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BellSimpleRinging, CaretDown, CheckCircle, FileArrowUp, Minus, Plus, Question, Scales, ShieldWarning, Warning, WarningOctagon } from '@phosphor-icons/react'
 import { nav, setFlag, useFlag } from '@/app/store'
 import { Screen, Card, Ring, Notice, ListGroup, ListRow, Toggle, SectionHeader, Badge, Pressable, Button, DemoTag } from '@/ui'
 import { courseByCode } from '@/data/studyplan'
-import { fmtDayMonth, fmtWeekday } from '@/lib/time'
-import { ATTENDANCE, absenceDate, attRate, allowedAbsences, attState, overallAttendance, nameAr, MIN_ATT, LIFT_ATT, CAUTION_ATT, ATT_RULE, ATT_LIFT_RULE, SRC, type CourseAttendance } from './data'
+import { fmtDayMonth, fmtTime, fmtWeekday } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { absenceDate, attRate, allowedAbsences, attState, nameAr, MIN_ATT, LIFT_ATT, CAUTION_ATT, ATT_RULE, ATT_LIFT_RULE, SRC, type CourseAttendance } from './data'
 import { Source, Code, Pct, fadeUp } from './parts'
+import { CheckInCard, useAttendance, type CheckInRec } from './checkin'
 
 const STATE = {
   ok: { label: 'منتظم', tone: 'green' as const, icon: CheckCircle },
@@ -15,16 +17,17 @@ const STATE = {
 }
 
 export function Attendance() {
-  const o = overallAttendance()
-  const risky = ATTENDANCE.filter((a) => attState(a) !== 'ok')
-  const sorted = [...ATTENDANCE].sort((a, b) => attRate(a) - attRate(b))
+  const { list, overall: o, recs } = useAttendance()
+  const risky = list.filter((a) => attState(a) !== 'ok')
+  const okCount = list.length - risky.length
+  // keep the card order stable while the student checks in (sort by the demo baseline)
+  const order = useMemo(() => [...list].sort((a, b) => attRate(a) - attRate(b)).map((a) => a.code), [])
+  const sorted = order.map((code) => list.find((a) => a.code === code)!)
 
   return (
     <Screen title="الحضور والغياب" subtitle="الفصل الدراسي الأول 1448 هـ">
       <motion.div {...fadeUp(0)}>
-        <Notice tone="gold" icon={ShieldWarning} title="عرض توضيحي">
-          هذه الشاشة نموذج لتجربة متابعة الحضور ولا ترتبط بنظام الحضور الفعلي في الكليات. الأرقام تجريبية، وقاعدة الحرمان رسمية.
-        </Notice>
+        <CheckInCard />
       </motion.div>
 
       <motion.div {...fadeUp(1)}>
@@ -40,13 +43,14 @@ export function Attendance() {
               </div>
             </Ring>
             <div className="grow col" style={{ gap: 6 }}>
-              <div className="t-headline">{risky.length ? `${risky.length === 1 ? 'مقرر واحد يحتاج' : `${risky.length} مقررات تحتاج`} انتباهك` : 'حضورك ممتاز'}</div>
+              <div className="t-headline">{risky.length ? `${plural(risky.length, ['مقرر واحد يحتاج', 'مقرران يحتاجان', 'مقررات تحتاج', 'مقرراً يحتاج'])} انتباهك` : 'حضورك ممتاز'}</div>
               <div className="t-footnote ink-2">
-                حضرت <b className="num">{o.held - o.absent}</b> من <b className="num">{o.held}</b> محاضرة ومعملاً حتى الآن، ولا يوجد مقرر تحت حد الحرمان.
+                حضرت <b className="num">{o.held - o.absent}</b> من <b className="num">{o.held}</b> محاضرة ومعملاً حتى الآن
+                {list.some((a) => attState(a) === 'barred') ? '.' : '، ولا يوجد مقرر تحت حد الحرمان.'}
               </div>
               <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                <Badge tone="green">{ATTENDANCE.filter((a) => attState(a) === 'ok').length} منتظم</Badge>
-                {risky.length > 0 && <Badge tone="orange">{risky.length} قريب من الحد</Badge>}
+                <Badge tone="green">{plural(okCount, ['مقرر منتظم', 'مقرران منتظمان', 'مقررات منتظمة', 'مقرراً منتظماً'])}</Badge>
+                {risky.length > 0 && <Badge tone="orange">{plural(risky.length, ['مقرر قريب من الحد', 'مقرران قريبان من الحد', 'مقررات قريبة من الحد', 'مقرراً قريباً من الحد'])}</Badge>}
               </div>
             </div>
           </div>
@@ -57,7 +61,7 @@ export function Attendance() {
         <SectionHeader title="الحضور حسب المقرر" sub={<>الخط الفاصل يمثل الحد الأدنى الرسمي <Pct v={75} /></>} />
         <div className="col" style={{ gap: 10 }}>
           {sorted.map((a, i) => (
-            <CourseAtt key={a.code} a={a} i={i} />
+            <CourseAtt key={a.code} a={a} i={i} today={recs.filter((r) => r.code === a.code)} />
           ))}
         </div>
       </motion.section>
@@ -104,6 +108,10 @@ export function Attendance() {
         <Reminders />
       </motion.div>
 
+      <Notice tone="gold" icon={ShieldWarning} title="عرض توضيحي">
+        هذه الشاشة نموذج لتجربة متابعة الحضور ولا ترتبط بنظام الحضور الفعلي في الكليات. الأرقام وتسجيل الحضور محاكاة، وقاعدة الحرمان رسمية.
+      </Notice>
+
       <div className="ac-source">
         <DemoTag label="أرقام الحضور تجريبية" />
         <span className="t-caption ink-3">تنبيه «قريب من الحد» عند <Pct v={Math.round(CAUTION_ATT * 100)} /> أو غيابين متبقيين اقتراح من التطبيق وليس قاعدة رسمية.</span>
@@ -113,7 +121,7 @@ export function Attendance() {
 }
 
 /* ------------------------------ Course card ------------------------------- */
-function CourseAtt({ a, i }: { a: CourseAttendance; i: number }) {
+function CourseAtt({ a, i, today }: { a: CourseAttendance; i: number; today: CheckInRec[] }) {
   const [open, setOpen] = useState(false)
   const c = courseByCode(a.code)
   const r = attRate(a)
@@ -128,11 +136,16 @@ function CourseAtt({ a, i }: { a: CourseAttendance; i: number }) {
           <div className="row between" style={{ alignItems: 'flex-start', gap: 10 }}>
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="t-subhead w6 ellipsis">{c ? nameAr(c) : a.code}</div>
-              <div className="row" style={{ gap: 6, marginTop: 2 }}>
+              <div className="row" style={{ gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
                 <Code>{a.code}</Code>
                 <span className="t-caption ink-3">
                   الغياب <b className="num">{a.absent}</b> من <b className="num">{allowed}</b> مسموحة
                 </span>
+                {today.length > 0 && (
+                  <span className="ac-att-today">
+                    <CheckCircle size={12} weight="fill" /> حضرت اليوم
+                  </span>
+                )}
               </div>
             </div>
             <div className="ac-attc-rate">
@@ -146,7 +159,7 @@ function CourseAtt({ a, i }: { a: CourseAttendance; i: number }) {
           </div>
           <div className="row between t-caption ink-3">
             <span>
-              {left === 0 ? 'لا يتبقى غياب مسموح' : left <= 2 ? <span className="c-orange w6">تبقّى {left === 1 ? 'غياب واحد' : 'غيابان'} قبل الحرمان</span> : <>يتبقى <span className="num">{left}</span> غيابات قبل الحرمان</>}
+              {left === 0 ? 'لا يتبقى غياب مسموح' : left <= 2 ? <span className="c-orange w6">تبقّى {left === 1 ? 'غياب واحد' : 'غيابان'} قبل الحرمان</span> : <>يتبقى {plural(left, ['غياب واحد', 'غيابان', 'غيابات', 'غياباً'])} قبل الحرمان</>}
             </span>
             <span className="row" style={{ gap: 4 }}>
               السجل <CaretDown size={12} weight="bold" style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
@@ -157,6 +170,16 @@ function CourseAtt({ a, i }: { a: CourseAttendance; i: number }) {
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} style={{ overflow: 'hidden' }}>
               <div className="ac-attlog">
+                {today.map((r) => (
+                  <div key={r.id} className="ac-attlog-row">
+                    <span className="ac-attlog-dot is-ok" />
+                    <div className="grow">
+                      <div className="t-footnote w6">اليوم · <span className="num">{fmtTime(new Date(r.at))}</span></div>
+                      <div className="t-caption ink-3">حضور مسجّل بالتحقق الذكي في القاعة <span className="num">{r.room}</span> · محاكاة</div>
+                    </div>
+                    <Badge tone="green">حاضر</Badge>
+                  </div>
+                ))}
                 {a.log.length === 0 && <div className="t-footnote ink-3">لا يوجد غياب مسجل في هذا المقرر.</div>}
                 {a.log.map((l, k) => {
                   const id = `${a.code}-${k}`
@@ -248,12 +271,12 @@ function WhatIf({ a }: { a: CourseAttendance }) {
       <div className={['ac-whatif-msg', barred ? 'is-bad' : ''].join(' ')}>
         {barred ? (
           <>
-            مع <span className="num">{absent}</span> غيابات من <span className="num">{total}</span> تنخفض نسبتك عن <Pct v={75} /> وتُحرم من دخول الاختبار النهائي، ويُرصد لك تقدير «ح».
+            مع {plural(absent, ['غياب واحد', 'غيابين', 'غيابات', 'غياباً'])} من <span className="num">{total}</span> تنخفض نسبتك عن <Pct v={75} /> وتُحرم من دخول الاختبار النهائي، ويُرصد لك تقدير «ح».
           </>
         ) : (
           <>
-            مع <span className="num">{absent}</span> غيابات من <span className="num">{total}</span> محاضرة في الفصل تبقى نسبتك <Pct v={Math.round(rateEnd * 100)} />،{' '}
-            {allowed - absent === 0 ? 'وهذا آخر غياب مسموح قبل الحرمان.' : allowed - absent === 1 ? 'ويتبقى غياب واحد قبل الحرمان.' : allowed - absent === 2 ? 'ويتبقى غيابان قبل الحرمان.' : `ويتبقى ${allowed - absent} غيابات قبل الحرمان.`}
+            مع {plural(absent, ['غياب واحد', 'غيابين', 'غيابات', 'غياباً'])} من <span className="num">{total}</span> محاضرة في الفصل تبقى نسبتك <Pct v={Math.round(rateEnd * 100)} />،{' '}
+            {allowed - absent === 0 ? 'وهذا آخر غياب مسموح قبل الحرمان.' : `ويتبقى ${plural(allowed - absent, ['غياب واحد', 'غيابان', 'غيابات', 'غياباً'])} قبل الحرمان.`}
           </>
         )}
       </div>

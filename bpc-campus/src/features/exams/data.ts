@@ -3,8 +3,7 @@
    - OFFICIAL texts (rules) are transcribed from bpc.edu.sa documents and carry
      their source; everything else here is ILLUSTRATIVE DEMO DATA.
    ========================================================================== */
-import { upcomingExams, type ExamInfo } from '@/data/student'
-import { addDays, startOfDay } from '@/lib/time'
+import { upcomingExams, workday, classesOn, sessionTimes, type ExamInfo } from '@/data/student'
 
 /* ------------------------------ Official sources -------------------------- */
 export const SRC_BYLAWS = {
@@ -14,33 +13,31 @@ export const SRC_BYLAWS = {
 }
 export const SRC_CONDUCT = {
   tag: 'bpc.edu.sa',
-  doc: 'قواعد السلوك والانضباط الطالبي بكليات بريدة الأهلية',
+  doc: 'قواعد السلوك والانضباط الطلابي بكليات بريدة الأهلية',
   url: 'https://www.bpc.edu.sa/pdf_docs/arts/rules_of_conduct.pdf',
 }
 
+/** `all`: applies to every exam (midterm, practical, final) · `final`: written for the FINAL exam only. */
+export type RuleScope = 'all' | 'final'
 export interface OfficialRule {
   id: string
   title: string
   text: string
   ref: string
   src: typeof SRC_BYLAWS
+  scope: RuleScope
 }
 
-/** Verbatim quotes (checked against the rendered PDF pages). */
+/** Verbatim quotes (checked against the rendered PDF pages — research/calendar_rules.md A3–A5). */
 export const OFFICIAL_RULES: OfficialRule[] = [
-  {
-    id: 'entry',
-    title: 'الدخول إلى الاختبار والخروج منه',
-    text: 'لا يسمح للطالب بدخول الاختبار النهائي بعد خروج أول طالب من الاختبار، كما لا يسمح له بالخروج من الاختبار قبل مضي نصف مدة الاختبار المعتمدة.',
-    ref: 'القاعدة التنفيذية للمادة الثلاثين — البند 4',
-    src: SRC_BYLAWS,
-  },
+  // Conduct rules: «في قاعة الاختبار أو المعامل وغيرها أيا كان نمط التعلم» → every exam
   {
     id: 'items',
     title: 'المواد والأجهزة الممنوعة',
     text: 'تجنب المخالفات المنصوص عليها في هذه القواعد كمحاولة الغش أو الشروع فيه أو المساعدة عليه بأية صورة من الصور، أو انتحال شخصية، أو التزوير، أو إدخال مواد، أو أجهزة ممنوعة في قاعة الاختبار أو المعامل وغيرها أيا كان نمط التعلم، مما يستوجب عقوبة تأديبية وفق القواعد.',
     ref: 'المادة الثامنة والثلاثون — البند 4',
     src: SRC_CONDUCT,
+    scope: 'all',
   },
   {
     id: 'proctor',
@@ -48,6 +45,16 @@ export const OFFICIAL_RULES: OfficialRule[] = [
     text: 'التقيد بالإرشادات التي يوجهها المراقب في قاعة الاختبارات أو المعامل، وعدم الإخلال بالهدوء أثناء أداء الاختبارات.',
     ref: 'المادة الثامنة والثلاثون — البند 5',
     src: SRC_CONDUCT,
+    scope: 'all',
+  },
+  // Study & exam bylaws: these clauses are written for the FINAL exam
+  {
+    id: 'entry',
+    title: 'الدخول إلى الاختبار النهائي والخروج منه',
+    text: 'لا يسمح للطالب بدخول الاختبار النهائي بعد خروج أول طالب من الاختبار، كما لا يسمح له بالخروج من الاختبار قبل مضي نصف مدة الاختبار المعتمدة.',
+    ref: 'القاعدة التنفيذية للمادة الثلاثين — البند 4',
+    src: SRC_BYLAWS,
+    scope: 'final',
   },
   {
     id: 'absence',
@@ -55,6 +62,7 @@ export const OFFICIAL_RULES: OfficialRule[] = [
     text: 'الطالب الغائب عن الاختبار النهائي تكون درجته صفراً في اختبار المقرر الدراسي الذي يغيب عنه، ويحسب تقديره في ذلك المقرر الدراسي على أساس درجات الأعمال الفصلية التي حصل عليها.',
     ref: 'المادة الحادية والثلاثون',
     src: SRC_BYLAWS,
+    scope: 'final',
   },
   {
     id: 'attendance',
@@ -62,42 +70,101 @@ export const OFFICIAL_RULES: OfficialRule[] = [
     text: 'يحرم من دخول الاختبار النهائي إذا قلت نسبة حضوره عن (75%) من غير عذر من إجمالي مجموع ساعات الاتصال لجميع أنشطة المقرر، ويعد الطالب الذي حرم من دخول الاختبار بسبب الغياب راسباً في المقرر الدراسي، ويرصد له تقدير «ح» أو (DN).',
     ref: 'القاعدة التنفيذية للمادة الرابعة عشرة',
     src: SRC_BYLAWS,
+    scope: 'final',
+  },
+  {
+    id: 'grades',
+    title: 'رصد الدرجات واعتمادها',
+    text: 'يرصد مدرس المقرر أو من يكلفه رئيس القسم، الدرجات التي يحصل عليها الطالب في كشوف رصد الدرجات الإلكترونية المعدة لذلك، ويثبتها، ثم يصادق عليها رئيس القسم، ويعتمدها عميد الكلية.',
+    ref: 'القاعدة التنفيذية للمادة الثلاثين — البند 7',
+    src: SRC_BYLAWS,
+    scope: 'final',
+  },
+  {
+    id: 'calendar',
+    title: 'موعد الاختبارات النهائية',
+    text: 'تعقد الاختبارات النهائية في الفترة المحددة وفق التقويم الأكاديمي المعتمد.',
+    ref: 'المادة الثلاثون — البند 1',
+    src: SRC_BYLAWS,
+    scope: 'final',
   },
 ]
 export const ruleById = (id: string) => OFFICIAL_RULES.find((r) => r.id === id)!
+/** Official clauses that apply to every exam (midterms included). */
+export const ALL_EXAM_RULES = OFFICIAL_RULES.filter((r) => r.scope === 'all')
+/** Official clauses written for the final exam (shown «للاطلاع» on midterm screens). */
+export const FINAL_EXAM_RULES = ['entry', 'absence'].map(ruleById)
 
 /** Official minimum attendance to sit the final exam (القاعدة التنفيذية للمادة 14). */
 export const MIN_ATTENDANCE = 0.75
 
-/** Operational guidance suggested by the prototype (NOT official). */
+/** Midterm / practical-exam guidance suggested by the prototype (NOT official — no
+ *  standalone «تعليمات الاختبارات» document is published; research/calendar_rules.md §C3). */
 export function demoGuidance(mode: TimetableExam['mode']): string[] {
   const base = ['احضر إلى القاعة قبل موعد الاختبار بـ 15 دقيقة على الأقل.', 'أحضر بطاقتك الجامعية أو افتح البطاقة الرقمية في التطبيق للتحقق من هويتك.']
+  const end = 'لا تغادر القاعة قبل التسليم وإذن المراقب، والتزم بالهدوء حتى خروج زملائك.'
   if (mode === 'digital')
-    return [...base, 'اشحن جهازك بنسبة 80% فأكثر وحدّث التطبيق قبل يوم الاختبار.', 'اتصل بشبكة الاختبارات في القاعة عند طلب المراقب، ولا تغلق التطبيق حتى التسليم.']
-  if (mode === 'practical') return [...base, 'راجع تجارب المعمل وتقاريرها، والتزم بتعليمات السلامة داخل المعمل.']
-  return [...base, 'أحضر أدوات الكتابة الخاصة بك، ولا تُدخل الأوراق أو الأجهزة إلا ما يسمح به المراقب.']
+    return [...base, 'اشحن جهازك بنسبة 80% فأكثر وحدّث التطبيق قبل يوم الاختبار.', 'اتصل بشبكة الاختبارات في القاعة عند طلب المراقب، ولا تغلق التطبيق حتى التسليم.', end]
+  if (mode === 'practical') return [...base, 'راجع تجارب المعمل وتقاريرها، والتزم بتعليمات السلامة داخل المعمل.', end]
+  return [...base, 'أحضر أدوات الكتابة الخاصة بك، ولا تُدخل الأوراق أو الأجهزة إلا ما يسمح به المراقب.', end]
 }
 
 /* --------------------------------- Timetable ------------------------------ */
 export type ExamMode = 'digital' | 'paper' | 'practical'
 export type TimetableExam = Omit<ExamInfo, 'mode'> & { mode: ExamMode }
 
-/** A study day `n` days from today at hh:mm, skipping Friday/Saturday. */
-function schoolDay(n: number, h: number, m = 0) {
-  let d = addDays(startOfDay(new Date()), n)
-  while (d.getDay() === 5 || d.getDay() === 6) d = addDays(d, 1)
-  d.setHours(h, m, 0, 0)
+type Slot = { start: number; end: number }
+const LAST_START_H = 17
+
+/** Shift `start` (30-min steps) past the student's classes and already-placed exams that day;
+ *  rolls to the next working day at 9:00 if the day is full. Same idea as data/student `avoidClasses`. */
+function freeSlot(start: Date, durationMin: number, taken: Slot[]): Date {
+  const d = new Date(start)
+  for (let i = 0; i < 24; i++) {
+    const end = d.getTime() + durationMin * 60000
+    const busy = [
+      ...classesOn(d.getDay()).map((c) => {
+        const t = sessionTimes(c, d)
+        return { start: t.start.getTime(), end: t.end.getTime() }
+      }),
+      ...taken,
+    ].find((b) => d.getTime() < b.end && end > b.start)
+    if (!busy) return d
+    d.setTime(busy.end + 15 * 60000)
+    const m = d.getMinutes()
+    d.setMinutes(m === 0 || m === 30 ? m : m < 30 ? 30 : 60, 0, 0)
+    if (d.getHours() >= LAST_START_H) {
+      d.setDate(d.getDate() + 1)
+      while (d.getDay() === 5 || d.getDay() === 6) d.setDate(d.getDate() + 1)
+      d.setHours(9, 0, 0, 0)
+    }
+  }
   return d
 }
 
-/** Full exam timetable (demo): the shared upcoming exams + lab/other courses. */
+let ttCache: { day: string; list: TimetableExam[] } | null = null
+
+/** Full exam timetable (demo): the shared upcoming exams (data/student — single source of
+ *  truth for their times) + the lab / general-course exams, placed around the student's
+ *  classes and the other exams. Computed once per day so every screen agrees. */
 export function examTimetable(): TimetableExam[] {
+  const key = new Date().toDateString()
+  if (ttCache && ttCache.day === key) return ttCache.list
+  const base = upcomingExams()
+  const taken: Slot[] = base.map((e) => ({ start: e.start.getTime(), end: examEnd(e).getTime() }))
+  const place = (n: number, h: number, m: number, durationMin: number) => {
+    const at = freeSlot(workday(n, h, m), durationMin, taken)
+    taken.push({ start: at.getTime(), end: at.getTime() + durationMin * 60000 })
+    return at
+  }
   const extra: TimetableExam[] = [
-    { id: 'netlab', code: 'COE352', title: 'معمل شبكات الحاسب', titleEn: 'Computer Networks Lab', type: 'الاختبار العملي', start: schoolDay(6, 11), durationMin: 90, room: '2101', seat: '7', mode: 'practical', instructor: 'م. فهد العتيبي' },
-    { id: 'mplab', code: 'COE326', title: 'معمل أنظمة الميكروبروسيسور', titleEn: 'Microprocessors Systems Lab', type: 'الاختبار العملي', start: schoolDay(7, 13, 30), durationMin: 90, room: '2103', seat: '11', mode: 'practical', instructor: 'م. خالد إبراهيم' },
-    { id: 'econ', code: 'IC103', title: 'النظام الاقتصادي في الإسلام', titleEn: 'Economic System in Islam', type: 'الاختبار الفصلي الثاني', start: schoolDay(9, 13), durationMin: 60, room: '5106', seat: '31', mode: 'paper', instructor: 'د. عبدالرحمن الصالح' },
+    { id: 'netlab', code: 'COE352', title: 'معمل شبكات الحاسب', titleEn: 'Computer Networks Lab', type: 'الاختبار العملي', start: place(6, 11, 0, 90), durationMin: 90, room: '2101', seat: '7', mode: 'practical', instructor: 'مشرف المعمل' },
+    { id: 'mplab', code: 'COE326', title: 'معمل أنظمة الميكروبروسيسور', titleEn: 'Microprocessors Systems Lab', type: 'الاختبار العملي', start: place(7, 10, 0, 90), durationMin: 90, room: '2103', seat: '11', mode: 'practical', instructor: 'مشرف المعمل' },
+    { id: 'econ', code: 'IC103', title: 'النظام الاقتصادي في الإسلام', titleEn: 'Economic System in Islam', type: 'الاختبار الفصلي الثاني', start: place(9, 13, 0, 60), durationMin: 60, room: '5106', seat: '31', mode: 'paper', instructor: 'أستاذ المقرر' },
   ]
-  return [...upcomingExams(), ...extra].sort((a, b) => a.start.getTime() - b.start.getTime())
+  const list = [...base, ...extra].sort((a, b) => a.start.getTime() - b.start.getTime())
+  ttCache = { day: key, list }
+  return list
 }
 export const examInfo = (id: string) => examTimetable().find((e) => e.id === id)
 
@@ -160,17 +227,19 @@ export interface AdminExam {
   students: number
   mode: ExamMode
 }
-export function adminOtherExams(): AdminExam[] {
-  const list: AdminExam[] = [
-    { id: 'os', code: 'CS222', title: 'أنظمة التشغيل', start: schoolDay(0, 13), durationMin: 60, room: '2105', students: 42, mode: 'digital' },
-    { id: 'asm', code: 'COE224', title: 'لغة التجميع', start: schoolDay(1, 9), durationMin: 75, room: '2004', students: 36, mode: 'digital' },
-    { id: 'el', code: 'EE312', title: 'إلكترونيات (1)', start: schoolDay(1, 11), durationMin: 90, room: '2110', students: 40, mode: 'paper' },
-    { id: 'sec', code: 'COE455', title: 'أمن الحاسب والشبكات', start: schoolDay(2, 12), durationMin: 75, room: '2109', students: 31, mode: 'digital' },
-  ]
-  return list.sort((a, b) => a.start.getTime() - b.start.getTime())
+/** Demo cohort sizes per course (fictional). */
+const COHORT_SIZE: Record<string, number> = { COE455: 31, COE325: 36, CS383: 40, COE352: 18, COE326: 17, IC103: 44 }
+
+/** The other upcoming sessions of the same cohort — built from the SAME timetable the
+ *  student screens use (examTimetable → upcomingExams), so times/rooms always agree. */
+export function adminOtherExams(limit = 4): AdminExam[] {
+  return examTimetable()
+    .filter((e) => e.id !== 'net' && examEnd(e).getTime() > Date.now())
+    .slice(0, limit)
+    .map((e) => ({ id: e.id, code: e.code, title: e.title, start: e.start, durationMin: e.durationMin, room: e.room, students: COHORT_SIZE[e.code] ?? 30, mode: e.mode }))
 }
 
 export const MODE_LABEL: Record<ExamMode, string> = { digital: 'رقمي', paper: 'ورقي', practical: 'عملي' }
 
-/** Demo proctor for the live session (fictional). */
-export const PROCTOR = { name: 'أ. ناصر الحربي', role: 'مراقب القاعة' }
+/** Proctor of the live session — a ROLE placeholder (no real or invented staff names). */
+export const PROCTOR = { role: 'مراقب القاعة' }

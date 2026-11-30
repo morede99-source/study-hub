@@ -192,13 +192,22 @@ export const student = {
     setExam((e) => (e.status === 'live' ? { status: 'submitted', lockdown: false, submittedAt: now, pausedAt: null } : {}))
     setFlag(K.reason, reason)
   },
-  /** Demo tool: move the clock so that only `sec` seconds remain. */
+  /** Demo tool: move the clock so that only `sec` seconds remain — for the student AND the
+   *  cohort, so the proctor dashboard shows the same remaining time. */
   fastForward(sec = 270) {
-    setExam((e) => {
-      if (!e.startedAt || e.status !== 'live') return {}
-      const rem = examRemainingSec(e)
-      return rem > sec ? { startedAt: e.startedAt - (rem - sec) * 1000 } : {}
-    })
+    const e = store.get().exam
+    if (!e.startedAt || e.status !== 'live') return
+    const now = Date.now()
+    const rem = examRemainingSec(e, now)
+    if (rem <= sec) return
+    setExam({ startedAt: e.startedAt - (rem - sec) * 1000 })
+    const c = getCohort()
+    if (c.phase === 'open' && c.openedAt) {
+      // align the cohort clock with the student's: elapsed = total − sec
+      const elapsedMs = (e.durationSec + e.extraSec - sec) * 1000
+      const openedAt = now - c.pausedTotalMs - elapsedMs
+      if (openedAt < c.openedAt) setCohort({ openedAt })
+    }
   },
   dismissNote() {
     setExam({ adminNote: undefined })

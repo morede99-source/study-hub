@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import {
   Info, Play, Pause, PlusCircle, Megaphone, StopCircle, ArrowCounterClockwise, Users, WifiHigh, PencilSimpleLine, CheckCircle, Warning, WifiSlash, ShieldWarning,
@@ -6,12 +6,14 @@ import {
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 import { nav, useStore } from '@/app/store'
+import { useParams } from '@/app/route'
+import { plural } from '@/lib/arabic'
 import { Screen, ListGroup, ListRow, SectionHeader, SearchField, Chip, Badge, Avatar, Pass, Ring, Pressable, ConceptTag, DemoTag, EmptyState, IconButton, Button, useNow } from '@/ui'
-import { fmtClock, fmtTime, fmtTimeLong, fmtRelative } from '@/lib/time'
-import { examInfo, adminOtherExams, PROCTOR, examEnd } from './data'
-import { DateTile, ModeBadge, SimPill, fadeUp } from './parts'
+import { fmtClock, fmtTime, fmtTimeLong, fmtRelative, fmtDayMonth } from '@/lib/time'
+import { examInfo, adminOtherExams, PROCTOR, MODE_LABEL } from './data'
+import { DateTile, ModeBadge, SimPill, dayLabel, fadeUp } from './parts'
 import {
-  useCohort, useLog, useOverrides, useCheckinAt, useExamWatchdog, liveRoster, rosterStats, cohortRemainingSec, cohortElapsedSec, proctor, done,
+  getCohort, useCohort, useLog, useOverrides, useCheckinAt, useExamWatchdog, liveRoster, rosterStats, cohortRemainingSec, cohortElapsedSec, proctor, done,
   STATUS_META, SEAT_COLS, SEAT_ROWS, Q_TOTAL, MURAD_ID, type LiveStudent, type SimEvent, type SimStatus, type LogEntry,
 } from './session'
 
@@ -27,8 +29,20 @@ export function useLiveRoster() {
   return { list, now, exam, cohort, log }
 }
 
+/** Start the simulated cohort (same action as «بدء الاختبار», without the confirmation). */
+function startLive() {
+  proctor.open()
+  done('بدأت المحاكاة الحية', 'سُمح للطلاب المتصلين بالدخول وبدأ المؤقت')
+}
+
 export function ExamAdmin() {
   useExamWatchdog()
+  // `live: true` (e.g. from the presenter journey) opens the session on arrival so the
+  // dashboard shows remaining time, progress and alerts right away.
+  const { live = false } = useParams<{ live?: boolean }>()
+  useEffect(() => {
+    if (live && getCohort().phase === 'idle') proctor.open()
+  }, [live])
   const { list, now, exam, cohort, log } = useLiveRoster()
   const stats = rosterStats(list)
   const [filter, setFilter] = useState<Filter>('all')
@@ -117,7 +131,7 @@ function SessionCard() {
                 <>
                   <span className="exad-clock-label">موعد البدء</span>
                   <span className="exad-clock-num">{fmtTime(info.start)}</span>
-                  <span className="exad-clock-sub">{fmtRelative(info.start, now)}</span>
+                  <span className="exad-clock-sub">{info.start.getTime() > now.getTime() ? fmtRelative(info.start, now) : 'حان الموعد'}</span>
                 </>
               ) : phase === 'ended' ? (
                 <>
@@ -143,14 +157,22 @@ function SessionCard() {
             </div>
           </Ring>
         </div>
+        {phase === 'idle' && (
+          <div className="exad-live-cta">
+            <Button variant="gold" size="md" full icon={Broadcast} onPress={startLive}>
+              ابدأ المحاكاة الحية
+            </Button>
+            <span className="exad-live-cta-note">يبدأ المؤقت ويتصل الطلاب، وتتحرك المؤشرات والتنبيهات مباشرة</span>
+          </div>
+        )}
         <div className="ex-perf" aria-hidden />
         <div className="ex-pass-grid is-3">
           <Field label="البداية" value={fmtTime(startAt)} hint={cohort.openedAt ? 'فعلية' : 'مجدولة'} />
-          <Field label="النهاية" value={fmtTime(endAt)} hint={exam.extraSec ? `+${Math.round(exam.extraSec / 60)} د تمديد` : 'متوقعة'} />
-          <Field label="القاعة" value={<span className="num">{info.room}</span>} hint="مبنى 2" />
-          <Field label="المراقب" value={PROCTOR.name} hint={PROCTOR.role} />
+          <Field label="النهاية" value={fmtTime(endAt)} hint={exam.extraSec ? `بعد تمديد ${Math.round(exam.extraSec / 60)} د` : 'متوقعة'} />
+          <Field label="القاعة" value={<span className="num">{info.room}</span>} hint={`مبنى ${info.room[0]}`} />
+          <Field label="المراقبة" value={PROCTOR.role} hint="متصل باللوحة" />
           <Field label="الأسئلة" value={`${Q_TOTAL} سؤالاً`} hint="رقمي — الوضع الآمن" />
-          <Field label="المدة" value={`${Math.round(exam.durationSec / 60)} دقيقة`} hint={exam.extraSec ? `مع التمديد ${Math.round(total / 60)}` : undefined} />
+          <Field label="المدة" value={`${Math.round(exam.durationSec / 60)} دقيقة`} hint={exam.extraSec ? `مع التمديد ${Math.round(total / 60)} دقيقة` : undefined} />
         </div>
       </Pass>
     </motion.div>
@@ -190,7 +212,7 @@ function Controls({ stats }: { stats: ReturnType<typeof rosterStats> }) {
 
   const primary =
     phase === 'idle'
-      ? { icon: Play, label: 'بدء الاختبار', sub: `${stats.connected} متصلون`, tone: 'green', run: () => confirm('بدء الاختبار؟', `سيُسمح للطلاب المتصلين (${stats.connected}) بالدخول ويبدأ المؤقت (${Math.round(exam.durationSec / 60)} دقيقة).`, 'بدء', () => { proctor.open(); done('بدأ الاختبار', 'سُمح للطلاب بالدخول وبدأ المؤقت') }) }
+      ? { icon: Play, label: 'بدء الاختبار', sub: `المتصلون الآن: ${stats.connected}`, tone: 'green', run: () => confirm('بدء الاختبار؟', `سيُسمح للطلاب المتصلين (${stats.connected}) بالدخول ويبدأ المؤقت (${Math.round(exam.durationSec / 60)} دقيقة).`, 'بدء', () => { proctor.open(); done('بدأ الاختبار', 'سُمح للطلاب بالدخول وبدأ المؤقت') }) }
       : phase === 'open'
         ? { icon: Pause, label: 'إيقاف مؤقت', sub: 'تجميد المؤقت للجميع', tone: 'gold', run: () => confirm('إيقاف الاختبار مؤقتاً؟', 'يتوقف المؤقت لدى جميع الطلاب وتظهر لهم رسالة الإيقاف حتى الاستئناف.', 'إيقاف', () => { proctor.pause(); done('أُوقف الاختبار مؤقتاً', 'المؤقت متوقف لدى جميع الطلاب') }) }
         : phase === 'paused'
@@ -206,7 +228,7 @@ function Controls({ stats }: { stats: ReturnType<typeof rosterStats> }) {
           icon={PlusCircle}
           tone="blue"
           label="تمديد الوقت"
-          sub="+10 دقائق للجميع"
+          sub="10 دقائق إضافية للجميع"
           disabled={ended}
           onPress={() => confirm('تمديد الوقت 10 دقائق؟', 'يُضاف الوقت لجميع الطلاب ويصلهم إشعار بذلك فوراً.', 'تمديد', () => { proctor.extend(10); done('مُدّد الوقت 10 دقائق', 'وصل الإشعار إلى جميع الطلاب') })}
         />
@@ -391,7 +413,7 @@ function Students({ list, filter, setFilter }: { list: LiveStudent[]; filter: Fi
   const shown = more || query || filter !== 'all' ? rows : rows.slice(0, 8)
   return (
     <section className="ex-col" style={{ gap: 12 }}>
-      <SectionHeader title="الطلاب" sub={<span className="row" style={{ gap: 6 }}>{list.length} طالباً في القاعة 2111 <DemoTag /></span>} />
+      <SectionHeader title="الطلاب" sub={<span className="row" style={{ gap: 6 }}>{plural(list.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])} في القاعة 2111 <DemoTag label="أسماء افتراضية" /></span>} />
       <SearchField value={q} onChange={setQ} placeholder="ابحث بالاسم أو الرقم الجامعي أو المقعد" />
       <div className="hscroll exad-chips">
         {FILTERS.map((x) => (
@@ -485,8 +507,8 @@ function ActionsLog({ log, list }: { log: LogEntry[]; list: LiveStudent[] }) {
               key={`${l.t}-${i}`}
               icon={LOG_ICON[l.kind]}
               tone={l.kind === 'end' || l.kind === 'student-end' ? 'red' : l.kind === 'pause' || l.kind === 'warn' ? 'gold' : 'blue'}
-              title={`${LOG_TEXT[l.kind]}${l.kind === 'extend' || l.kind === 'student-extend' ? ` · +${l.text} دقائق` : ''}`}
-              subtitle={[l.target ? name(l.target) : null, l.kind === 'message' ? `«${l.text}»` : null, `${PROCTOR.name} · ${fmtTimeLong(new Date(l.t))}`].filter(Boolean).join(' · ')}
+              title={`${LOG_TEXT[l.kind]}${l.kind === 'extend' || l.kind === 'student-extend' ? ` · ${l.text} دقائق` : ''}`}
+              subtitle={[l.target ? name(l.target) : null, l.kind === 'message' ? `«${l.text}»` : null, `${PROCTOR.role} · ${fmtTimeLong(new Date(l.t))}`].filter(Boolean).join(' · ')}
               wrap
             />
           ))}
@@ -498,10 +520,12 @@ function ActionsLog({ log, list }: { log: LogEntry[]; list: LiveStudent[] }) {
 
 /* ------------------------------- Other exams ------------------------------ */
 function OtherExams() {
+  // same source as the student screens (examTimetable → data/student upcomingExams)
   const list = useMemo(() => adminOtherExams(), [])
+  if (list.length === 0) return null
   return (
     <section>
-      <SectionHeader title="جلسات مجدولة أخرى" sub={<span className="row" style={{ gap: 6 }}>كلية الهندسة وتكنولوجيا المعلومات <DemoTag /></span>} />
+      <SectionHeader title="جلسات مجدولة أخرى" sub={<span className="row" style={{ gap: 6 }}>شعبة المستوى السابع — هندسة الحاسب <DemoTag /></span>} />
       <ListGroup>
         {list.map((e) => (
           <ListRow
@@ -510,17 +534,20 @@ function OtherExams() {
             title={e.title}
             subtitle={
               <span>
-                {fmtTime(e.start)} · {e.durationMin} دقيقة · القاعة <span className="num">{e.room}</span>
+                {dayLabel(e.start)} · {fmtTime(e.start)} · {e.durationMin} دقيقة
                 <br />
-                <span className="en">{e.code}</span> · {e.students} طالباً
+                القاعة <span className="num">{e.room}</span> · <span className="en">{e.code}</span> · {plural(e.students, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}
               </span>
             }
             wrap
             accessory={<ModeBadge mode={e.mode} />}
             onPress={() =>
               nav.toast({
-                title: `${e.title} — ${fmtRelative(e.start)}`,
-                body: e.mode === 'digital' ? 'تُفتح لوحة الجلسة قبل موعدها بـ 30 دقيقة (تصور).' : 'اختبار ورقي — تُتابع حضورياً في القاعة.',
+                title: `${e.title} — ${fmtDayMonth(e.start)} · ${fmtTime(e.start)}`,
+                body:
+                  e.mode === 'digital'
+                    ? 'تُفتح لوحة الجلسة قبل موعدها بـ 30 دقيقة (تصور).'
+                    : `اختبار ${MODE_LABEL[e.mode]} — يُتابع حضورياً في ${e.mode === 'practical' ? 'المعمل' : 'القاعة'} ${e.room}.`,
                 tone: 'info',
               })
             }
@@ -532,7 +559,7 @@ function OtherExams() {
 }
 
 /* -------------------------- Message composer (sheet) ---------------------- */
-const PRESETS = ['تبقّى 15 دقيقة على نهاية الاختبار.', 'يرجى إبقاء الأجهزة على الطاولة والالتزام بالهدوء.', 'توضيح للسؤال 5: المطلوب عنوان البث للشبكة المذكورة.', 'لا يُسمح بالخروج من القاعة قبل مضي نصف مدة الاختبار.']
+const PRESETS = ['تبقّى 15 دقيقة على نهاية الاختبار.', 'يرجى إبقاء الأجهزة على الطاولة والالتزام بالهدوء.', 'توضيح للسؤال 5: المطلوب عنوان البث للشبكة المذكورة.', 'يرجى عدم مغادرة القاعة قبل التسليم وإذن المراقب.']
 
 export function AdminMessageSheet() {
   const [text, setText] = useState('')

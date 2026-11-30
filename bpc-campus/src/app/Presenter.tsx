@@ -53,7 +53,7 @@ export const JOURNEY: JourneyStep[] = [
   { title: 'الخطة الدراسية', hint: 'الفصول والمقررات والتقدم نحو التخرج', run: () => { ensureIntroDone(); nav.go('profile', 'studyPlan') } },
   { title: 'الرسوم الدراسية', hint: 'ملخص الرسوم والأقساط وتعليمات السداد', run: () => { ensureIntroDone(); nav.go('profile', 'finance') } },
   { title: 'خدمات الطلاب', hint: 'الإدارات والتواصل والموقع', run: () => { ensureIntroDone(); nav.go('home', 'services') } },
-  { title: 'مزايا إضافية', hint: 'البطاقة الرقمية، المكتبة، الفعاليات…', run: () => { ensureIntroDone(); nav.go('home', 'more') } },
+  { title: 'مزايا إضافية', hint: 'كل الخدمات، ثم البطاقة الجامعية الرقمية', run: () => { ensureIntroDone(); nav.go('home', 'more'); later(() => nav.present('digitalId'), 1600) } },
   { title: 'لوحة مراقبة الاختبارات', hint: 'تصور إداري: إيقاف، تمديد، إنهاء', run: () => { ensureIntroDone(); nav.go('exams', 'examAdmin') } },
 ]
 

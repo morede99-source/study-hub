@@ -240,9 +240,9 @@ function FindWay() {
       </div>
 
       <ListGroup>
-        <ListRow icon={Buildings} tone="slate" title="مبنى 1 — الإدارة" subtitle="القبول، التسجيل، المالية، شؤون الطلاب" onPress={() => nav.go('map', 'building', { id: 'b1' })} />
+        <ListRow icon={Buildings} tone="slate" title="مبنى 1 — الإدارة" subtitle="القبول والتسجيل، الإدارة المالية، شؤون الطلاب" onPress={() => nav.go('map', 'building', { id: 'b1' })} />
         <ListRow icon={Books} tone="gold" title="مبنى 6 — المكتبة المركزية" subtitle="مذاكرة، إعارة، خدمات بحث" onPress={() => nav.push('library')} />
-        <ListRow icon={Storefront} tone="orange" title="مبنى 7 — الخدمات الطلابية" subtitle="الكافتيريا، العيادة، الأندية، الإرشاد المهني" onPress={() => nav.go('map', 'building', { id: 'b7' })} />
+        <ListRow icon={Storefront} tone="orange" title="مبنى 7 — الخدمات الطلابية" subtitle="الكافتيريا، العيادة، الأندية، التخطيط المهني" onPress={() => nav.go('map', 'building', { id: 'b7' })} />
         <ListRow icon={Compass} tone="teal" title={orientation?.name ?? 'مكتب توجيه الطلاب الجدد'} subtitle={`مبنى 1 · الدور الأرضي · ${orientation?.room ?? '1011'}`} onPress={() => nav.go('map', 'place', { id: 'orientation' })} />
       </ListGroup>
       <div className="row" style={{ gap: 6 }}>

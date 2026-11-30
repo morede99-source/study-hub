@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Icon } from '@phosphor-icons/react'
 import { CaretDown, Sparkle, ArrowUpLeft, Student, Exam, Clock, Wallet, Laptop, MapTrifold, MagnifyingGlass, ChatsCircle, SealCheck } from '@phosphor-icons/react'
@@ -139,7 +139,7 @@ function FaqItem({ f, open, onToggle }: { f: Faq; open: boolean; onToggle: () =>
                 </ul>
               )}
               {f.table && (
-                <div className="svc-table" role="table">
+                <div className="svc-table" role="table" style={f.table.cols ? ({ ['--svc-cols' as any]: f.table.cols } as CSSProperties) : undefined}>
                   <div className="svc-tr is-head" role="row">
                     {f.table.head.map((h) => (
                       <span key={h} role="columnheader">
@@ -150,8 +150,19 @@ function FaqItem({ f, open, onToggle }: { f: Faq; open: boolean; onToggle: () =>
                   {f.table.rows.map((r, i) => (
                     <div className="svc-tr" role="row" key={i}>
                       {r.map((c, j) => (
-                        <span key={j} role="cell" className={j > 0 ? 'num' : ''}>
-                          {c}
+                        <span key={j} role="cell" className={[j > 0 ? 'num' : '', f.table!.codes?.includes(j) ? 'svc-td-code' : ''].join(' ')}>
+                          {f.table!.codes?.includes(j)
+                            ? c.split(' · ').map((part, k) => (
+                                <Fragment key={k}>
+                                  {k > 0 && (
+                                    <span className="svc-td-sep" aria-hidden>
+                                      ·
+                                    </span>
+                                  )}
+                                  <bdi className={/[A-Z]/.test(part) ? 'en' : ''}>{part}</bdi>
+                                </Fragment>
+                              ))
+                            : c}
                         </span>
                       ))}
                     </div>

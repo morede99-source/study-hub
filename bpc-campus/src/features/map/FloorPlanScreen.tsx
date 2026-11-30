@@ -6,8 +6,9 @@ import { useParams } from '@/app/route'
 import { ZoomableFloorPlan } from '@/components/FloorPlan'
 import { KIND_LABEL, buildingByNumber, levelShort, roomByCode, type Room } from '@/data/campus'
 import { Button, ConceptTag, EmptyState, KeyValue, ListGroup, ListRow, Screen, SegmentedControl } from '@/ui'
-import { BuildingBadge, ConceptNote, PhoneSheet, countAr, shareLocation, toneCss } from './parts'
-import { floorSummary } from './lib'
+import { BuildingBadge, ConceptNote, PhoneSheet, shareLocation, toneCss } from './parts'
+import { floorSummary, seatsLabel } from './lib'
+import { plural } from '@/lib/arabic'
 
 export function FloorPlanScreen() {
   const p = useParams<{ building: number | string; level?: number | string; highlight?: string }>()
@@ -73,13 +74,13 @@ export function FloorPlanScreen() {
         اضغط على أي قاعة لعرض تفاصيلها. اسحب وكبّر بإصبعين لاستكشاف المخطط.
       </p>
 
-      <ListGroup header={`قاعات ومرافق ${floor.name} (${countAr(rooms.length, 'مساحة', 'مساحتان', 'مساحات', 'مساحة')})`}>
+      <ListGroup header={`قاعات ومرافق ${floor.name} (${plural(rooms.length, ['مساحة واحدة', 'مساحتان', 'مساحات', 'مساحة'])})`}>
         {rooms.map((r) => (
           <ListRow
             key={r.code}
             leading={<span className={['mp-code-chip num', r.code === highlight ? 'is-target' : ''].join(' ')}>{r.code}</span>}
             title={r.kind === 'lecture' ? 'قاعة محاضرات' : r.name}
-            subtitle={r.kind === 'lecture' ? `${r.capacity} مقعداً` : `${KIND_LABEL[r.kind]}${r.capacity ? ` · ${r.capacity} مقعداً` : ''}`}
+            subtitle={r.kind === 'lecture' ? (r.capacity ? seatsLabel(r.capacity) : KIND_LABEL[r.kind]) : `${KIND_LABEL[r.kind]}${r.capacity ? ` · ${seatsLabel(r.capacity)}` : ''}`}
             onPress={() => setSel(r)}
           />
         ))}
@@ -113,7 +114,7 @@ export function FloorPlanScreen() {
             <KeyValue
               rows={[
                 { label: 'النوع', value: KIND_LABEL[sel.kind] },
-                ...(sel.capacity ? [{ label: 'السعة', value: `${sel.capacity} مقعداً` }] : []),
+                ...(sel.capacity ? [{ label: 'السعة', value: seatsLabel(sel.capacity) }] : []),
                 { label: 'المبنى', value: `مبنى ${b.number}`, hint: b.short },
                 { label: 'الدور', value: floor.name },
                 { label: 'الموقع في الدور', value: sel.row === 'n' ? 'الجهة الشمالية من الممر' : 'الجهة الجنوبية من الممر' },

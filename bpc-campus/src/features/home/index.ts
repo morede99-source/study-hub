@@ -3,8 +3,9 @@ import { ALL_COURSES } from '@/data/studyplan'
 import { CURRENT_COURSES } from '@/data/student'
 import { campusEvents, EVENT_CATEGORY_AR } from '@/data/campuslife'
 import { fmtDayMonth, fmtTime } from '@/lib/time'
+import { CAMPUS } from '@/data/campus'
 import { HomeScreen } from './HomeScreen'
-import { SearchScreen } from './SearchScreen'
+import { SearchScreen, creditsLabel } from './SearchScreen'
 import { NotificationsScreen } from './NotificationsScreen'
 import { MoreScreen } from './MoreScreen'
 import { NOTICE_META, notices } from './shared'
@@ -40,7 +41,7 @@ registerSearch((): SearchItem[] => {
     page('more', 'كل الخدمات', 'جميع خدمات التطبيق في مكان واحد', home('more'), ['الخدمات', 'كل الخدمات', 'المزيد', 'more', 'services', 'menu', 'قائمة']),
     page('search', 'البحث الذكي', 'ابحث عن قاعة أو مبنى أو إدارة أو مقرر', home('search'), ['بحث', 'ابحث', 'search']),
     /* map */
-    page('wayfinding-exam', 'الاتجاهات إلى قاعة الاختبار', 'من البوابة الرئيسية إلى القاعة 2111 خطوة بخطوة', { tab: 'map', screen: 'wayfinding', params: { code: '2111' }, present: true }, ['اتجاهات', 'مسار', 'خذني', 'وصلني', 'كيف اروح', 'وين اروح', 'directions', 'navigate', 'route'], 7),
+    page('wayfinding-exam', 'الاتجاهات إلى قاعة الاختبار', `من ${CAMPUS.youAreHere.label} إلى القاعة 2111 خطوة بخطوة`, { tab: 'map', screen: 'wayfinding', params: { code: '2111' }, present: true }, ['اتجاهات', 'مسار', 'خذني', 'وصلني', 'كيف اروح', 'وين اروح', 'directions', 'navigate', 'route'], 7),
     page('floorplan-eit', 'مخطط الدور الأول — مبنى الهندسة', 'مبنى 2 · القاعات 2101–2112', { tab: 'map', screen: 'floorPlan', params: { building: 2, level: 1 } }, ['مخطط', 'الدور الأول', 'floor plan', 'مبنى 2', 'الهندسة'], 3),
     /* exams */
     page('exam-today', 'اختبار اليوم: شبكات الحاسب', 'COE351 · القاعة 2111 · الاختبار الفصلي الثاني', { tab: 'exams', screen: 'examDetail', params: { id: 'net' } }, ['اختبار اليوم', 'عندي اختبار', 'امتحان اليوم', 'COE351', 'شبكات'], 9),
@@ -102,7 +103,7 @@ registerSearch((): SearchItem[] => {
       id: `course:${c.code}`,
       kind: 'course',
       title: `${c.code} · ${nameAr || c.name_en}`,
-      subtitle: `${c.credits} ساعات معتمدة${current.has(c.code) ? ' · تدرسه هذا الفصل' : ''}${nameAr ? '' : ' · مقرر اختياري'}`,
+      subtitle: `${creditsLabel(c.credits)}${current.has(c.code) ? ' · تدرسه هذا الفصل' : ''}${nameAr ? '' : ' · مقرر اختياري'}`,
       keywords: [c.code, c.code.replace(/(\D+)(\d+)/, '$1 $2'), c.name_en, nameAr ?? '', 'مقرر', 'مادة', 'course'],
       action: home('course', { code: c.code }),
       weight: current.has(c.code) ? 9 : 2,

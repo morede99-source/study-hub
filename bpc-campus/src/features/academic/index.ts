@@ -8,7 +8,8 @@ import { Schedule } from './Schedule'
 import { Attendance } from './Attendance'
 import { AcademicCalendar } from './Calendar'
 import { Programs, ProgramScreen } from './Programs'
-import { PROGRAMS, collegeById, nameAr, statusOf, planEntry, hasOfficialAr } from './data'
+import { CheckInSheet } from './checkin'
+import { PROGRAMS, collegeById, nameAr, statusOf, planEntry, hasOfficialAr, docsOf } from './data'
 
 export const academicScreens = {
   academic: AcademicHome,
@@ -21,6 +22,7 @@ export const academicScreens = {
   program: ProgramScreen,
   // sheets (opened with nav.openSheet)
   academicCoursePeek: CoursePeek,
+  academicCheckIn: CheckInSheet,
 }
 
 /* ------------------------------ Smart search ------------------------------ */
@@ -31,9 +33,9 @@ registerSearch(() => {
     { id: 'page:academic', kind: 'page', title: 'السجل الأكاديمي', subtitle: 'المعدل · الساعات المنجزة · مقررات الفصل', keywords: ['سجل', 'السجل الاكاديمي', 'معدل', 'معدلي', 'المعدل التراكمي', 'ساعات', 'gpa', 'transcript', 'academic record'], action: { tab: 'profile', screen: 'academic' }, weight: 12 },
     { id: 'page:studyplan', kind: 'page', title: 'الخطة الدراسية — هندسة الحاسب', subtitle: '162 ساعة · 10 فصول · خريطة المتطلبات', keywords: ['خطة', 'الخطة الدراسية', 'خطتي', 'متطلبات', 'متطلب سابق', 'التخرج', 'كم باقي', 'study plan', 'curriculum', 'prerequisite', 'degree plan'], action: { tab: 'profile', screen: 'studyPlan' }, weight: 14 },
     { id: 'page:schedule', kind: 'page', title: 'جدولي الدراسي', subtitle: 'محاضرات اليوم والأسبوع مع القاعات', keywords: ['جدول', 'جدولي', 'محاضرات', 'محاضراتي', 'محاضرة', 'كلاس', 'وين محاضرتي', 'schedule', 'timetable', 'classes'], action: { tab: 'profile', screen: 'schedule' }, weight: 14 },
-    { id: 'page:attendance', kind: 'page', title: 'الحضور والغياب', subtitle: 'نسبة الحضور وحد الحرمان 75%', keywords: ['حضور', 'غياب', 'غيابي', 'حرمان', 'محروم', 'نسبة الحضور', 'attendance', 'absence'], action: { tab: 'profile', screen: 'attendance' }, weight: 12 },
+    { id: 'page:attendance', kind: 'page', title: 'الحضور والغياب', subtitle: 'تسجيل الحضور الذكي · نسبة الحضور وحد الحرمان 75%', keywords: ['حضور', 'غياب', 'غيابي', 'حرمان', 'محروم', 'نسبة الحضور', 'تسجيل الحضور', 'سجل حضوري', 'تحضير', 'check in', 'attendance', 'absence'], action: { tab: 'profile', screen: 'attendance' }, weight: 12 },
     { id: 'page:calendar', kind: 'page', title: 'التقويم الأكاديمي', subtitle: 'الحذف والإضافة · الاعتذار · الاختبارات النهائية · الإجازات', keywords: ['تقويم', 'التقويم', 'اجازة', 'إجازة', 'حذف واضافة', 'الحذف والإضافة', 'اعتذار', 'بداية الدراسة', 'نهاية الفصل', 'calendar', 'holiday'], action: { tab: 'profile', screen: 'calendar' }, weight: 12 },
-    { id: 'page:programs', kind: 'page', title: 'الكليات والبرامج الأكاديمية', subtitle: '4 كليات · 17 برنامج بكالوريوس للعام 1448هـ', keywords: ['كليات', 'تخصصات', 'برامج', 'التخصصات المتاحة', 'نسب القبول', 'majors', 'programs', 'colleges'], action: { tab: 'profile', screen: 'programs' }, weight: 10 },
+    { id: 'page:programs', kind: 'page', title: 'الكليات والبرامج الأكاديمية', subtitle: `4 كليات · ${PROGRAMS.length} برنامجاً للبكالوريوس في العام 1448هـ`, keywords: ['كليات', 'تخصصات', 'برامج', 'التخصصات المتاحة', 'نسب القبول', 'majors', 'programs', 'colleges'], action: { tab: 'profile', screen: 'programs' }, weight: 10 },
   ]
   for (const c of ALL_COURSES) {
     const st = statusOf(c.code)
@@ -54,7 +56,7 @@ registerSearch(() => {
       id: `program:${p.id}`,
       kind: 'program',
       title: p.name,
-      subtitle: `${col.name} · بكالوريوس · ${p.years} سنوات`,
+      subtitle: `${col.name} · بكالوريوس · ${p.years} سنوات${docsOf(p.id).length ? ' · الخطة منشورة (PDF)' : ''}`,
       keywords: [p.nameEn, col.short, col.nameEn, 'تخصص', 'برنامج', 'قسم', p.gender],
       action: { tab: 'profile', screen: 'program', params: { id: p.id } },
       weight: p.mine ? 8 : 4,

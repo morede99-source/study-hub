@@ -1,29 +1,42 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   IdentificationCard, DeviceMobile, BatteryHigh, WifiHigh, MapPin, BellSlash, CheckCircle, CircleNotch, Lock, LockOpen, Timer, Flag, CaretLeft, CaretRight,
   SquaresFour, X, Check, ListChecks, SignOut, Flask, Megaphone, Pause, Play, PlusCircle, StopCircle, Monitor, ShieldWarning, PaperPlaneTilt, Copy, SealCheck,
   HourglassHigh, ArrowCounterClockwise, Warning, Hourglass, Exam as ExamIcon, UserCheck,
 } from '@phosphor-icons/react'
-import { nav, examRemainingSec, useStore } from '@/app/store'
-import { useParams } from '@/app/route'
-import { Screen, ListGroup, ListRow, Card, Button, Toggle, StatusDot, Sheet, Pressable, Badge, Notice, OfficialTag, EmptyState, useNow, useTimeout, KeyValue } from '@/ui'
+import { nav, examRemainingSec, store, useStore } from '@/app/store'
+import { useParams, useRoute } from '@/app/route'
+import { Screen, ListGroup, ListRow, Card, Button, Toggle, StatusDot, Sheet, Pressable, Badge, Notice, OfficialTag, DemoTag, EmptyState, Pass, useNow, useTimeout } from '@/ui'
 import { STUDENT } from '@/data/student'
-import { fmtClock, fmtTime, fmtTimeLong } from '@/lib/time'
-import { examInfo, PROCTOR, ruleById, SRC_BYLAWS } from './data'
+import { fmtClock, fmtTime } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { examInfo, PROCTOR, ruleById, type TimetableExam } from './data'
 import { NET_QUESTIONS, OPTION_LETTERS, type ExamQuestion } from './questions'
 import { QText, SimPill, SecureInfoLink, plainText } from './parts'
-import { student, proctor, useCohort, useExamWatchdog, useLightStatusBar, useNoteAt, useSubmitReason, confirmationCode, answeredCount, Q_TOTAL } from './session'
+import { student, proctor, getCohort, useCohort, useExamWatchdog, useLightStatusBar, useNoteAt, useSubmitReason, confirmationCode, answeredCount, Q_TOTAL } from './session'
+
+const qCount = (n: number) => plural(n, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً'])
 
 /* ============================================================================
    examSession — full-screen modal: pre-check → activation → exam → receipt.
    ========================================================================== */
 export function ExamSession() {
   useExamWatchdog()
-  const { id = 'net' } = useParams<{ id?: string }>()
+  const { id = 'net', demo = false } = useParams<{ id?: string; demo?: boolean }>()
   const exam = examInfo(id)
   const status = useStore((s) => s.exam.status)
   const [activating, setActivating] = useState(false)
+
+  // Presenter mode (`demo: true`): always land on a usable pre-check, even after a rehearsal
+  // that submitted / ended the exam or left the session paused.
+  useLayoutEffect(() => {
+    if (!demo || id !== 'net') return
+    const ex = store.get().exam
+    const c = getCohort()
+    if (ex.status === 'submitted' || ex.status === 'ended' || c.phase === 'ended') proctor.reset()
+    else if (c.phase === 'paused' && (ex.status === 'scheduled' || ex.status === 'checkin')) proctor.resume()
+  }, [demo, id])
 
   if (id !== 'net' || !exam)
     return (
@@ -56,10 +69,8 @@ export function ExamSession() {
   if (status === 'scheduled' || status === 'checkin')
     return (
       <PreCheck
-        title={exam.title}
-        code={exam.code}
-        room={exam.room}
-        durationMin={exam.durationMin}
+        exam={exam}
+        demo={!!demo}
         onStart={() => {
           student.start(exam.durationMin * 60)
           setActivating(true)
@@ -67,7 +78,7 @@ export function ExamSession() {
       />
     )
   if (status === 'live' || status === 'paused') return <Runner />
-  return <Receipt title={exam.title} code={exam.code} />
+  return <Receipt exam={exam} />
 }
 
 /** "9:16:49 ص" */
@@ -77,32 +88,38 @@ function fmtTimeSec(d: Date) {
 }
 
 /* ================================ Pre-check =============================== */
-const CHECKS = [
-  { icon: IdentificationCard, title: 'التحقق من الهوية', value: `${STUDENT.fullName} · ${STUDENT.id}` },
-  { icon: DeviceMobile, title: 'الجهاز مُدار ومسجّل لدى الكليات', value: 'شرط للتطبيق الفعلي — محاكاة' },
-  { icon: BatteryHigh, title: 'البطارية', value: '86% — كافية لمدة الاختبار' },
-  { icon: WifiHigh, title: 'شبكة الاختبارات', value: 'BPC-Exams · إشارة ممتازة' },
-  { icon: MapPin, title: 'الموقع', value: 'مبنى 2 · القاعة 2111 · المقعد 14' },
-  { icon: BellSlash, title: 'الإشعارات', value: 'ستُكتم طوال مدة الاختبار' },
+const checksFor = (exam: TimetableExam) => [
+  { icon: IdentificationCard, title: 'الهوية', value: STUDENT.fullName },
+  { icon: DeviceMobile, title: 'جهاز مُدار', value: 'شرط فعلي · محاكاة' },
+  { icon: BatteryHigh, title: 'البطارية', value: '86% — كافية' },
+  { icon: WifiHigh, title: 'الشبكة', value: 'BPC-Exams' },
+  { icon: MapPin, title: 'المقعد', value: `القاعة ${exam.room} · ${exam.seat}` },
+  { icon: BellSlash, title: 'الإشعارات', value: 'تُكتم حتى التسليم' },
 ]
 
-function PreCheck({ title, code, room, durationMin, onStart }: { title: string; code: string; room: string; durationMin: number; onStart: () => void }) {
+function PreCheck({ exam, demo, onStart }: { exam: TimetableExam; demo: boolean; onStart: () => void }) {
   const cohort = useCohort()
+  const { route, presentation } = useRoute()
+  const checks = checksFor(exam)
   const [step, setStep] = useState(0)
   const [approvedAt, setApprovedAt] = useState<number | null>(null)
-  const [pledge, setPledge] = useState(false)
-  const checksDone = step >= CHECKS.length
+  // presenter mode: the pledge is pre-accepted so «ابدأ الاختبار» is one tap away
+  const [pledge, setPledge] = useState(demo)
+  const checksDone = step >= checks.length
 
   useEffect(() => {
-    student.checkin()
+    // only the live modal checks in (not a copy that is animating out after «إعادة ضبط العرض»)
+    const live = presentation !== 'modal' || store.get().modals.some((m) => m.key === route.key)
+    if (live) student.checkin()
+    return () => student.leaveCheckin()
   }, [])
   useEffect(() => {
     if (checksDone) return
-    const t = window.setTimeout(() => setStep((s) => s + 1), step === 0 ? 450 : 260)
+    const t = window.setTimeout(() => setStep((s) => s + 1), demo ? (step === 0 ? 140 : 70) : step === 0 ? 450 : 260)
     return () => window.clearTimeout(t)
   }, [step, checksDone])
-  // the proctor "approves" ~1.5 s after the device checks (immediately if the session is already open)
-  useTimeout(() => setApprovedAt(Date.now()), checksDone && !approvedAt && cohort.phase !== 'paused' && cohort.phase !== 'ended' ? (cohort.phase === 'open' ? 500 : 1500) : null)
+  // the proctor "approves" after the device checks (≈ instantly in presenter mode or when the session is open)
+  useTimeout(() => setApprovedAt(Date.now()), checksDone && !approvedAt && cohort.phase !== 'paused' && cohort.phase !== 'ended' ? (demo ? 80 : cohort.phase === 'open' ? 500 : 1500) : null)
 
   const close = () => {
     student.leaveCheckin()
@@ -110,83 +127,116 @@ function PreCheck({ title, code, room, durationMin, onStart }: { title: string; 
   }
   const blocked = cohort.phase === 'paused' || cohort.phase === 'ended'
   const ready = checksDone && !!approvedAt && pledge && !blocked
-  const label = !checksDone ? 'جارٍ التحقق من الجهاز…' : blocked ? (cohort.phase === 'ended' ? 'انتهت جلسة الاختبار' : 'الجلسة متوقفة مؤقتاً') : !approvedAt ? 'بانتظار سماح المراقب…' : !pledge ? 'وافق على التعهد للمتابعة' : 'ابدأ الاختبار'
+  const label = !checksDone ? 'جارٍ التحقق من الجهاز…' : blocked ? (cohort.phase === 'ended' ? 'انتهت جلسة الاختبار' : 'الجلسة متوقفة مؤقتاً') : !approvedAt ? 'بانتظار سماح المراقب…' : !pledge ? 'فعّل التعهد أعلاه للمتابعة' : 'ابدأ الاختبار'
+  const done = Math.min(step, checks.length)
 
   return (
     <Screen
       title="الدخول إلى الاختبار"
+      compact
       onBack={close}
       footer={
         <div className="ex-footer">
+          <div className={['ex-pc-pledge', pledge ? 'is-on' : ''].join(' ')}>
+            <span className="ex-pc-pledge-icon">
+              <UserCheck size={18} weight={pledge ? 'fill' : 'bold'} />
+            </span>
+            <span className="grow ex-pc-pledge-text">
+              أتعهد بالالتزام بتعليمات الاختبار وإرشادات المراقب، وعدم استخدام مواد أو أجهزة غير مسموحة.
+            </span>
+            <Toggle checked={pledge} onChange={setPledge} label="التعهد بالالتزام بتعليمات الاختبار" />
+          </div>
           <Button full size="lg" icon={ready ? Lock : undefined} disabled={!ready} loading={!checksDone} onPress={onStart}>
             {label}
           </Button>
-          <div className="ex-footer-note">سيتم تفعيل وضع الاختبار الآمن عند البدء <SimPill /></div>
+          <div className="ex-footer-note">
+            يُفعَّل وضع الاختبار الآمن عند البدء <SimPill />
+          </div>
         </div>
       }
     >
-      <div className="ex-pc-hero">
-        <motion.span className="ex-pc-lock" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}>
-          <Lock size={34} weight="fill" />
-        </motion.span>
-        <div className="t-title2">وضع الاختبار الآمن</div>
-        <div className="t-subhead ink-2" style={{ maxWidth: 320 }}>
-          عند البدء يُقفل الجهاز على تطبيق BPC CAMPUS حتى التسليم، وتُكتم الإشعارات، ويُبلَّغ المراقب بأي محاولة للخروج.
-        </div>
-        <div className="row" style={{ gap: 10, justifyContent: 'center' }}>
-          <SimPill label="محاكاة لقدرة مستقبلية" />
-          <SecureInfoLink />
-        </div>
-      </div>
-
-      <Card className="ex-pc-exam">
-        <div className="grow">
-          <div className="t-headline">{title}</div>
-          <div className="t-caption ink-3">
-            <span className="en">{code}</span> · الاختبار الفصلي الثاني · القاعة <span className="num">{room}</span>
+      <Pass tone="night" className="ex-pc-pass">
+        <div className="ex-pc-pass-row">
+          <motion.span className="ex-pc-lock" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}>
+            <Lock size={24} weight="fill" />
+          </motion.span>
+          <div className="grow" style={{ minWidth: 0 }}>
+            <div className="ex-pass-eyebrow">وضع الاختبار الآمن</div>
+            <div className="ex-pc-title">{exam.title}</div>
+            <div className="ex-pass-sub">
+              <span className="en">{exam.code}</span>
+              <span className="ex-dot" />
+              <span>{exam.type}</span>
+            </div>
           </div>
+          <SimPill dark />
         </div>
-        <div className="ex-pc-exam-stats">
+        <div className="ex-pc-facts">
           <span>
-            <b className="num">{durationMin}</b> دقيقة
+            <b className="num">{exam.durationMin}</b> دقيقة
           </span>
           <span>
             <b className="num">{Q_TOTAL}</b> سؤالاً
           </span>
+          <span>
+            القاعة <b className="num">{exam.room}</b>
+          </span>
+          <span>
+            المقعد <b className="num">{exam.seat}</b>
+          </span>
+        </div>
+      </Pass>
+
+      <Card className="ex-pc-checkcard">
+        <div className="row between">
+          <span className="t-subhead w7">التحقق قبل البدء</span>
+          <span className={['ex-pc-count', checksDone ? 'is-done' : ''].join(' ')}>
+            {checksDone ? <CheckCircle size={14} weight="fill" /> : <CircleNotch size={13} weight="bold" className="ex-spin" />}
+            <span className="num">
+              {done}/{checks.length}
+            </span>
+          </span>
+        </div>
+        <div className="ex-pc-checks">
+          {checks.map((c, i) => {
+            const state = i < step ? 'done' : i === step ? 'run' : 'wait'
+            const I = c.icon
+            return (
+              <div key={c.title} className={['ex-pc-check', `is-${state}`].join(' ')}>
+                <span className="ex-pc-check-icon">
+                  <I size={16} weight="bold" />
+                </span>
+                <span className="grow" style={{ minWidth: 0 }}>
+                  <span className="ex-pc-check-t">{c.title}</span>
+                  <span className="ex-pc-check-v">{c.value}</span>
+                </span>
+                <span className={['ex-pc-state', `is-${state}`].join(' ')}>
+                  {state === 'done' ? <CheckCircle size={18} weight="fill" /> : state === 'run' ? <CircleNotch size={16} weight="bold" className="ex-spin" /> : <span className="ex-pc-wait" />}
+                </span>
+              </div>
+            )
+          })}
         </div>
       </Card>
 
-      <ListGroup header="التحقق قبل البدء" footer="تُجرى هذه الفحوص تلقائياً. في التطبيق الفعلي تعتمد على أجهزة مُدارة وشبكة الاختبارات في القاعة.">
-        {CHECKS.map((c, i) => {
-          const state = i < step ? 'done' : i === step ? 'run' : 'wait'
-          return (
-            <ListRow
-              key={c.title}
-              icon={c.icon}
-              tone={state === 'done' ? 'green' : 'slate'}
-              title={c.title}
-              subtitle={c.value}
-              accessory={
-                <span className={['ex-pc-state', `is-${state}`].join(' ')}>
-                  {state === 'done' ? <CheckCircle size={22} weight="fill" /> : state === 'run' ? <CircleNotch size={20} weight="bold" className="ex-spin" /> : <span className="ex-pc-wait" />}
-                </span>
-              }
-            />
-          )
-        })}
-      </ListGroup>
-
       <Card className="ex-proctor">
         <span className={['ex-proctor-dot', blocked ? 'is-red' : approvedAt ? 'is-green' : checksDone ? 'is-orange' : 'is-slate'].join(' ')}>
-          <StatusDot tone={blocked ? 'red' : approvedAt ? 'green' : checksDone ? 'orange' : 'slate'} pulse={checksDone && !approvedAt && !blocked} />
+          {blocked ? (
+            cohort.phase === 'ended' ? <StopCircle size={20} weight="fill" /> : <Pause size={18} weight="fill" />
+          ) : approvedAt ? (
+            <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }} style={{ display: 'grid' }}>
+              <SealCheck size={21} weight="fill" />
+            </motion.span>
+          ) : (
+            <StatusDot tone={checksDone ? 'orange' : 'slate'} pulse={checksDone} />
+          )}
         </span>
-        <div className="grow">
+        <div className="grow" style={{ minWidth: 0 }}>
           <div className="t-subhead w6">
-            {cohort.phase === 'ended' ? 'انتهت جلسة الاختبار' : cohort.phase === 'paused' ? 'أوقف المراقب الجلسة مؤقتاً' : approvedAt ? 'سمح المراقب بالدخول' : checksDone ? 'بانتظار سماح المراقب…' : 'حالة جلسة المراقبة'}
+            {cohort.phase === 'ended' ? 'انتهت جلسة الاختبار' : cohort.phase === 'paused' ? 'أوقف المراقب الجلسة مؤقتاً' : approvedAt ? 'سمح مراقب القاعة بالدخول' : checksDone ? 'بانتظار سماح مراقب القاعة…' : 'جلسة المراقبة'}
           </div>
           <div className="t-caption ink-3">
-            {PROCTOR.name} · {PROCTOR.role}
-            {approvedAt && !blocked ? ` · ${fmtTime(new Date(approvedAt))}` : ''}
+            {approvedAt && !blocked ? `الساعة ${fmtTime(new Date(approvedAt))}` : PROCTOR.role} · القاعة <span className="num">{exam.room}</span>
           </div>
         </div>
         {cohort.phase === 'ended' ? (
@@ -198,30 +248,31 @@ function PreCheck({ title, code, room, durationMin, onStart }: { title: string; 
             استئناف
           </Button>
         ) : (
-          <Badge tone="slate">تجريبي</Badge>
+          <Badge tone="slate">محاكاة</Badge>
         )}
       </Card>
 
-      <ListGroup footer={<OfficialPledgeNote />}>
-        <ListRow
-          icon={UserCheck}
-          tone="blue"
-          title="أتعهد بالالتزام بتعليمات الاختبار"
-          subtitle="وبإرشادات المراقب، وعدم استخدام أي مواد أو أجهزة غير مسموحة."
-          wrap
-          accessory={<Toggle checked={pledge} onChange={setPledge} label="التعهد بالالتزام بتعليمات الاختبار" />}
-          chevron={false}
-        />
-      </ListGroup>
+      <div className="ex-pc-explain">
+        <div className="t-footnote ink-2">
+          في التطبيق الفعلي على أجهزة مُدارة (MDM) يُقفل الجهاز على التطبيق حتى التسليم، وتُكتم الإشعارات، ويُبلَّغ المراقب بأي محاولة للخروج. <b className="w6">ما تراه هنا محاكاة.</b>
+        </div>
+        <SecureInfoLink />
+      </div>
+
+      <OfficialPledgeNote />
     </Screen>
   )
 }
 
 function OfficialPledgeNote() {
+  const r = ruleById('proctor')
   return (
-    <span className="ex-pledge-note">
-      <OfficialTag compact source={`${ruleById('proctor').src.doc} — ${ruleById('proctor').ref}`} /> «التقيد بالإرشادات التي يوجهها المراقب في قاعة الاختبارات أو المعامل، وعدم الإخلال بالهدوء أثناء أداء الاختبارات.»
-    </span>
+    <div className="ex-pledge-note">
+      <OfficialTag compact source={`${r.src.doc} — ${r.ref}`} /> «{r.text}»
+      <span className="ex-pledge-ref">
+        {r.src.doc} · {r.ref}
+      </span>
+    </div>
   )
 }
 
@@ -249,9 +300,9 @@ function Activation({ durationMin, onDone }: { durationMin: number; onDone: () =
         </div>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: locked ? 1 : 0, y: locked ? 0 : 8 }} transition={{ duration: 0.4 }} className="exa-text">
           <div className="exa-title">تم تفعيل وضع الاختبار الآمن</div>
-          <SimPill dark />
+          <SimPill dark label="محاكاة — لا يُقفل الجهاز فعلياً" />
           <ul className="exa-list">
-            {['الجهاز مقفل على تطبيق BPC CAMPUS', 'الإشعارات مكتومة حتى التسليم', 'المراقب متصل بجلستك'].map((t, i) => (
+            {['قفل الجهاز على التطبيق (يتطلب جهازاً مُداراً)', 'كتم الإشعارات حتى التسليم', 'مراقب القاعة متصل بجلستك'].map((t, i) => (
               <motion.li key={t} initial={{ opacity: 0, x: -8 }} animate={{ opacity: locked ? 1 : 0, x: locked ? 0 : -8 }} transition={{ delay: 0.25 + i * 0.12 }}>
                 <CheckCircle size={17} weight="fill" /> {t}
               </motion.li>
@@ -260,7 +311,7 @@ function Activation({ durationMin, onDone }: { durationMin: number; onDone: () =
         </motion.div>
       </div>
       <motion.div className="exa-foot" initial={{ opacity: 0 }} animate={{ opacity: locked ? 1 : 0 }} transition={{ delay: 0.7 }}>
-        <Timer size={16} weight="bold" /> بدأ المؤقت · {durationMin} دقيقة · بالتوفيق
+        <Timer size={16} weight="bold" /> بدأ المؤقت · {plural(durationMin, ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'])} · بالتوفيق
       </motion.div>
     </motion.div>
   )
@@ -293,7 +344,7 @@ function Runner() {
     const delta = e.extraSec - prevExtra.current
     prevExtra.current = e.extraSec
     if (delta > 0) {
-      nav.toast({ title: `تمت إضافة ${Math.round(delta / 60)} دقائق`, body: 'مدّد المراقب وقت الاختبار', tone: 'success' })
+      nav.toast({ title: `تمت إضافة ${plural(Math.round(delta / 60), ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])}`, body: 'مدّد مراقب القاعة وقت الاختبار', tone: 'success' })
       setFlash((f) => f + 1)
     }
   }, [e.extraSec])
@@ -349,7 +400,7 @@ function Runner() {
     const un = Q_TOTAL - answered
     nav.alert({
       title: 'تسليم الاختبار؟',
-      message: `أجبت عن ${answered} من ${Q_TOTAL} سؤالاً.${un ? ` لديك ${un} ${un === 1 ? 'سؤال' : un === 2 ? 'سؤالان' : 'أسئلة'} بلا إجابة.` : ''} لن تتمكن من تعديل إجاباتك بعد التسليم.`,
+      message: `أجبت عن ${answered} من ${Q_TOTAL} سؤالاً.${un ? ` لديك ${qCount(un)} بلا إجابة.` : ''} لن تتمكن من تعديل إجاباتك بعد التسليم.`,
       actions: [
         { label: 'إلغاء', style: 'cancel' },
         {
@@ -659,7 +710,7 @@ function Review({ onJump }: { onJump: (n: number) => void }) {
       </div>
 
       {unanswered.length > 0 ? (
-        <Notice tone="orange" icon={Warning} title={`${unanswered.length} ${unanswered.length === 1 ? 'سؤال' : unanswered.length === 2 ? 'سؤالان' : 'أسئلة'} بلا إجابة`}>
+        <Notice tone="orange" icon={Warning} title={`${qCount(unanswered.length)} بلا إجابة`}>
           راجعها قبل التسليم؛ السؤال غير المُجاب لا يُحتسب.
         </Notice>
       ) : (
@@ -711,7 +762,7 @@ function DemoTools({ close, onLeave }: { close: () => void; onLeave: () => void 
           icon={HourglassHigh}
           tone="orange"
           title="اقتراب نهاية الوقت"
-          subtitle="تقديم المؤقت إلى آخر 4:30 دقائق"
+          subtitle="تقديم المؤقت إلى آخر أربع دقائق ونصف (للطالب واللوحة)"
           onPress={() => {
             student.fastForward(270)
             close()
@@ -831,7 +882,8 @@ function ViolationOverlay({ v, count, onBack }: { v: { t: number; kind: 'leave-a
 }
 
 /* ================================= Receipt ================================ */
-function Receipt({ title, code }: { title: string; code: string }) {
+function Receipt({ exam }: { exam: TimetableExam }) {
+  const { title, code } = exam
   const e = useStore((s) => s.exam)
   const reason = useSubmitReason()
   const ended = e.status === 'ended'
@@ -876,7 +928,7 @@ function Receipt({ title, code }: { title: string; code: string }) {
           <div>
             <div className="t-headline">{title}</div>
             <div className="t-caption ink-3">
-              <span className="en">{code}</span> · الاختبار الفصلي الثاني
+              <span className="en">{code}</span> · {exam.type}
             </div>
           </div>
           <Badge tone={ended ? 'indigo' : timeup ? 'orange' : 'green'}>{ended ? 'تسليم بأمر المراقب' : timeup ? 'تسليم تلقائي' : 'تسليم يدوي'}</Badge>
@@ -932,7 +984,9 @@ function Receipt({ title, code }: { title: string; code: string }) {
           </div>
           <div>
             <span>القاعة · المقعد</span>
-            <b className="num">2111 / 14</b>
+            <b className="num">
+              {exam.room} / {exam.seat}
+            </b>
           </div>
         </div>
       </motion.div>
@@ -943,7 +997,7 @@ function Receipt({ title, code }: { title: string; code: string }) {
       </ListGroup>
 
       {e.violations.length > 0 && (
-        <Notice tone="orange" icon={ShieldWarning} title={`سُجّلت ${e.violations.length === 1 ? 'محاولة خروج واحدة' : `${e.violations.length} محاولات خروج`}`}>
+        <Notice tone="orange" icon={ShieldWarning} title={`سُجّلت ${plural(e.violations.length, ['محاولة خروج واحدة', 'محاولتا خروج', 'محاولات خروج', 'محاولة خروج'])}`}>
           أُبلغ المراقب بها أثناء الاختبار، وقد تُراجَع وفق تعليمات الاختبار.
         </Notice>
       )}
@@ -951,13 +1005,13 @@ function Receipt({ title, code }: { title: string; code: string }) {
       <Card className="exrc-rule">
         <div className="row between">
           <span className="t-subhead w6">مغادرة القاعة</span>
-          <OfficialTag compact source={`${SRC_BYLAWS.doc} — ${ruleById('entry').ref}`} />
+          <DemoTag label="إرشاد مقترح" />
         </div>
-        <div className="t-footnote ink-2">«لا يسمح له بالخروج من الاختبار قبل مضي نصف مدة الاختبار المعتمدة.»</div>
         <div className={['exrc-leave', canLeave ? 'is-ok' : ''].join(' ')}>
           {canLeave ? <CheckCircle size={16} weight="fill" /> : <Timer size={16} weight="bold" />}
-          {canLeave ? 'يمكنك مغادرة القاعة بهدوء.' : `يمكنك مغادرة القاعة بعد الساعة ${fmtTime(new Date(leaveAt))} (مضي نصف مدة الاختبار).`}
+          {canLeave ? 'يمكنك مغادرة القاعة بهدوء بعد إذن المراقب.' : `ابقَ في مقعدك بهدوء حتى يأذن المراقب — يُقترح عدم المغادرة قبل الساعة ${fmtTime(new Date(leaveAt))} (نصف مدة الاختبار).`}
         </div>
+        <div className="t-caption ink-3">في الاختبارات النهائية تمنع القواعد التنفيذية الخروج قبل مضي نصف مدة الاختبار المعتمدة (المادة الثلاثون — البند 4).</div>
       </Card>
 
       <Pressable feedback="dim" className="ex-link" style={{ alignSelf: 'center' }} onPress={() => nav.go('exams', 'examAdmin')}>

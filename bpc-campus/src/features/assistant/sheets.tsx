@@ -1,4 +1,4 @@
-import { ArrowSquareOut, Brain, ChatsCircle, LockKey, Path, Rocket, Translate } from '@phosphor-icons/react'
+import { ArrowSquareOut, Brain, ChatsCircle, LockKey, Path, Rocket, Scales, Translate } from '@phosphor-icons/react'
 import { nav, store } from '@/app/store'
 import { useParams } from '@/app/route'
 import { ConceptTag, DemoTag, IconTile, ListGroup, ListRow, OfficialTag } from '@/ui'
@@ -42,7 +42,8 @@ export function AssistantAbout() {
         </div>
       </div>
       <ListGroup header="ماذا يفهم؟">
-        <ListRow icon={Translate} tone="blue" title="العربية والإنجليزية" subtitle="الفصحى واللهجة الخليجية («وين»، «أبي»، «بكرة»)، والأرقام العربية والإنجليزية، ويتحمّل الأخطاء الإملائية." wrap />
+        <ListRow icon={Translate} tone="blue" title="العربية والإنجليزية" subtitle="الفصحى واللهجة الخليجية («وين»، «أبي»، «بكرة»)، والأرقام العربية والإنجليزية، ويتحمّل الأخطاء الإملائية. ويرد بالإنجليزية على الأسئلة الأساسية." wrap />
+        <ListRow icon={Scales} tone="green" title="اللوائح والأسئلة الشائعة" subtitle="أسئلة مثل «هل يمكن إعادة تصحيح ورقة الاختبار؟» أو «هل يمكنني تأجيل الدراسة؟» يجيب عنها من الأسئلة الشائعة واللوائح الرسمية مع ذكر المادة والمصدر." wrap />
         <ListRow icon={ChatsCircle} tone="indigo" title="سياق المحادثة" subtitle="يتذكر آخر مكان سألت عنه، فتقدر تسأل «كيف أوصل لها؟» أو «ورقمهم؟»." wrap />
         <ListRow icon={Path} tone="teal" title="إجابات قابلة للتنفيذ" subtitle="كل إجابة فيها الموقع على المخطط، وأزرار للملاحة والخدمات المرتبطة." wrap />
       </ListGroup>

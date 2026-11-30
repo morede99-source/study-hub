@@ -304,6 +304,27 @@
   align-items: center;
   gap: 5px;
 }
+.pf-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.pf-clock-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--fs-footnote);
+  color: var(--ink-2);
+}
+.pf-clock-now svg {
+  color: var(--ink-3);
+}
+.pf-clock-now b {
+  color: var(--ink);
+  font-weight: 600;
+}
 .pf-text-preview {
   position: relative;
   margin: 0 14px 10px;

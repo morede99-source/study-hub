@@ -3,12 +3,13 @@ import { motion } from 'framer-motion'
 import { BookOpen, CalendarCheck, ChalkboardTeacher, CheckCircle, Clock, Exam, Flask, GraduationCap, Lock, MapPin, Sparkle, UserCheck, UserCircle } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
 import { useParams } from '@/app/route'
-import { Screen, Card, KeyValue, ListGroup, ListRow, SectionHeader, Badge, EmptyState, IconTile, ProgressBar, ConceptTag, DemoTag, Pressable } from '@/ui'
+import { Screen, Card, KeyValue, ListGroup, ListRow, SectionHeader, Badge, EmptyState, IconTile, ProgressBar, ConceptTag, DemoTag, Pressable, useNow } from '@/ui'
 import { courseByCode } from '@/data/studyplan'
 import { roomByCode, buildingByNumber, levelName } from '@/data/campus'
 import { fmtDayMonth, fmtTime, fmtWeekday, fmtRelative } from '@/lib/time'
 import { examTimetable, MIDTERM1 } from '@/features/exams/data'
-import { splitReqs, statusOf, planEntry, nameAr, hasOfficialAr, catById, categoryOf, isElective, sessionsOf, instructorOf, attendanceOf, attRate, allowedAbsences, attState, GRADE_SCALE, WEEK_AR, SRC, yearLabel } from './data'
+import { splitReqs, statusOf, planEntry, nameAr, hasOfficialAr, catById, categoryOf, isElective, sessionsOf, attRate, allowedAbsences, attState, GRADE_SCALE, WEEK_AR, SRC, yearLabel } from './data'
+import { useAttendance, currentSlot, CheckInStrip } from './checkin'
 import { STATUS, Source, Code, fadeUp, hoursAr } from './parts'
 import { ChainView } from './CoursePeek'
 
@@ -168,14 +169,27 @@ function StatusBanner({ code, status, elective, unmet, grade, semesterLabel }: {
 /* ------------------------------ Current course ---------------------------- */
 function CurrentCourse({ code }: { code: string }) {
   const sessions = sessionsOf(code)
-  const instructor = instructorOf(code)
+  const hasLab = sessions.some((s) => s.kind === 'lab')
+  const now = useNow(30000)
+  const slot = currentSlot(now)
+  const todaySlot = slot && slot.s.code === code ? slot : null
   const exam = examTimetable()
     .filter((e) => e.code === code && e.start.getTime() + e.durationMin * 60000 > Date.now())
     .sort((a, b) => a.start.getTime() - b.start.getTime())[0]
   const mid = MIDTERM1.find((m) => m.code === code)
-  const att = attendanceOf(code)
+  const att = useAttendance().of(code)
   return (
     <>
+      {todaySlot && (
+        <motion.div {...fadeUp(1)}>
+          <Card className="ac-ci-course">
+            <div className="t-caption ink-3">
+              {todaySlot.live ? 'المحاضرة جارية الآن' : 'محاضرتك التالية اليوم'} · القاعة <span className="num">{todaySlot.s.room}</span>
+            </div>
+            <CheckInStrip slot={todaySlot} />
+          </Card>
+        </motion.div>
+      )}
       <motion.section {...fadeUp(1)}>
         <SectionHeader title="المحاضرات الأسبوعية" sub={<span className="row" style={{ gap: 6 }}><DemoTag /><ConceptTag label="القاعات تصورية" /></span>} />
         <ListGroup>
@@ -203,7 +217,7 @@ function CurrentCourse({ code }: { code: string }) {
               />
             )
           })}
-          {instructor && <ListRow icon={UserCircle} tone="slate" title={instructor} subtitle="أستاذ المقرر" chevron={false} />}
+          <ListRow icon={UserCircle} tone="slate" title={hasLab ? 'مشرف المعمل' : 'أستاذ المقرر'} subtitle="يظهر اسم عضو هيئة التدريس عند الربط بالنظام الأكاديمي" chevron={false} />
         </ListGroup>
       </motion.section>
 

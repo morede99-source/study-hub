@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { onReset } from '@/app/store'
 import { respond, THINKING_MS } from './engine'
 import type { Answer, EngineCtx } from './types'
 
@@ -13,7 +14,7 @@ export type Msg =
 export interface ChatState {
   msgs: Msg[]
   ctx: EngineCtx
-  /** auto-ask keys already handled (presenter deep links) */
+  /** deep-link keys already handled (presenter `ask` / `fresh`) — each runs once */
   autoKeys: string[]
   /** increments whenever the user sends a message (drives scroll pinning) */
   turn: number
@@ -76,13 +77,32 @@ export const chat = {
     timers.clear()
     set({ msgs: [], ctx: {}, turn: state.turn + 1 })
   },
+  /** Start a new conversation once per key (presenter: `nav.go('assistant','assistant',{fresh})`). */
+  freshStart(key: string) {
+    const k = `fresh:${key}`
+    if (state.autoKeys.includes(k)) return
+    set({ autoKeys: [...state.autoKeys, k] })
+    if (state.msgs.length) chat.reset()
+  },
+  /** «إعادة ضبط العرض»: forget everything, including handled deep-link keys. */
+  hardReset() {
+    timers.forEach((t) => window.clearTimeout(t))
+    timers.clear()
+    state = { msgs: [], ctx: {}, autoKeys: [], turn: state.turn + 1 }
+    listeners.forEach((l) => l())
+  },
   /** Ask once per key (used by deep links: `nav.go('assistant','assistant',{ask, _n})`). */
   autoAsk(key: string, text: string) {
     if (state.autoKeys.includes(key)) return
     set({ autoKeys: [...state.autoKeys, key] })
+    // the presenter stepping back to the same question: keep the answer already on screen
+    const lastUser = [...state.msgs].reverse().find((m) => m.role === 'user')
+    if (lastUser && lastUser.text === text.trim() && state.msgs[state.msgs.length - 1]?.role === 'bot') return
     chat.send(text)
   },
 }
+
+onReset(() => chat.hardReset())
 
 export function useChat<T>(sel: (s: ChatState) => T): T {
   return useSyncExternalStore(

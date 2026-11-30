@@ -3,7 +3,9 @@ import { motion } from 'framer-motion'
 import { CaretDown, Info, ListChecks, Path, TreeStructure } from '@phosphor-icons/react'
 import { nav, setFlag, useFlag } from '@/app/store'
 import { Screen, Card, Ring, SegmentedControl, Chip, ListGroup, ListRow, SectionHeader, Badge, Pressable, OfficialTag, DemoTag, Notice } from '@/ui'
-import { planSemesters, categoryProgress, yearLabel, splitReqs, statusOf, nameAr, attendanceOf, attRate, attState, ELECTIVES, ELECTIVE_AR, PROGRAM, PROGRESS, SRC, type PlanSemester, type TrainingOption, type CourseStatus } from './data'
+import { planSemesters, categoryProgress, yearLabel, splitReqs, statusOf, nameAr, attRate, attState, ELECTIVES, ELECTIVE_AR, PROGRAM, PROGRESS, SRC, type PlanSemester, type TrainingOption, type CourseStatus } from './data'
+import { useAttendance } from './checkin'
+import { plural } from '@/lib/arabic'
 import { STATUS, Source, Code, Pct, fadeUp, showSource, hoursAr } from './parts'
 import { PrereqMap } from './PrereqMap'
 
@@ -171,7 +173,7 @@ function PlanTimeline({ sems, option }: { sems: PlanSemester[]; option: Training
     <div ref={wrapRef} className="ac-plan">
       {/* sticky semester navigator + filters */}
       <div ref={navRef} className="ac-semnav">
-        <div ref={pillsRef} className="ac-sempills" role="tablist" aria-label="الفصول الدراسية">
+        <div ref={pillsRef} className="ac-sempills" data-hscroll role="tablist" aria-label="الفصول الدراسية">
           {years.map(([y, ss]) => (
             <div key={y} className="ac-pillgroup">
               <span className="ac-pillgroup-label">{yearLabel(y)}</span>
@@ -223,7 +225,7 @@ function PlanTimeline({ sems, option }: { sems: PlanSemester[]; option: Training
             <section key={y} className="ac-year">
               <div className="ac-year-head">
                 <h3 className="t-title3 w7">{yearLabel(y)}</h3>
-                <span className="t-footnote ink-3 num">{ss.reduce((s, x) => s + x.credits, 0)} ساعة</span>
+                <span className="t-footnote ink-3 num">{plural(ss.reduce((s, x) => s + x.credits, 0), ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'])}</span>
               </div>
               {y === 5 && <OptionSwitch option={option} />}
               {shown.map((s) => (
@@ -274,7 +276,7 @@ function SemesterBlock({ s, courses }: { s: PlanSemester; courses: PlanCourseRow
             <span className="t-headline">{s.label}</span>
           </div>
           <div className="t-caption ink-3">
-            <span className="num">{s.credits}</span> ساعة معتمدة · <span className="num">{s.courses.length}</span> مقررات
+            {plural(s.credits, ['ساعة معتمدة واحدة', 'ساعتان معتمدتان', 'ساعات معتمدة', 'ساعة معتمدة'])} · {plural(s.courses.length, ['مقرر واحد', 'مقرران', 'مقررات', 'مقرراً'])}
             {s.status === 'completed' && <> · أُنجز بالكامل</>}
             {s.status === 'remaining' && done === 0 && <> · لم يبدأ بعد</>}
           </div>
@@ -295,7 +297,7 @@ function CourseLine({ c, i }: { c: PlanCourseRow; i: number }) {
   const reqs = splitReqs(c)
   const unmet = c.status === 'remaining' && reqs.courses.some((r) => statusOf(r) !== 'completed' && statusOf(r) !== 'in-progress')
   const st = slot ? STATUS.elective : unmet ? STATUS.locked : STATUS[c.status]
-  const att = attendanceOf(c.code)
+  const att = useAttendance().of(c.code)
   const I = st.icon
   const open = () => nav.openSheet('academicCoursePeek', slot ? { title: 'ساعات اختيارية', slot: c.name_en, credits: c.credits } : { title: nameAr(c), code: c.code })
   return (

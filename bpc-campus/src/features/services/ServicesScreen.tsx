@@ -4,7 +4,7 @@ import { CalendarPlus, Certificate, Wrench, Question, AddressBook, ChatsCircle, 
 import { useParams } from '@/app/route'
 import { nav, useFlag } from '@/app/store'
 import { Button, DemoTag, EmptyState, IconTile, ListGroup, ListRow, OfficialTag, Pressable, Screen, SearchField, StatusDot, useNow } from '@/ui'
-import { normalize, tokens } from '@/lib/arabic'
+import { normalize, plural, tokens } from '@/lib/arabic'
 import { CONTACTS, DEPARTMENTS, FAQS, FAQ_CATS, FLAG, GROUPS, deptById, openState, ticketStatus, type Department, type LetterRequest } from './data'
 import { OpenStatus, askAssistant, useBookings, useTickets } from './shared'
 import { fmtBooking } from './Sheets'
@@ -56,7 +56,7 @@ export function ServicesScreen() {
       subtitle={
         <span className="row" style={{ gap: 6 }}>
           <StatusDot tone={openCount ? 'green' : 'slate'} pulse={openCount > 0} />
-          {DEPARTMENTS.length} جهة · {openCount ? `${openCount} مفتوحة الآن` : 'جميعها مغلقة الآن'}
+          {plural(DEPARTMENTS.length, ['جهة واحدة', 'جهتان', 'جهات', 'جهة'])} · {openCount ? `${openCount} مفتوحة الآن` : 'جميعها مغلقة الآن'}
         </span>
       }
     >
@@ -95,7 +95,7 @@ export function ServicesScreen() {
                 icon={Tray}
                 tone="orange"
                 title="بلاغاتي وشكاواي"
-                subtitle={activeTickets.length ? `${activeTickets.length} قيد المتابعة · ${tickets.length} إجمالاً` : `${tickets.length} مغلقة`}
+                subtitle={activeTickets.length ? `${activeTickets.length} قيد المتابعة · ${tickets.length} إجمالاً` : `${plural(tickets.length, ['بلاغ واحد', 'بلاغان', 'بلاغات', 'بلاغاً'])} · جميعها مغلقة`}
                 onPress={() => nav.push('feedback', { mine: true })}
               />
               {letters.length > 0 && (

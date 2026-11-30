@@ -8,10 +8,14 @@ import { today as rawToday } from '@/lib/time'
 /** Like today(h, m, offset) but never lands on Friday/Saturday (the Saudi weekend). */
 function today(h: number, m = 0, offset = 0): Date {
   const d = rawToday(h, m, offset)
+  const wd = d.getDay()
   if (offset > 0) {
-    const wd = d.getDay()
     if (wd === 5) d.setDate(d.getDate() + 2)
     if (wd === 6) d.setDate(d.getDate() + 1)
+  } else if (offset < 0) {
+    // past items snap back to Thursday
+    if (wd === 5) d.setDate(d.getDate() - 1)
+    if (wd === 6) d.setDate(d.getDate() - 2)
   }
   return d
 }
@@ -43,11 +47,11 @@ export interface CampusEvent {
 export function campusEvents(): CampusEvent[] {
   return [
     { id: 'ev-cyber', title: 'ورشة: أساسيات اختبار الاختراق الأخلاقي', category: 'workshop', start: today(13, 0, 1), end: today(15, 0, 1), room: '2102', organizer: 'قسم الأمن السيبراني', description: 'ورشة تطبيقية في معمل الأمن السيبراني تتناول مراحل اختبار الاختراق وأدوات الفحص الأساسية، مع تمارين عملية على بيئة معزولة.', seats: 30, registered: 24, tone: 'blue' },
-    { id: 'ev-career', title: 'ملتقى التدريب التعاوني لطلاب الهندسة', category: 'career', start: today(10, 0, 3), end: today(13, 0, 3), placeId: 'activities-hall', organizer: 'الإرشاد المهني والتدريب', description: 'لقاء مع جهات التدريب للتعريف بفرص التدريب التعاوني والصيفي، وآلية التقديم والمتطلبات الأكاديمية.', seats: 120, registered: 87, tone: 'gold' },
-    { id: 'ev-research', title: 'ندوة: كتابة البحث العلمي ومهارات النشر', category: 'seminar', start: today(11, 0, 5), end: today(12, 30, 5), room: '6102', organizer: 'مركز البحث العلمي', description: 'ندوة تعريفية بمنهجيات البحث وتوثيق المراجع ومعايير النشر في المجلات المحكمة.', seats: 60, registered: 31, tone: 'teal' },
-    { id: 'ev-sports', title: 'بطولة الكليات لكرة القدم — دور الثمانية', category: 'activity', start: today(16, 0, 6), end: today(18, 0, 6), placeId: 'clubs', organizer: 'الأندية الطلابية', description: 'منافسات بين فرق الكليات ضمن الأنشطة الرياضية للفصل الدراسي. الحضور مفتوح لجميع الطلاب.', seats: 200, registered: 140, tone: 'green' },
+    { id: 'ev-career', title: 'ملتقى التدريب التعاوني لطلاب الهندسة', category: 'career', start: today(10, 0, 3), end: today(13, 0, 3), placeId: 'activities-hall', organizer: 'قسم التخطيط المهني والتوجيه', description: 'لقاء مع جهات التدريب للتعريف بفرص التدريب التعاوني والصيفي، وآلية التقديم والمتطلبات الأكاديمية.', seats: 120, registered: 87, tone: 'gold' },
+    { id: 'ev-research', title: 'ندوة: كتابة البحث العلمي ومهارات النشر', category: 'seminar', start: today(11, 0, 5), end: today(12, 30, 5), placeId: 'activities-hall', organizer: 'مركز البحث العلمي', description: 'ندوة تعريفية بمنهجيات البحث وتوثيق المراجع ومعايير النشر في المجلات المحكمة.', seats: 60, registered: 31, tone: 'teal' },
+    { id: 'ev-sports', title: 'بطولة الكليات لتنس الطاولة — دور الثمانية', category: 'activity', start: today(16, 0, 6), end: today(18, 0, 6), placeId: 'activities-hall', organizer: 'الأندية الطلابية', description: 'منافسات بين فرق الكليات ضمن الأنشطة الرياضية للفصل الدراسي في قاعة الأنشطة. الحضور مفتوح لجميع الطلاب.', seats: 120, registered: 84, tone: 'green' },
     { id: 'ev-health', title: 'يوم التوعية الصحية', category: 'college', start: today(9, 0, 8), end: today(13, 0, 8), placeId: 'activities-hall', organizer: 'كلية العلوم الطبية التطبيقية', description: 'فحوصات توعوية مجانية وأركان تثقيفية يقدمها طلاب التمريض والعلاج الطبيعي تحت إشراف أعضاء هيئة التدريس.', seats: 300, registered: 96, tone: 'indigo' },
-    { id: 'ev-ai', title: 'محاضرة: تطبيقات الذكاء الاصطناعي في الهندسة', category: 'seminar', start: today(12, 0, 10), end: today(13, 30, 10), room: '2112', organizer: 'كلية الهندسة وتقنية المعلومات', description: 'محاضرة عامة عن تطبيقات الذكاء الاصطناعي في الأنظمة المدمجة والشبكات والأمن السيبراني.', seats: 48, registered: 45, tone: 'orange' },
+    { id: 'ev-ai', title: 'محاضرة: تطبيقات الذكاء الاصطناعي في الهندسة', category: 'seminar', start: today(12, 0, 10), end: today(13, 30, 10), room: '2112', organizer: 'كلية الهندسة وتقنية المعلومات', description: 'محاضرة عامة عن تطبيقات الذكاء الاصطناعي في الأنظمة المدمجة والشبكات والأمن السيبراني.', seats: 40, registered: 37, tone: 'orange' },
   ]
 }
 export const eventById = (id: string) => campusEvents().find((e) => e.id === id)

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Briefcase, Buildings, CalendarBlank, Certificate, Clock, GraduationCap, Info, MapPin, Medal, Student, UserCircle, Wallet } from '@phosphor-icons/react'
+import { ArrowLeft, Briefcase, Buildings, CalendarBlank, Certificate, Clock, FilePdf, FileX, GraduationCap, Info, MapPin, Medal, Student, UserCircle, Wallet } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
 import { useParams } from '@/app/route'
 import { Screen, Card, Chip, ListGroup, ListRow, SearchField, Badge, SectionHeader, KeyValue, EmptyState, Notice, Button, OfficialTag, ConceptTag } from '@/ui'
+import { BUILDING_PHOTOS, CAMPUS_PHOTOS, PHOTO_CREDIT } from '@/data/photos'
+import { plural } from '@/lib/arabic'
 import { normalize } from '@/lib/arabic'
 import { fmtSAR } from '@/lib/time'
-import { COLLEGES, PROGRAMS, programsOf, programById, collegeById, CE_EXTRA, REGISTRATION_PAYMENT, SRC, PROGRESS, type CollegeId, type Program } from './data'
-import { CollegeIcon, Source, Pct, fadeUp, showSource } from './parts'
+import { COLLEGES, PROGRAMS, programsOf, programById, collegeById, docsOf, CE_EXTRA, REGISTRATION_PAYMENT, SRC, PROGRESS, PROGRAM, type CollegeId, type Program } from './data'
+import { CollegeIcon, Source, Pct, fadeUp, showSource, openDoc, nounFor, F_PROGRAM } from './parts'
 
 const years = (y: number) => (y === 4.5 ? '4.5 سنوات' : `${y} ${y <= 10 ? 'سنوات' : 'سنة'}`)
 const minLine = (p: Program) => (p.special ? <>موزونة <Pct v={70} /></> : <>ثانوية <Pct v={p.admission.hs} /></>)
@@ -26,6 +28,13 @@ export function Programs() {
 
   return (
     <Screen title="الكليات والبرامج" subtitle="مرحلة البكالوريوس · العام الجامعي 1448 هـ">
+      <motion.figure {...fadeUp(0)} className="ac-photo ac-photo-campus">
+        <img src={CAMPUS_PHOTOS.aerial} alt="المدينة الجامعية لكليات بريدة الأهلية" draggable={false} />
+        <figcaption>
+          <span className="ac-photo-title">المدينة الجامعية</span>
+          <span className="ac-photo-credit">{PHOTO_CREDIT}</span>
+        </figcaption>
+      </motion.figure>
       <motion.div {...fadeUp(0)} className="ac-prog-stats">
         <div>
           <b className="num">{COLLEGES.length}</b>
@@ -33,7 +42,7 @@ export function Programs() {
         </div>
         <div>
           <b className="num">{PROGRAMS.length}</b>
-          <span>برنامج بكالوريوس</span>
+          <span>{nounFor(PROGRAMS.length, F_PROGRAM)} للبكالوريوس</span>
         </div>
         <div>
           <b className="num ltr">4–7</b>
@@ -62,7 +71,7 @@ export function Programs() {
               <CollegeIcon id={c.id} size={46} />
               <div className="ac-college-card-name">{c.name}</div>
               <div className="t-caption ink-3">
-                <span className="num">{programsOf(c.id).length}</span> برامج
+                {plural(programsOf(c.id).length, ['برنامج واحد', 'برنامجان', 'برامج', 'برنامجاً'])}
                 {c.buildingOfficial && (
                   <>
                     {' '}
@@ -100,7 +109,8 @@ export function Programs() {
                   }
                   subtitle={
                     <span>
-                      بكالوريوس · <span className="num">{years(p.years)}</span> · {p.gender}
+                      <span className="num">{years(p.years)}</span> · {p.gender}
+                      {docsOf(p.id).some((d) => d.kind !== 'handbook') && <span className="ac-has-plan"> · خطة PDF</span>}
                     </span>
                   }
                   value={<span className="ac-min num">{minLine(p)}</span>}
@@ -135,10 +145,23 @@ export function ProgramScreen() {
       </Screen>
     )
   const c = collegeById(p.college)!
+  const photo = c.buildingOfficial ? BUILDING_PHOTOS[`b${c.building}`] : undefined
+  const docs = docsOf(p.id)
   return (
     <Screen title={p.name} compact>
       <motion.div {...fadeUp(0)}>
         <Card className="ac-prog-hero">
+          {photo && (
+            <figure className="ac-photo ac-prog-photo">
+              <img src={photo} alt={`مبنى ${c.building} — ${c.name}`} draggable={false} />
+              <figcaption>
+                <span className="ac-photo-title">
+                  مبنى <span className="num">{c.building}</span> · {c.short}
+                </span>
+                <span className="ac-photo-credit">{PHOTO_CREDIT}</span>
+              </figcaption>
+            </figure>
+          )}
           <div className="row" style={{ gap: 12, alignItems: 'center' }}>
             <CollegeIcon id={c.id} size={52} />
             <div className="grow" style={{ minWidth: 0 }}>
@@ -160,25 +183,6 @@ export function ProgramScreen() {
           </div>
         </Card>
       </motion.div>
-
-      {p.mine && (
-        <motion.div {...fadeUp(1)}>
-          <Card className="ac-myplan" onPress={() => nav.push('studyPlan')}>
-            <div className="row" style={{ gap: 12 }}>
-              <span className="ac-myplan-icon">
-                <GraduationCap size={22} weight="fill" />
-              </span>
-              <div className="grow">
-                <div className="t-subhead w6">خطتك الدراسية في هذا البرنامج</div>
-                <div className="t-caption ink-3">
-                  أنجزت <span className="num">{PROGRESS.completed}</span> من <span className="num">{PROGRESS.total}</span> ساعة · <Pct v={Math.round(PROGRESS.percent * 100)} />
-                </div>
-              </div>
-              <ArrowLeft size={18} weight="bold" className="c-tint" />
-            </div>
-          </Card>
-        </motion.div>
-      )}
 
       {p.highlight && (
         <motion.div {...fadeUp(1)}>
@@ -202,6 +206,51 @@ export function ProgramScreen() {
             ]}
           />
         </Card>
+      </motion.section>
+
+      <motion.section {...fadeUp(3)} className="col" style={{ gap: 10 }}>
+        <SectionHeader title="الخطة الدراسية" sub={docs.length ? 'الملفات الرسمية المنشورة على موقع الكليات' : undefined} />
+        {p.mine && (
+          <Card className="ac-myplan" onPress={() => nav.push('studyPlan')}>
+            <div className="row" style={{ gap: 12 }}>
+              <span className="ac-myplan-icon">
+                <GraduationCap size={22} weight="fill" />
+              </span>
+              <div className="grow">
+                <div className="t-subhead w6">الخطة التفاعلية وتقدّمك</div>
+                <div className="t-caption ink-3">
+                  10 فصول · خريطة المتطلبات · أنجزت <span className="num">{PROGRESS.completed}</span> من <span className="num">{PROGRAM.totalCredits}</span>
+                </div>
+              </div>
+              <ArrowLeft size={18} weight="bold" className="c-tint" />
+            </div>
+          </Card>
+        )}
+        <ListGroup
+          footer={
+            p.mine
+              ? 'الخطة التفاعلية مبنية على منهج البرنامج الرسمي، والتقدم فيها للطالب التجريبي.'
+              : docs.length
+                ? 'الخطة التفاعلية (الفصول والمتطلبات والتقدم) معروضة في هذا النموذج لبرنامج هندسة الحاسب كمثال، ويمكن تعميمها على بقية البرامج.'
+                : 'يمكن طلب الخطة من القسم أو من إدارة القبول والمنح.'
+          }
+        >
+          {docs.length ? (
+            docs.map((d) => (
+              <ListRow
+                key={d.url}
+                icon={FilePdf}
+                tone={d.kind === 'handbook' ? 'slate' : 'blue'}
+                title={d.title}
+                subtitle={d.meta ? <span className={/[A-Za-z]/.test(d.meta) && !/[\u0600-\u06FF]/.test(d.meta) ? 'en' : undefined}>{d.meta}</span> : undefined}
+                accessory={<OfficialTag compact />}
+                onPress={() => openDoc(d.title, d.url)}
+              />
+            ))
+          ) : (
+            <ListRow icon={FileX} tone="slate" title="الخطة غير منشورة على الموقع" subtitle="لا يوجد ملف خطة دراسية لهذا البرنامج على bpc.edu.sa" chevron={false} />
+          )}
+        </ListGroup>
       </motion.section>
 
       {p.mine && (
@@ -311,7 +360,15 @@ export function ProgramScreen() {
       <motion.div {...fadeUp(7)}>
         <ListGroup header="الكلية">
           <ListRow leading={<CollegeIcon id={c.id} size={30} />} title={c.name} subtitle={c.vision} wrap chevron={false} />
-          <ListRow icon={Buildings} tone="slate" title={`مبنى ${c.building}`} subtitle={c.buildingOfficial ? 'عنوان الكلية حسب موقع الكليات' : 'موقع تصوري على خريطة الحرم'} accessory={c.buildingOfficial ? <OfficialTag compact /> : <ConceptTag label="تصوري" />} onPress={() => nav.go('map', 'building', { id: `b${c.building}` })} />
+          <ListRow
+            icon={Buildings}
+            tone="slate"
+            title={`مبنى ${c.building}`}
+            subtitle={c.buildingOfficial ? 'رقم المبنى مؤكَّد بلوحة المبنى في الصور الرسمية' : c.buildingNote ? `${c.buildingNote} — الموقع على الخريطة تصوري` : 'موقع تصوري على خريطة الحرم'}
+            wrap={!!c.buildingNote}
+            accessory={c.buildingOfficial ? <OfficialTag compact /> : <ConceptTag label="تصوري" />}
+            onPress={() => nav.go('map', 'building', { id: `b${c.building}` })}
+          />
           {p.college === 'eit' && <ListRow icon={UserCircle} tone="blue" title="الإرشاد الأكاديمي — كلية الهندسة" subtitle="مبنى 2 · الدور الأرضي" onPress={() => nav.go('map', 'place', { id: 'advising-eit' })} />}
           <ListRow icon={CalendarBlank} tone="teal" title="إدارة القبول والمنح" subtitle="استفسارات القبول والتحويل" onPress={() => nav.push('department', { id: 'admissions' })} />
           <ListRow icon={MapPin} tone="gold" title="كل الكليات والبرامج" onPress={() => nav.push('programs', { college: c.id })} />

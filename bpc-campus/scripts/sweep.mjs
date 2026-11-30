@@ -20,7 +20,7 @@ const PARAMS = {
   course: { code: 'COE351' }, program: { id: 'ce' }, department: { id: 'finance' }, event: { id: 'ev-career' }, search: { q: '2111' },
 }
 const MODALS = new Set(['wayfinding', 'examSession', 'digitalId'])
-const SHEETS = new Set(['academicCoursePeek', 'assistantAbout', 'assistantExamples', 'assistantSources', 'examAdminMessage', 'examSecureInfo', 'examSources', 'finProof', 'finReceipt', 'svcBook', 'svcLetter', 'svcTickets', 'xBook', 'xCv', 'xFound', 'xOpp', 'xSession', 'xStudyRoom'])
+const SHEETS = new Set(['academicCoursePeek', 'assistantAbout', 'assistantExamples', 'assistantSources', 'examAdminMessage', 'examSecureInfo', 'examSources', 'finProof', 'finReceipt', 'svcBook', 'svcLetter', 'svcTickets', 'xBook', 'xCv', 'xFound', 'xOpp', 'xSession', 'xStudyRoom', 'academicCheckIn'])
 const TAB_OF = { home: 'home', map: 'map', exams: 'exams', assistant: 'assistant', profile: 'profile' }
 
 const browser = await chromium.launch()

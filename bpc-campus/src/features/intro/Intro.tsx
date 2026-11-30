@@ -49,6 +49,50 @@ type Stage = SketchStage
 /** Only the most recently mounted intro may touch the status bar (a replay can
  *  mount a new intro while the previous one is still running its exit). */
 let activeIntro = 0
+/** Intro instance that currently owns <meta name="theme-color"> (0 = none). */
+let themeOwner = 0
+
+/** CSS colour (rgb()/color(srgb …)) → #rrggbb for <meta name="theme-color">. */
+function toHex(css: string): string | null {
+  const hx = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')
+  const srgb = css.match(/color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)/)
+  if (srgb) return `#${hx(+srgb[1] * 255)}${hx(+srgb[2] * 255)}${hx(+srgb[3] * 255)}`
+  const rgb = css.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/)
+  if (rgb) return `#${hx(+rgb[1])}${hx(+rgb[2])}${hx(+rgb[3])}`
+  return null
+}
+
+/**
+ * While the night ground covers the top of the screen, the browser chrome
+ * (Safari's status-bar tint on a real phone) follows it; restored on exit to the
+ * app's background (the value App's theme hook uses).
+ */
+function useNightThemeColor(on: boolean, me: { current: number }, rootRef: { current: HTMLElement | null }) {
+  useEffect(() => {
+    if (!on) return
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const root = rootRef.current
+    if (!meta || !root) return
+    // next frame: on first launch App's theme effect (a parent effect) runs after ours
+    const raf = requestAnimationFrame(() => {
+      const probe = document.createElement('div')
+      probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background-color:color-mix(in srgb, var(--in-night) 55%, var(--in-night-deep))'
+      root.appendChild(probe)
+      const night = toHex(getComputedStyle(probe).backgroundColor)
+      probe.remove()
+      if (!night) return
+      meta.setAttribute('content', night)
+      themeOwner = me.current
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      if (themeOwner !== me.current) return // never claimed, or a newer intro took over
+      themeOwner = 0
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+      if (bg) meta.setAttribute('content', bg)
+    }
+  }, [on, me, rootRef])
+}
 
 function useIsDark() {
   const pref = useStore((s) => s.theme)
@@ -82,11 +126,13 @@ export function Intro() {
   const [box, setBox] = useState<Box>({ w: 393, h: 852, st: 0, sb: 0 })
   const done = useRef(false)
   const me = useRef(0)
+  const [ended, setEnded] = useState(false)
 
   const finish = useCallback(() => {
     // a stale instance (still playing its exit after a replay) must not end the new run
     if (done.current || activeIntro !== me.current) return
     done.current = true
+    setEnded(true)
     store.set({ statusBar: 'auto' })
     nav.finishIntro()
   }, [])
@@ -162,6 +208,8 @@ export function Intro() {
   }, [box])
 
   const night = dark || stage !== 'logo'
+  // browser chrome: night once the iris has covered the top (same moment as the status bar)
+  useNightThemeColor(!ended && (dark || topDark), me, rootRef)
   const zoom = stage === 'camera' || stage === 'welcome' || stage === 'out'
   const greet = stage === 'welcome' || stage === 'out'
   const now = useMemo(() => new Date(), [])

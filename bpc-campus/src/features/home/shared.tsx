@@ -1,13 +1,14 @@
+import { useEffect, useState } from 'react'
 import type { Icon } from '@phosphor-icons/react'
 import { Exam, BookOpenText, Wallet, CalendarStar, Buildings } from '@phosphor-icons/react'
-import { nav, setFlag, store, useFlag, useStore, TAB_ROOT } from '@/app/store'
+import { nav, onReset, setFlag, store, useFlag, useStore, TAB_ROOT } from '@/app/store'
 import type { SearchAction } from '@/lib/search'
 import type { ToneName } from '@/ui'
 import { campusNotices, type CampusNotice, type NoticeKind } from '@/data/campuslife'
 import { classesOn, sessionTimes, upcomingExams, type ClassSession, type ExamInfo } from '@/data/student'
 import { addDays, fmtDayMonth, fmtWeekday, startOfDay, today } from '@/lib/time'
 import { buildingByNumber, levelName, roomByCode } from '@/data/campus'
-import { FEE, installments } from '@/features/finance/data'
+import { plural } from '@/lib/arabic'
 
 /* ============================================================================
    Home feature — shared helpers (navigation, notifications, demo figures).
@@ -45,9 +46,15 @@ export const NOTICE_META: Record<NoticeKind, { icon: Icon; tone: ToneName; label
 }
 
 let noticesCache: CampusNotice[] | null = null
+/** Demo posting time moved off the Saudi weekend (Fri/Sat → the Thursday before, same time). */
+function workdayPost(d: Date) {
+  let x = d
+  while (x.getDay() === 5 || x.getDay() === 6) x = addDays(x, -1)
+  return x
+}
 /** Campus notices, newest first (computed once per session so dates stay stable). */
 export function notices(): CampusNotice[] {
-  if (!noticesCache) noticesCache = [...campusNotices()].sort((a, b) => b.at.getTime() - a.at.getTime())
+  if (!noticesCache) noticesCache = campusNotices().map((n) => ({ ...n, at: workdayPost(n.at) })).sort((a, b) => b.at.getTime() - a.at.getTime())
   return noticesCache
 }
 
@@ -188,17 +195,43 @@ export function clearRecents() {
  * Tuition — the semester fee after the partial grant for Computer Engineering
  * (12,500 SAR) and the 2,500 SAR registration payment are OFFICIAL
  * (bpc.edu.sa, «التخصصات المتاحة والرسوم الدراسية… 1448 هـ», p.8).
- * The installment split, what Murad has paid and the due date are DEMO data
- * (the official policy says the rest is paid in installments, number unspecified).
+ * The installment split, what Murad has paid and the due date are DEMO data.
+ * Home reads them live from the finance feature (useFinance) so Home, Finance,
+ * Profile and Payment always show the same figures — also after a simulated
+ * proof approval.
  */
-/** Fee figures come from the finance feature so Home and Finance always agree. */
-const INSTALLMENTS = installments()
-const NEXT_INST = INSTALLMENTS.find((i) => !i.paidAt) ?? INSTALLMENTS[INSTALLMENTS.length - 1]
-export const FEES = {
-  semester: FEE.after, // official: 12,500 after the partial grant
-  paid: INSTALLMENTS.filter((i) => i.paidAt).reduce((sum, i) => sum + i.amount, 0), // demo
-  next: { label: NEXT_INST.title, amount: NEXT_INST.amount, due: NEXT_INST.due }, // demo
-  source: 'bpc.edu.sa · الرسوم الدراسية 1448 هـ',
+export const FEE_SOURCE = 'bpc.edu.sa · الرسوم الدراسية 1448 هـ'
+
+/** «اليوم» / «غداً» / «بعد يومين» / «بعد 5 أيام» — calendar days, not 24 h blocks. */
+export function relDays(d: Date, now = new Date()) {
+  const n = Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / 86400000)
+  if (n < 0) return n === -1 ? 'أمس' : `قبل ${plural(-n, ['يوم', 'يومين', 'أيام', 'يوماً'])}`
+  if (n === 0) return 'اليوم'
+  if (n === 1) return 'غداً'
+  if (n === 2) return 'بعد يومين'
+  return `بعد ${plural(n, ['يوم', 'يومين', 'أيام', 'يوماً'])}`
+}
+
+/* -------------------------- First-open loading ---------------------------- */
+const loadedOnce = new Set<string>()
+onReset(() => loadedOnce.clear())
+/**
+ * A brief «جارٍ المزامنة…» state the first time a content screen opens in a
+ * session (≤ 500 ms) — shows how the real app would sync with college systems.
+ */
+export function useFirstOpenLoading(key: string, ms = 420): boolean {
+  const [loading, setLoading] = useState(() => !loadedOnce.has(key))
+  useEffect(() => {
+    if (!loading) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const id = window.setTimeout(() => {
+      loadedOnce.add(key)
+      setLoading(false)
+    }, reduce ? 0 : ms)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return loading
 }
 
 /** Overall attendance — mirrors the academic feature's demo log (125 of 140 sessions attended). */

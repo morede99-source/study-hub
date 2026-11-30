@@ -93,9 +93,16 @@ export function fmtDuration(ms: number): string {
   if (mins || !hours) parts.push(unit(mins, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'))
   return parts.join(' و')
 }
-/** "بعد ساعتين" / "قبل 5 دقائق" */
+/** "بعد ساعتين" / "قبل 5 دقائق" / "غداً" / "بعد 3 أيام" (calendar days once the date changes) */
 export function fmtRelative(target: Date, from = new Date()) {
   const diff = target.getTime() - from.getTime()
+  const days = Math.round((startOfDay(target).getTime() - startOfDay(from).getTime()) / 86400000)
+  if (days === 1) return 'غداً'
+  if (days === -1) return 'أمس'
+  if (days === 2) return 'بعد يومين'
+  if (days === -2) return 'قبل يومين'
+  if (days >= 3) return `بعد ${days <= 10 ? `${days} أيام` : `${days} يوماً`}`
+  if (days <= -3) return `قبل ${-days <= 10 ? `${-days} أيام` : `${-days} يوماً`}`
   return diff >= 0 ? `بعد ${fmtDuration(diff)}` : `قبل ${fmtDuration(-diff)}`
 }
 /** "01:23:45" / "23:45" */

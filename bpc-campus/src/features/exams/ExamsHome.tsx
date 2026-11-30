@@ -4,8 +4,9 @@ import { Monitor, CalendarPlus, ChartLineUp, CaretLeft, ShieldCheck, Trophy, Hou
 import { nav, useStore } from '@/app/store'
 import { Screen, SegmentedControl, ListGroup, ListRow, SectionHeader, DemoTag, Ring, IconButton, Badge, Card, Pressable, ProgressBar, StatusDot, OfficialTag, useNow } from '@/ui'
 import { STUDENT } from '@/data/student'
-import { fmtDayMonth, fmtHijri, fmtTime, fmtRelative, fmtWeekday } from '@/lib/time'
-import { examTimetable, examEnd, MIDTERM1, readinessItems, SRC_BYLAWS, type TimetableExam } from './data'
+import { fmtDayMonth, fmtHijri, fmtTime, fmtWeekday } from '@/lib/time'
+import { plural } from '@/lib/arabic'
+import { examTimetable, examEnd, MIDTERM1, readinessItems, ruleById, SRC_BYLAWS, type TimetableExam } from './data'
 import { NONE, ExamPass, DateTile, ModeBadge, dayLabel, isToday, fadeUp } from './parts'
 import { useCohort, useExamWatchdog, answeredCount, Q_TOTAL } from './session'
 
@@ -43,7 +44,8 @@ function Upcoming({ list }: { list: TimetableExam[] }) {
   const rest = list.slice(1)
   const checked = useStore((s) => (s.flags[`exams.ready.${next.id}`] as string[] | undefined) ?? NONE)
   const items = readinessItems(next.mode)
-  const ready = checked.filter((id) => items.some((i) => i.id === id)).length / items.length
+  const doneCount = checked.filter((id) => items.some((i) => i.id === id)).length
+  const ready = doneCount / items.length
   const now = useNow(30000)
   const finished = useStore((s) => next.id === 'net' && (s.exam.status === 'submitted' || s.exam.status === 'ended'))
 
@@ -61,7 +63,7 @@ function Upcoming({ list }: { list: TimetableExam[] }) {
           <div className="grow">
             <div className="t-headline">جاهزيتك لاختبار {next.title}</div>
             <div className="t-footnote ink-2">
-              {ready >= 1 ? 'أكملت قائمة الاستعداد — بالتوفيق!' : `أكملت ${checked.length} من ${items.length} خطوات الاستعداد`}
+              {ready >= 1 ? 'أكملت قائمة الاستعداد — بالتوفيق!' : `أكملت ${doneCount} من ${items.length} خطوات الاستعداد`}
             </div>
           </div>
           <CaretLeft size={16} weight="bold" className="ink-3" />
@@ -154,7 +156,7 @@ function Timetable({ list }: { list: TimetableExam[] }) {
           className={['ex-tt-cal', added ? 'is-on' : ''].join(' ')}
           onPress={() => {
             setAdded(!added)
-            nav.toast(added ? { title: 'أُزيلت المواعيد من التقويم', tone: 'info' } : { title: `أُضيفت ${list.length} مواعيد إلى تقويم iPhone`, body: 'مع تنبيه قبل كل اختبار بساعة (محاكاة)', tone: 'success' })
+            nav.toast(added ? { title: 'أُزيلت المواعيد من التقويم', tone: 'info' } : { title: `أُضيفت ${plural(list.length, ['موعد واحد', 'موعدان', 'مواعيد', 'موعداً'])} إلى تقويم iPhone`, body: 'مع تنبيه قبل كل اختبار بساعة (محاكاة)', tone: 'success' })
           }}
           aria-label="إضافة الجدول إلى التقويم"
         >
@@ -205,7 +207,7 @@ function Timetable({ list }: { list: TimetableExam[] }) {
         )
       })}
       <div className="ex-foot-note">
-        <DemoTag /> مواعيد الاختبارات الفصلية توضيحية. تُعقد الاختبارات النهائية في الفترة المحددة وفق التقويم الأكاديمي المعتمد. <OfficialTag compact source={SRC_BYLAWS.doc} />
+        <DemoTag /> مواعيد الاختبارات الفصلية والعملية توضيحية. أما النهائية: <OfficialTag compact source={`${SRC_BYLAWS.doc} — ${ruleById('calendar').ref}`} /> «{ruleById('calendar').text}»
       </div>
     </>
   )
@@ -272,7 +274,7 @@ function Results() {
         </div>
       </section>
       <div className="ex-foot-note">
-        <OfficialTag compact source={SRC_BYLAWS.doc} /> يرصد مدرس المقرر الدرجات في كشوف رصد الدرجات الإلكترونية، ثم يصادق عليها رئيس القسم، ويعتمدها عميد الكلية.
+        <OfficialTag compact source={`${SRC_BYLAWS.doc} — ${ruleById('grades').ref}`} /> «{ruleById('grades').text}»
       </div>
     </>
   )
@@ -287,7 +289,7 @@ function ResultRow({ r }: { r: (typeof MIDTERM1)[number] }) {
         <div className="grow">
           <div className="t-subhead w6">{r.title}</div>
           <div className="t-caption ink-3">
-            <span className="en">{r.code}</span> · {r.kind === 'lab' ? 'الاختبار العملي الأول' : 'الاختبار الفصلي الأول'} · نُشرت قبل {r.posted} يوماً
+            <span className="en">{r.code}</span> · {r.kind === 'lab' ? 'الاختبار العملي الأول' : 'الاختبار الفصلي الأول'} · نُشرت قبل {plural(r.posted, ['يوم', 'يومين', 'أيام', 'يوماً'])}
           </div>
         </div>
         <div className="ex-res-score">

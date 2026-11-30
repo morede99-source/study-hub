@@ -8,9 +8,13 @@ import { roomByCode, buildingByNumber, levelName, directionsTo } from '@/data/ca
 import { addDays, fmtDayMonth, fmtDuration, fmtTime, startOfDay } from '@/lib/time'
 import { examTimetable, type TimetableExam } from '@/features/exams/data'
 import { WEEK_AR, WEEK_SHORT, minutesOf, semesterProgress } from './data'
-import { fadeUp } from './parts'
+import { fadeUp, nounFor, F_LECTURE, F_EXAM } from './parts'
+import { CheckInStrip, slotFor } from './checkin'
+import { plural } from '@/lib/arabic'
 
 const PX = 1.32 // px per minute in the day timeline
+/** Same rounding as the map feature (canonical room distance from P1). */
+const fmtMeters = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} كم` : `${m < 20 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5} م`)
 
 type Item =
   | { kind: 'class'; id: string; start: number; end: number; s: ClassSession }
@@ -164,7 +168,8 @@ function DaySummary({ items, date, isToday, now }: { items: Item[]; date: Date; 
     ? 'لا محاضرات'
     : isToday && !target
       ? 'انتهى يومك الدراسي'
-      : `${classes ? `${classes} ${classes === 1 ? 'محاضرة' : classes === 2 ? 'محاضرتان' : 'محاضرات'}` : ''}${classes && exams ? ' و' : ''}${exams ? (exams === 1 ? 'اختبار واحد' : `${exams} اختبارات`) : ''}`
+      : [classes ? plural(classes, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة']) : '', exams ? plural(exams, ['اختبار واحد', 'اختباران', 'اختبارات', 'اختباراً']) : ''].filter(Boolean).join(' و')
+  const slot = isToday && target?.kind === 'class' ? slotFor(target.s, date, now) : null
 
   return (
     <Card className={['ac-next', target?.kind === 'exam' ? 'is-exam' : ''].join(' ')}>
@@ -197,8 +202,13 @@ function DaySummary({ items, date, isToday, now }: { items: Item[]; date: Date; 
           <div className="t-subhead w6">{title}</div>
           <div className="t-caption ink-2">
             القاعة <span className="num">{room}</span>
-            {dir ? ` · مبنى ${dir.building.number}، ${dir.floor.name} · ${dir.minutes} ${dir.minutes <= 10 && dir.minutes > 2 ? 'دقائق' : 'دقيقة'} مشياً` : ''}
+            {dir ? ` · مبنى ${dir.building.number}، ${dir.floor.name}` : ''}
           </div>
+          {dir && (
+            <div className="t-caption ink-3">
+              <span className="num">{fmtMeters(dir.totalMeters)}</span> · {plural(dir.minutes, ['دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'])} مشياً من مواقف الطلاب (P1)
+            </div>
+          )}
           <div className="row" style={{ gap: 8, marginTop: 8 }}>
             <Button size="sm" icon={NavigationArrow} onPress={() => nav.present('wayfinding', { code: room })}>
               الاتجاهات
@@ -207,6 +217,7 @@ function DaySummary({ items, date, isToday, now }: { items: Item[]; date: Date; 
               على الخريطة
             </Button>
           </div>
+          {slot && <CheckInStrip slot={slot} />}
         </div>
       )}
     </Card>
@@ -302,7 +313,7 @@ function ClassCard({ s, date, past, live, progress, compact }: { s: ClassSession
           </>
         ) : (
           <>
-            <span className="en">{s.code}</span> · {s.instructor}
+            <span className="en">{s.code}</span> · {s.kind === 'lab' ? 'مشرف المعمل' : 'أستاذ المقرر'}
           </>
         )}
       </div>
@@ -381,7 +392,7 @@ function WeekGrid({ weekStart, todayIdx }: { weekStart: Date; todayIdx: number }
       <div className="ac-week-stats">
         <div>
           <b className="num">{SCHEDULE.length}</b>
-          <span>محاضرة أسبوعياً</span>
+          <span>{nounFor(SCHEDULE.length, F_LECTURE)} أسبوعياً</span>
         </div>
         <div>
           <b className="num">{Math.round(totalHours * 10) / 10}</b>
@@ -389,7 +400,7 @@ function WeekGrid({ weekStart, todayIdx }: { weekStart: Date; todayIdx: number }
         </div>
         <div>
           <b className="num">{weekExams.length}</b>
-          <span>اختبارات هذا الأسبوع</span>
+          <span>{weekExams.length === 0 ? 'اختبارات' : nounFor(weekExams.length, F_EXAM)} هذا الأسبوع</span>
         </div>
       </div>
       <Card padded={false} className="ac-week">

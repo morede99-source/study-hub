@@ -74,20 +74,36 @@ export interface Installment {
   receipt?: string
 }
 
+/**
+ * Days the cashier is closed: the Saudi weekend (Fri/Sat) and the two fixed
+ * national holidays in the official calendar (National Day 23 Sep, Founding
+ * Day 22 Feb — research/calendar_rules.md A2).
+ */
+const isClosed = (d: Date) => d.getDay() === 5 || d.getDay() === 6 || (d.getMonth() === 8 && d.getDate() === 23) || (d.getMonth() === 1 && d.getDate() === 22)
+
+/** A demo date `dayOffset` days from today, snapped back to the previous working day. */
 const at = (dayOffset: number, h: number, m: number) => {
-  const d = startOfDay(addDays(new Date(), dayOffset))
+  let d = startOfDay(addDays(new Date(), dayOffset))
+  while (isClosed(d)) d = addDays(d, -1)
   d.setHours(h, m, 0, 0)
   return d
 }
 
-/** Demo installment plan for the current semester (sums to the official 12,500). */
+/**
+ * Demo installment plan for the current semester (sums to the official 12,500).
+ * Computed once per session so every screen (Home, Finance, Profile, Payment)
+ * shows the same dates: 9,500 paid, third installment 3,000 due in 10 days.
+ */
+let planCache: Installment[] | null = null
 export function installments(): Installment[] {
-  return [
-    { id: 'reg', title: 'دفعة التسجيل', short: 'التسجيل', amount: FEE.atRegistration, due: at(-99, 9, 0), paidAt: at(-99, 9, 42), receipt: 'RC-1448-01742' },
-    { id: 'i1', title: 'القسط الأول', short: 'القسط 1', amount: 3500, due: at(-66, 12, 0), paidAt: at(-68, 10, 15), receipt: 'RC-1448-04318' },
-    { id: 'i2', title: 'القسط الثاني', short: 'القسط 2', amount: 3500, due: at(-28, 12, 0), paidAt: at(-29, 11, 5), receipt: 'RC-1448-07905' },
-    { id: 'i3', title: 'القسط الثالث', short: 'القسط 3', amount: 3000, due: at(10, 12, 0) },
-  ]
+  if (!planCache)
+    planCache = [
+      { id: 'reg', title: 'دفعة التسجيل', short: 'التسجيل', amount: FEE.atRegistration, due: at(-99, 9, 0), paidAt: at(-99, 9, 42), receipt: 'RC-1448-01742' },
+      { id: 'i1', title: 'القسط الأول', short: 'القسط 1', amount: 3500, due: at(-66, 12, 0), paidAt: at(-68, 10, 15), receipt: 'RC-1448-04318' },
+      { id: 'i2', title: 'القسط الثاني', short: 'القسط 2', amount: 3500, due: at(-28, 12, 0), paidAt: at(-29, 11, 5), receipt: 'RC-1448-07905' },
+      { id: 'i3', title: 'القسط الثالث', short: 'القسط 3', amount: 3000, due: at(10, 12, 0) },
+    ]
+  return planCache
 }
 
 /* --------------------------- Proof submissions ---------------------------- */

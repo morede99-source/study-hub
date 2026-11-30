@@ -20,7 +20,9 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
 import { fmtDayMonth, fmtFull, fmtWeekday } from '@/lib/time'
-import { Badge, BpcLogo, Button, Card, DemoTag, IconTile, KeyValue, ListGroup, ListRow, OfficialTag, Pass, Pressable, Ring, Screen, SectionHeader } from '@/ui'
+import { Badge, BpcLogo, Button, Card, DemoTag, IconTile, KeyValue, ListGroup, ListRow, OfficialTag, Pass, Pressable, Ring, Screen, SectionHeader, Skeleton } from '@/ui'
+import { plural } from '@/lib/arabic'
+import { useFirstOpenLoading } from '@/features/home/shared'
 import {
   FEE,
   FIN_CONTACTS,
@@ -42,6 +44,7 @@ const openProof = (id: string) => nav.openSheet('finProof', { title: 'تتبع �
 export function FinanceScreen() {
   const fin = useFinance()
   const proofs = useProofs()
+  const loading = useFirstOpenLoading('finance')
   const next = fin.next
   const pctLabel = `${Math.round(fin.pct * 100)}%`
 
@@ -51,6 +54,13 @@ export function FinanceScreen() {
     { id: 'cashier', label: 'موقع الصندوق', icon: MapPin, run: () => nav.go('map', 'place', { id: 'finance-cashier' }) },
     { id: 'dept', label: 'الإدارة المالية', icon: ChatCircleText, run: () => nav.push('department', { id: 'finance' }) },
   ]
+
+  if (loading)
+    return (
+      <Screen title="الرسوم الدراسية" subtitle={`الفصل الدراسي الأول ${FEE.year} · ${FEE.program}`}>
+        <FinanceSkeleton />
+      </Screen>
+    )
 
   return (
     <Screen title="الرسوم الدراسية" subtitle={`الفصل الدراسي الأول ${FEE.year} · ${FEE.program}`}>
@@ -138,7 +148,7 @@ export function FinanceScreen() {
 
       {/* --------------------------- Installment plan -------------------------- */}
       <motion.section {...fadeUp(4)}>
-        <SectionHeader title="جدول الأقساط" sub={`${fin.items.length} دفعات مجموعها ${fmtAmount(FEE.after)} ر.س`} />
+        <SectionHeader title="جدول الأقساط" sub={`${plural(fin.items.length, ['دفعة واحدة', 'دفعتان', 'دفعات', 'دفعة'])} مجموعها ${fmtAmount(FEE.after)} ر.س`} />
         <div className="fin-plan">
           {fin.items.map((i, idx) => (
             <PlanRow key={i.id} inst={i} last={idx === fin.items.length - 1} />
@@ -258,6 +268,48 @@ export function FinanceScreen() {
 }
 
 /* ============================== Sub-components ============================ */
+
+/** First-open placeholder (≤ 0.5 s, once per session) while the account "syncs". */
+function FinanceSkeleton() {
+  return (
+    <div className="fin-skel" aria-busy="true" aria-label="جارٍ تحميل الرسوم الدراسية">
+      <div className="fin-skel-pass">
+        <Skeleton h={12} w={84} r={6} />
+        <Skeleton h={40} w={150} r={10} />
+        <Skeleton h={11} w={170} r={6} />
+        <Skeleton h={8} w="100%" r={4} style={{ marginTop: 18 }} />
+        <div className="fin-skel-grid">
+          {[0, 1, 2].map((i) => (
+            <span key={i}>
+              <Skeleton h={10} w="70%" r={5} />
+              <Skeleton h={16} w="80%" r={6} />
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="fin-actions">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="fin-action">
+            <Skeleton h={56} w={56} r={28} />
+            <Skeleton h={10} w={58} r={5} />
+          </span>
+        ))}
+      </div>
+      <div className="card card-pad fin-skel-card">
+        <Skeleton h={78} w={78} r={39} />
+        <div className="grow col" style={{ gap: 8 }}>
+          <Skeleton h={10} w="40%" r={5} />
+          <Skeleton h={18} w="60%" r={6} />
+          <Skeleton h={22} w="45%" r={6} />
+        </div>
+      </div>
+      <div className="fin-skel-sync t-footnote ink-3">
+        <span className="spinner" aria-hidden />
+        جارٍ مزامنة حسابك المالي…
+      </div>
+    </div>
+  )
+}
 
 function NextInstallment({ inst }: { inst: InstallmentState }) {
   const days = daysUntil(inst.due)

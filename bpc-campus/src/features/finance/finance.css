@@ -997,3 +997,51 @@ section > .fin-note { display: block; }
 }
 
 
+
+/* ------------------------- First-open loading state ----------------------- */
+.fin-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fin-skel-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 18px;
+  border-radius: var(--r-pass);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  min-height: 268px;
+}
+.fin-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: auto;
+}
+.fin-skel-grid > span {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fin-skel .fin-actions {
+  margin-top: 0;
+}
+.fin-skel-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fin-skel-sync {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fin-skel-sync .spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}

@@ -75,14 +75,6 @@ export function BuildingBadge({ b, size = 34 }: { b: Building; size?: number }) 
   )
 }
 
-/** Arabic count with correct noun form: 1 قاعة / 2 قاعتان / 3–10 قاعات / 11+ قاعة. */
-export function countAr(n: number, one: string, two: string, few: string, many = one) {
-  if (n === 1) return `${one} ${one.endsWith('ة') ? 'واحدة' : 'واحد'}`
-  if (n === 2) return two
-  if (n >= 3 && n <= 10) return `${n} ${few}`
-  return `${n} ${many}`
-}
-
 /* -------------------------------- Steps ---------------------------------- */
 export function StepList({ steps, accent = 'var(--tint)' }: { steps: { icon: StepIcon; text: string }[]; accent?: string }) {
   return (

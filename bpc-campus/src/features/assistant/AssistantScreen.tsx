@@ -18,9 +18,16 @@ import type { Act, Answer, Block, Prov } from './types'
    ========================================================================== */
 
 export function AssistantScreen() {
-  const { ask, _n } = useParams<{ ask?: string; _n?: number }>()
+  const { ask, _n, fresh } = useParams<{ ask?: string; _n?: number; fresh?: number }>()
   const msgs = useChat((s) => s.msgs)
   const turn = useChat((s) => s.turn)
+  const lastPhase = useChat((s) => {
+    for (let i = s.msgs.length - 1; i >= 0; i--) {
+      const m = s.msgs[i]
+      if (m.role === 'bot') return m.phase
+    }
+    return undefined
+  })
   const [text, setText] = useState('')
   const [menu, setMenu] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -29,12 +36,18 @@ export function AssistantScreen() {
 
   useLayoutEffect(() => setScreenEl((rootRef.current?.closest('.screen') as HTMLElement) ?? null), [])
 
+  // presenter: nav.go('assistant', 'assistant', { fresh }) opens a NEW conversation once per value
+  // (layout effect: the old thread never paints)
+  useLayoutEffect(() => {
+    if (fresh != null) chat.freshStart(String(fresh))
+  }, [fresh])
+
   // deep link: nav.go('assistant', 'assistant', { ask, _n }) asks once per _n
   useEffect(() => {
     if (ask) chat.autoAsk(String(_n ?? ask), ask)
   }, [ask, _n])
 
-  useScrollPin(rootRef, turn)
+  useScrollPin(rootRef, turn, lastPhase === 'done')
 
   const send = (t = text) => {
     if (chat.send(t)) setText('')
@@ -55,6 +68,7 @@ export function AssistantScreen() {
   return (
     <Screen
       title="مساعد كليات بريدة"
+      backTitle="المساعد"
       compact
       trailing={
         <>
@@ -97,40 +111,50 @@ export function AssistantScreen() {
 }
 
 /* ------------------------------ Scroll pinning ---------------------------- */
-/** After the user sends, bring their message to the top and follow the answer as it grows. */
-function useScrollPin(rootRef: RefObject<HTMLDivElement>, turn: number) {
+/** After the user sends, bring their message to the top and follow the answer as it grows.
+ *  Once the answer is complete, make sure its action buttons clear the composer. */
+function useScrollPin(rootRef: RefObject<HTMLDivElement>, turn: number, lastDone: boolean) {
   const first = useRef(true)
+  const target = useRef<number | null>(null)
+  const active = useRef(false)
+  const until = useRef(0)
+
+  const scrollerOf = () => (rootRef.current?.closest('.screen-scroll') as HTMLElement | null) ?? null
+  const apply = (smooth: boolean) => {
+    const scroller = scrollerOf()
+    if (!active.current || !scroller || target.current == null || !scroller.clientHeight || Date.now() > until.current) return
+    const max = scroller.scrollHeight - scroller.clientHeight
+    const top = Math.max(0, Math.min(target.current, max))
+    if (Math.abs(scroller.scrollTop - top) > 1) scroller.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+  }
+
   useLayoutEffect(() => {
     const root = rootRef.current
-    const scroller = root?.closest('.screen-scroll') as HTMLElement | null
+    const scroller = scrollerOf()
     if (!root || !scroller) return
-    if (first.current) {
-      first.current = false
-      // returning to an existing conversation: show its end
-      if (root.querySelector('.as-user')) scroller.scrollTop = scroller.scrollHeight
-      return
-    }
     const users = root.querySelectorAll<HTMLElement>('.as-user')
     const last = users[users.length - 1]
+    const navH = (scroller.parentElement?.querySelector('.navbar') as HTMLElement | null)?.offsetHeight ?? 90
+    const topOf = (el: HTMLElement) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - navH - 14
+    if (first.current) {
+      first.current = false
+      // returning to an existing conversation: show the latest question and its answer
+      if (last) scroller.scrollTop = topOf(last)
+      return
+    }
     if (!last) {
+      active.current = false
       scroller.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
-    const navH = (scroller.parentElement?.querySelector('.navbar') as HTMLElement | null)?.offsetHeight ?? 90
-    const target = last.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - navH - 14
-    let active = true
-    const until = Date.now() + 14000
-    const apply = (smooth: boolean) => {
-      if (!active || !scroller.clientHeight || Date.now() > until) return
-      const max = scroller.scrollHeight - scroller.clientHeight
-      const top = Math.max(0, Math.min(target, max))
-      if (Math.abs(scroller.scrollTop - top) > 1) scroller.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
-    }
+    target.current = topOf(last)
+    active.current = true
+    until.current = Date.now() + 14000
     apply(true)
     const ro = new ResizeObserver(() => apply(false))
     ro.observe(root)
     const stop = () => {
-      active = false
+      active.current = false
     }
     scroller.addEventListener('wheel', stop, { passive: true })
     scroller.addEventListener('touchmove', stop, { passive: true })
@@ -139,7 +163,31 @@ function useScrollPin(rootRef: RefObject<HTMLDivElement>, turn: number) {
       scroller.removeEventListener('wheel', stop)
       scroller.removeEventListener('touchmove', stop)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, rootRef])
+
+  useEffect(() => {
+    if (!lastDone) return
+    // wait for the answer card's entrance animation to settle
+    const id = window.setTimeout(() => {
+      const root = rootRef.current
+      const scroller = scrollerOf()
+      if (!root || !scroller || !active.current || target.current == null) return
+      const bots = root.querySelectorAll<HTMLElement>('.as-bot')
+      const acts = bots[bots.length - 1]?.querySelector<HTMLElement>('.as-actions, .as-actions-inline')
+      if (!acts) return
+      const footer = scroller.parentElement?.querySelector<HTMLElement>('.screen-footer')
+      const limit = (footer ? footer.getBoundingClientRect().top : scroller.getBoundingClientRect().bottom) - 14
+      const over = acts.getBoundingClientRect().bottom - limit
+      if (over > 1) {
+        target.current = scroller.scrollTop + over
+        until.current = Date.now() + 6000
+        apply(true)
+      }
+    }, 480)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastDone, turn])
 }
 
 /* --------------------------------- Welcome -------------------------------- */
@@ -231,9 +279,12 @@ function tokenize(lead: string): Tok[] {
   return out
 }
 
-function Lead({ toks, n, streaming }: { toks: Tok[]; n: number; streaming: boolean }) {
+/** mostly-Latin text (English replies render left-to-right) */
+const isLatinText = (t: string) => (t.match(/[A-Za-z]/g)?.length ?? 0) > (t.match(/[\u0600-\u06FF]/g)?.length ?? 0)
+
+function Lead({ toks, n, streaming, ltr }: { toks: Tok[]; n: number; streaming: boolean; ltr?: boolean }) {
   return (
-    <p className="as-lead">
+    <p className="as-lead" dir={ltr ? 'ltr' : undefined}>
       {toks.slice(0, n).map((k, i) => (k.b ? <b key={i}>{k.t}</b> : <span key={i}>{k.t}</span>))}
       {streaming && <span className="as-caret" aria-hidden />}
     </p>
@@ -281,16 +332,17 @@ function BotMessage({ m, isLast }: { m: Extract<Msg, { role: 'bot' }>; isLast: b
   }
 
   const done = m.phase === 'done'
+  const leadEn = !!a.en && isLatinText(a.lead)
   return (
     <div className="as-bot">
-      <BotHead en={a.en} />
-      <Lead toks={toks} n={n} streaming={!done} />
+      <BotHead en={a.en} leadEn={leadEn} />
+      <Lead toks={toks} n={n} streaming={!done} ltr={leadEn} />
       {done && <AnswerBody a={a} isLast={isLast} />}
     </div>
   )
 }
 
-function BotHead({ thinking, en }: { thinking?: boolean; en?: boolean }) {
+function BotHead({ thinking, en, leadEn }: { thinking?: boolean; en?: boolean; leadEn?: boolean }) {
   return (
     <div className="as-bot-head">
       <Orb size={22} thinking={thinking} />
@@ -298,7 +350,7 @@ function BotHead({ thinking, en }: { thinking?: boolean; en?: boolean }) {
       {en && (
         <span className="as-en-chip">
           <Translate size={12} weight="bold" />
-          فهمت سؤالك بالإنجليزية
+          {leadEn ? <span className="en">English</span> : 'فهمت سؤالك بالإنجليزية'}
         </span>
       )}
     </div>

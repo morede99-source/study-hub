@@ -2,6 +2,8 @@ import { motion } from 'framer-motion'
 import {
   Bell,
   BookOpenText,
+  Buildings,
+  ChalkboardTeacher,
   CalendarBlank,
   ChartLineUp,
   ChatCircleDots,
@@ -20,11 +22,11 @@ import {
 } from '@phosphor-icons/react'
 import { nav, useStore } from '@/app/store'
 import { STUDENT, PROGRESS, upcomingExams } from '@/data/student'
-import { campusNotices } from '@/data/campuslife'
 import { overallAttendance } from '@/features/academic/data'
 import { fmtRelative } from '@/lib/time'
-import { Avatar, Badge, BpcLogo, BrandArc, DemoTag, IconButton, ListGroup, ListRow, Pass, Pressable, Ring, Screen } from '@/ui'
-import { fmtAmount, useFinance } from '@/features/finance/data'
+import { Avatar, Badge, BpcLogo, BrandArc, DemoTag, IconButton, ListGroup, ListRow, OfficialTag, Pass, Pressable, Ring, Screen } from '@/ui'
+import { useUnreadCount } from '@/features/home/shared'
+import { daysLabel, daysUntil, fmtAmount, useFinance } from '@/features/finance/data'
 import { APP_VERSION, signOut } from './shared'
 
 const fade = (i: number) => ({
@@ -35,13 +37,17 @@ const fade = (i: number) => ({
 
 export function ProfileScreen() {
   const fin = useFinance()
-  const readIds = useStore((s) => s.readNotifications)
-  const unread = campusNotices().filter((n) => !readIds.includes(n.id)).length
+  const unread = useUnreadCount()
   const att = overallAttendance()
   const attPct = Math.round(att.rate * 100)
   const exam = upcomingExams()[0]
   const examStatus = useStore((s) => s.exam.status)
-  const examSub = examStatus === 'submitted' || examStatus === 'ended' ? 'تم تسليم اختبار شبكات الحاسب' : `${exam.title} · ${fmtRelative(exam.start)}`
+  const examSub =
+    examStatus === 'submitted' || examStatus === 'ended'
+      ? `تم تسليم اختبار ${exam.title}`
+      : examStatus === 'live' || examStatus === 'paused'
+        ? `اختبار ${exam.title} جارٍ الآن`
+        : `${exam.title} · ${fmtRelative(exam.start)}`
   const inReview = fin.inReview.length
 
   return (
@@ -125,8 +131,27 @@ export function ProfileScreen() {
         </div>
       </motion.div>
 
-      {/* -------------------------------- Lists ------------------------------ */}
+      {/* ---------------------------- Academic info -------------------------- */}
       <motion.div {...fade(4)}>
+        <ListGroup header="بياناتي الأكاديمية">
+          <ListRow
+            icon={Buildings}
+            tone="blue"
+            title={STUDENT.college}
+            subtitle={
+              <span className="row wrap" style={{ gap: 6 }}>
+                {STUDENT.department} · القبول {STUDENT.admitted}
+                <OfficialTag compact source="bpc.edu.sa — اسم الكلية والبرنامج" />
+              </span>
+            }
+            onPress={() => nav.push('program', { id: 'coe' })}
+          />
+          <ListRow icon={ChalkboardTeacher} tone="teal" title="المرشد الأكاديمي" subtitle="مواعيد الإرشاد واختيار مقررات الفصل القادم" onPress={() => nav.push('department', { id: STUDENT.advisorPlaceId })} />
+        </ListGroup>
+      </motion.div>
+
+      {/* -------------------------------- Lists ------------------------------ */}
+      <motion.div {...fade(5)}>
         <ListGroup header="الدراسة">
           <ListRow icon={SquaresFour} tone="blue" title="السجل الأكاديمي" subtitle="المعدل، الدرجات والمقررات" onPress={() => nav.push('academic')} />
           <ListRow icon={BookOpenText} tone="indigo" title="الخطة الدراسية" value={`${Math.round(PROGRESS.percent * 100)}%`} onPress={() => nav.push('studyPlan')} />
@@ -136,13 +161,21 @@ export function ProfileScreen() {
         </ListGroup>
       </motion.div>
 
-      <motion.div {...fade(5)}>
+      <motion.div {...fade(6)}>
         <ListGroup header="المالية">
           <ListRow
             icon={Wallet}
             tone="gold"
             title="الرسوم الدراسية"
-            subtitle={fin.settled ? 'رسوم الفصل مسددة بالكامل' : fin.next ? `${fin.next.title} · ${fmtAmount(fin.next.amount - fin.next.covered)} ر.س` : undefined}
+            subtitle={
+              fin.settled
+                ? 'رسوم الفصل مسددة بالكامل'
+                : fin.next?.status === 'review'
+                  ? 'إثبات السداد قيد المراجعة'
+                  : fin.next
+                    ? `${fin.next.title} يستحق ${daysLabel(daysUntil(fin.next.due))}`
+                    : undefined
+            }
             value={fin.settled ? <Badge tone="green">مسددة</Badge> : <span className="pf-due num">متبقٍ {fmtAmount(fin.remaining)}</span>}
             onPress={() => nav.push('finance')}
           />
@@ -150,20 +183,20 @@ export function ProfileScreen() {
             icon={Paperclip}
             tone="slate"
             title="إرفاق إثبات السداد"
-            subtitle={inReview ? `${inReview} طلب قيد المراجعة` : 'ارفع إيصال الصندوق وتتبّع اعتماده'}
+            subtitle={inReview ? `${inReview === 1 ? 'طلب واحد' : inReview === 2 ? 'طلبان' : `${inReview} طلبات`} قيد المراجعة` : 'ارفع إيصال الصندوق وتتبّع اعتماده'}
             accessory={inReview ? <Badge tone="orange">{inReview}</Badge> : undefined}
             onPress={() => nav.push('paymentProof')}
           />
         </ListGroup>
       </motion.div>
 
-      <motion.div {...fade(6)}>
+      <motion.div {...fade(7)}>
         <ListGroup header="الاختبارات">
           <ListRow icon={Exam} tone="red" title="مركز الاختبارات" subtitle={examSub} onPress={() => nav.go('exams')} />
         </ListGroup>
       </motion.div>
 
-      <motion.div {...fade(7)}>
+      <motion.div {...fade(8)}>
         <ListGroup header="الخدمات">
           <ListRow icon={SquaresFour} tone="teal" title="خدمات الطلاب" subtitle="الإدارات والمواعيد والطلبات" onPress={() => nav.push('services')} />
           <ListRow icon={ChatCircleDots} tone="orange" title="الشكاوى والمقترحات" onPress={() => nav.push('feedback')} />
@@ -171,7 +204,7 @@ export function ProfileScreen() {
         </ListGroup>
       </motion.div>
 
-      <motion.div {...fade(8)}>
+      <motion.div {...fade(9)}>
         <ListGroup header="التطبيق">
           <ListRow icon={Bell} tone="red" title="الإشعارات" accessory={unread ? <span className="pf-count num">{unread}</span> : undefined} onPress={() => nav.push('notifications')} />
           <ListRow icon={GearSix} tone="slate" title="الإعدادات" subtitle="المظهر، الإشعارات، إمكانية الوصول" onPress={() => nav.push('settings')} />
@@ -179,7 +212,7 @@ export function ProfileScreen() {
         </ListGroup>
       </motion.div>
 
-      <motion.div {...fade(9)}>
+      <motion.div {...fade(10)}>
         <div className="list-group">
           <Pressable feedback="none" className="list-row is-pressable pf-signout" onPress={signOut}>
             <SignOut size={19} weight="bold" />

@@ -1075,3 +1075,70 @@
     animation: none;
   }
 }
+
+/* ------------------------- official quote / citation ---------------------- */
+.as-quote {
+  margin: 0;
+  padding: 2px 12px 2px 0;
+  border-inline-start: 3px solid var(--green);
+  font-size: var(--fs-subhead);
+  line-height: 1.65;
+  color: var(--ink);
+}
+.as-cite {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-footnote);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.as-cite svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--green);
+}
+.as-cite b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ----------------------------------- table -------------------------------- */
+.as-table {
+  border-radius: 12px;
+  border: 0.5px solid var(--separator);
+  overflow: hidden;
+  font-size: var(--fs-footnote);
+}
+.as-tr {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+}
+.as-tr + .as-tr {
+  border-top: 0.5px solid var(--separator);
+}
+.as-th {
+  background: var(--fill);
+  color: var(--ink-3);
+  font-weight: 600;
+  font-size: var(--fs-caption);
+}
+.as-tr > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.as-tr > span:not(:first-child) {
+  text-align: center;
+}
+
+/* folded rules (final-exam clauses shown «للاطلاع») */
+.as-sec-folded {
+  gap: 6px;
+}
+
+/* English replies read left-to-right */
+.as-lead[dir='ltr'] {
+  text-align: left;
+}

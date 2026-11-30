@@ -17,7 +17,7 @@ import type { Icon } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
 import { BookStroke, BpcLogo, Card, ConceptTag, DemoTag, IconTile, ListGroup, ListRow, OfficialTag, SectionHeader, Screen, type ToneName } from '@/ui'
 import { openSource } from '@/features/finance/parts'
-import { APP_NAME, APP_VERSION, TAGLINE } from './shared'
+import { APP_NAME, APP_VERSION, APP_VERSION_SHORT, TAGLINE } from './shared'
 
 const fade = (i: number) => ({
   initial: { opacity: 0, y: 8 },
@@ -68,7 +68,7 @@ const HONESTY: { icon: Icon; tone: ToneName; title: string; text: string }[] = [
   { icon: CreditCard, tone: 'gold', title: 'لا توجد مدفوعات حقيقية', text: 'شاشات السداد ورفع الإيصالات توضيحية. بيانات الحساب البنكي تُعرض فقط بعد اعتمادها رسمياً.' },
   { icon: MapTrifold, tone: 'teal', title: 'الخريطة والمخططات تصورية', text: 'لم تُنشر خرائط رسمية للحرم؛ مواقع المباني والأدوار وأرقام القاعات مقترحة للعرض.' },
   { icon: Exam, tone: 'red', title: 'وضع الاختبار الآمن محاكاة', text: 'يتطلب في الإنتاج إدارة الأجهزة (MDM) ووضع التطبيق الواحد (Single App Mode) في iOS لمنع مغادرة التطبيق.' },
-  { icon: Sparkle, tone: 'indigo', title: 'المساعد يعمل محلياً', text: 'يجيب من قاعدة معرفة مُعدّة من المصادر الرسمية، ويذكر المصدر مع كل إجابة.' },
+  { icon: Sparkle, tone: 'indigo', title: 'المساعد يعمل محلياً', text: 'يجيب من قاعدة معرفة مُعدّة من المصادر الرسمية، ويوضّح ما هو رسمي وما هو تجريبي أو تصوري في إجاباته.' },
 ]
 
 function openSrc(s: Src) {
@@ -203,7 +203,7 @@ export function AboutScreen() {
       <div className="pf-foot">
         <BpcLogo height={24} />
         <span>صُمّم لكليات بريدة الأهلية كعرض تصوري للإدارة</span>
-        <span className="en">React · TypeScript · {APP_VERSION.replace('تصور أولي ', 'v')}</span>
+        <span className="en">React · TypeScript · {APP_VERSION_SHORT}</span>
       </div>
     </Screen>
   )

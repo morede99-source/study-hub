@@ -1,7 +1,9 @@
 import { nav, setFlag, store, useFlag } from '@/app/store'
 
 export const APP_NAME = 'BPC CAMPUS'
-export const APP_VERSION = 'تصور أولي 0.1'
+/** One version label for every screen (About, Settings, Profile, More). */
+export const APP_VERSION = 'نموذج أولي 0.1'
+export const APP_VERSION_SHORT = 'v0.1'
 export const TAGLINE = 'كل ما تحتاجه في رحلتك الجامعية، في مكان واحد.'
 
 /** The prototype has no authentication — explain instead of signing out. */

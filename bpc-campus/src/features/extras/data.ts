@@ -76,7 +76,10 @@ export const ID_ISSUED = '1445 هـ'
 export const LIB_OFFICIAL = {
   morning: { from: [8, 0] as [number, number], to: [14, 45] as [number, number], label: 'الدوام الصباحي', text: '8:00 ص – 2:45 م' },
   evening: { from: [17, 0] as [number, number], to: [20, 0] as [number, number], label: 'الدوام المسائي', text: '5:00 م – 8:00 م' },
-  phone: '063803334',
+  /** published as «063803334 تحويلة: 601» — shown in the normalised format used by the Directory */
+  phone: '016 380 3334',
+  phonePublished: '063803334',
+  tel: 'tel:+966163803334,601',
   ext: '601',
   /** «شروط الإعارة» — row for «الطلبة المنتظمون» */
   loan: { books: 3, days: 15 },
@@ -85,6 +88,8 @@ export const LIB_OFFICIAL = {
   /** «الجزاءات والغرامات» */
   finePerDay: 1,
   fineCapDays: 90,
+  /** «60 ريال عن كل شهر تأخير بعد التسعون يوما» */
+  finePerMonthAfter: 60,
   classification: 'تصنيف ديوي العشري — الطبعة 21',
   services: [
     { id: 'reading', label: 'الاطلاع العام' },
@@ -97,15 +102,40 @@ export const LIB_OFFICIAL = {
 }
 
 export type LibStatus = { open: boolean; label: string; title: string; sub: string }
+/** The library page gives hours but no weekdays; like the Services library page we assume Sunday–Thursday. */
+export const LIB_DAYS_NOTE = 'لا يحدد المصدر أيام الأسبوع؛ نفترض الأحد – الخميس لحساب حالة الفتح.'
+const WD_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+const isLibDay = (wd: number) => wd >= 0 && wd <= 4
+/** «غداً» or the weekday name of the next (assumed) opening day. */
+function nextLibDay(now: Date) {
+  for (let i = 1; i <= 7; i++) {
+    const d = (now.getDay() + i) % 7
+    if (isLibDay(d)) return i === 1 ? 'غداً' : WD_AR[d]
+  }
+  return 'غداً'
+}
+/** The published slot that is open now (assumed Sun–Thu), or null when closed. */
+export function libraryOpenSlot(now = new Date()): 'morning' | 'evening' | null {
+  if (!isLibDay(now.getDay())) return null
+  const m = now.getHours() * 60 + now.getMinutes()
+  const mins = (t: [number, number]) => t[0] * 60 + t[1]
+  const { morning, evening } = LIB_OFFICIAL
+  if (m >= mins(morning.from) && m < mins(morning.to)) return 'morning'
+  if (m >= mins(evening.from) && m < mins(evening.to)) return 'evening'
+  return null
+}
 export function libraryStatus(now = new Date()): LibStatus {
   const m = now.getHours() * 60 + now.getMinutes()
   const mins = (t: [number, number]) => t[0] * 60 + t[1]
   const { morning, evening } = LIB_OFFICIAL
-  if (m >= mins(morning.from) && m < mins(morning.to)) return { open: true, label: 'مفتوحة الآن', title: 'تغلق الساعة 2:45 م', sub: 'ثم الدوام المسائي 5:00 – 8:00 م' }
-  if (m >= mins(evening.from) && m < mins(evening.to)) return { open: true, label: 'مفتوحة الآن', title: 'الدوام المسائي حتى 8:00 م', sub: 'الدوام الصباحي غداً من 8:00 ص' }
+  const next = nextLibDay(now)
+  if (!isLibDay(now.getDay())) return { open: false, label: 'مغلقة اليوم', title: `تفتح ${next} 8:00 ص`, sub: 'بافتراض الدوام من الأحد إلى الخميس' }
+  const slot = libraryOpenSlot(now)
+  if (slot === 'morning') return { open: true, label: 'مفتوحة الآن', title: 'تغلق الساعة 2:45 م', sub: 'ثم الدوام المسائي 5:00 – 8:00 م' }
+  if (slot === 'evening') return { open: true, label: 'مفتوحة الآن', title: 'الدوام المسائي حتى 8:00 م', sub: `الدوام الصباحي ${next} من 8:00 ص` }
   if (m < mins(morning.from)) return { open: false, label: 'مغلقة الآن', title: 'تفتح الساعة 8:00 ص', sub: 'الدوام الصباحي حتى 2:45 م' }
   if (m < mins(evening.from)) return { open: false, label: 'مغلقة حتى المساء', title: 'تفتح الساعة 5:00 م', sub: 'الدوام المسائي حتى 8:00 م' }
-  return { open: false, label: 'مغلقة الآن', title: 'تفتح غداً 8:00 ص', sub: 'الدوام الصباحي حتى 2:45 م' }
+  return { open: false, label: 'مغلقة الآن', title: `تفتح ${next} 8:00 ص`, sub: 'الدوام الصباحي حتى 2:45 م' }
 }
 
 export type BookTopic = 'networks' | 'hardware' | 'programming' | 'math' | 'security' | 'general'
@@ -355,7 +385,7 @@ export const WEEK1_CHECKLIST: { id: string; label: string; sub: string }[] = [
   { id: 'w-id', label: 'احصل على بطاقتك الجامعية', sub: 'تحتاجها لإعارة الكتب من المكتبة' },
   { id: 'w-advisor', label: 'تعرّف على مرشدك الأكاديمي', sub: 'الإرشاد الأكاديمي في مبنى كليتك' },
   { id: 'w-map', label: 'جرّب الوصول إلى قاعاتك', sub: 'استخدم الخريطة قبل أول محاضرة' },
-  { id: 'w-lib', label: 'زر المكتبة المركزية', sub: 'مبنى 6 — غرف مذاكرة وخدمات بحث' },
+  { id: 'w-lib', label: 'زر المكتبة المركزية', sub: 'غرف مذاكرة وخدمات بحث وإعارة' },
 ]
 
 /* ------------------------------ Helpers ----------------------------------- */

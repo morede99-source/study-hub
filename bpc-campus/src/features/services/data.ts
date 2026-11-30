@@ -29,6 +29,7 @@ import {
 } from '@phosphor-icons/react'
 import type { ToneName } from '@/ui'
 import type { TabId } from '@/app/store'
+import { GRADE_SCALE } from '@/features/academic/data'
 
 /* --------------------------------- Sources -------------------------------- */
 export const SOURCES = {
@@ -48,14 +49,13 @@ export const SOURCES = {
   vision: { label: 'bpc.edu.sa · الرؤية والرسالة', url: 'https://www.bpc.edu.sa/ar/about_arabic/vision_arabic' },
   colleges: { label: 'bpc.edu.sa · الكليات', url: 'https://www.bpc.edu.sa/ar/colleges_arabic' },
   majors: { label: 'التخصصات والرسوم 1448هـ (PDF)', url: 'https://www.bpc.edu.sa/images/academia/centers/admission/admission_department/2-AvailablemajorsLatest_ar.pdf' },
-  bylaws: { label: 'لائحة الدراسة والاختبارات (PDF)', url: 'https://www.bpc.edu.sa/images/academia/centers/admission/admission_department/7-StudyExaminationBylaws_en.pdf' },
+  bylaws: { label: 'القواعد التنفيذية للائحة الدراسة والاختبارات (PDF)', url: 'https://www.bpc.edu.sa/images/academia/centers/admission/admission_department/7-StudyExaminationBylaws_ar.pdf' },
   calendar: { label: 'التقويم الأكاديمي 1447/1448هـ (PDF)', url: 'https://www.bpc.edu.sa/images/academia/centers/admission/admission_department/4-AcademicCalendar_ar.pdf' },
   advising: { label: 'دليل الإرشاد الأكاديمي (PDF)', url: 'https://www.bpc.edu.sa/pdf_docs/arts/academic_advising_guide.pdf' },
-  recorrection: { label: 'نموذج إعادة التصحيح (PDF)', url: 'https://www.bpc.edu.sa/pdf_docs/arts/forms/Re-correction%20form.pdf' },
   pt: { label: 'bpc.edu.sa · قسم العلاج الطبيعي', url: 'https://www.bpc.edu.sa/ar/colleges_arabic/ams_college_arabic/ams_ar_pt' },
   masters: { label: 'bpc.edu.sa · الدراسات العليا المشتركة', url: 'https://www.bpc.edu.sa/uforms/admissions/new_masters.html7.html' },
   eit: { label: 'bpc.edu.sa · كلية الهندسة', url: 'https://www.bpc.edu.sa/ar/colleges_arabic/eitcollege_arabic' },
-  pd: { label: 'bpc.edu.sa · طب الأسنان والصيدلة', url: 'https://www.bpc.edu.sa/ar/colleges_arabic/pdcollege_arabic/pdcollege_dentistry_program' },
+  pd: { label: 'bpc.edu.sa · الصيدلة وطب الأسنان', url: 'https://www.bpc.edu.sa/ar/colleges_arabic/pdcollege_arabic/pdcollege_dentistry_program' },
   ams: { label: 'bpc.edu.sa · العلوم الطبية (EN)', url: 'https://www.bpc.edu.sa/en/colleges_english/ams_college_english' },
   ahs: { label: 'bpc.edu.sa · العلوم الإدارية (EN)', url: 'https://www.bpc.edu.sa/en/colleges_english/ahscollege_english' },
 } as const
@@ -124,9 +124,9 @@ export const CONTACTS: ContactEntry[] = [
 
   // ---- colleges
   { id: 'eit-office', group: 'colleges', kind: 'phone', title: 'كلية الهندسة وتقنية المعلومات — مكتب العميد', label: 'الهاتف', value: '016 380 0085', ext: '155', copy: '0163800085 تحويلة 155', href: tel('+966163800085', '155'), source: 'eit', note: 'تظهر التحويلة 144 في النسخة الإنجليزية من الصفحة.', keywords: ['الهندسة', 'تقنية المعلومات', 'عميد', 'EIT'] },
-  { id: 'pd-office', group: 'colleges', kind: 'phone', title: 'كلية طب الأسنان والصيدلة — مكتب العميد', label: 'الهاتف', value: '016 380 0085', ext: '301', copy: '0163800085 تحويلة 301', href: tel('+966163800085', '301'), source: 'pd', keywords: ['طب الأسنان', 'الصيدلة', 'عميد'] },
-  { id: 'pd-email', group: 'colleges', kind: 'email', title: 'كلية طب الأسنان والصيدلة — مكتب العميد', label: 'البريد', value: 'Dean_PD@bpc.edu.sa', copy: 'Dean_PD@bpc.edu.sa', href: 'mailto:Dean_PD@bpc.edu.sa', source: 'pd', keywords: ['طب الأسنان', 'الصيدلة'] },
-  { id: 'pd-vice', group: 'colleges', kind: 'email', title: 'كلية طب الأسنان والصيدلة — وكيل الكلية', label: 'البريد', value: 'vicedean_pd@bpc.edu.sa', copy: 'vicedean_pd@bpc.edu.sa', href: 'mailto:vicedean_pd@bpc.edu.sa', source: 'pd', keywords: ['وكيل', 'طب الأسنان', 'الصيدلة'] },
+  { id: 'pd-office', group: 'colleges', kind: 'phone', title: 'كلية الصيدلة وطب الأسنان — مكتب العميد', label: 'الهاتف', value: '016 380 0085', ext: '301', copy: '0163800085 تحويلة 301', href: tel('+966163800085', '301'), source: 'pd', keywords: ['طب الأسنان', 'الصيدلة', 'عميد'] },
+  { id: 'pd-email', group: 'colleges', kind: 'email', title: 'كلية الصيدلة وطب الأسنان — مكتب العميد', label: 'البريد', value: 'Dean_PD@bpc.edu.sa', copy: 'Dean_PD@bpc.edu.sa', href: 'mailto:Dean_PD@bpc.edu.sa', source: 'pd', keywords: ['طب الأسنان', 'الصيدلة'] },
+  { id: 'pd-vice', group: 'colleges', kind: 'email', title: 'كلية الصيدلة وطب الأسنان — وكيل الكلية', label: 'البريد', value: 'vicedean_pd@bpc.edu.sa', copy: 'vicedean_pd@bpc.edu.sa', href: 'mailto:vicedean_pd@bpc.edu.sa', source: 'pd', keywords: ['وكيل', 'طب الأسنان', 'الصيدلة'] },
   { id: 'ams-office', group: 'colleges', kind: 'phone', title: 'كلية العلوم الطبية التطبيقية — سكرتارية الكلية', label: 'الهاتف', value: '016 380 0085', ext: '403', copy: '0163800085 تحويلة 403', href: tel('+966163800085', '403'), source: 'ams', keywords: ['العلوم الطبية', 'التمريض', 'العلاج الطبيعي'] },
   { id: 'ahs-office', group: 'colleges', kind: 'phone', title: 'كلية العلوم الإدارية والإنسانية — السكرتارية', label: 'الهاتف', value: '016 380 0085', ext: '505', copy: '0163800085 تحويلة 505', href: tel('+966163800085', '505'), source: 'ahs', keywords: ['العلوم الإدارية', 'الحقوق', 'المحاسبة', 'إدارة الأعمال'] },
   { id: 'ahs-dean', group: 'colleges', kind: 'phone', title: 'كلية العلوم الإدارية والإنسانية — مكتب العميد', label: 'الهاتف', value: '016 380 0085', ext: '515', copy: '0163800085 تحويلة 515', href: tel('+966163800085', '515'), source: 'ahs', keywords: ['العلوم الإدارية', 'عميد'] },
@@ -175,7 +175,7 @@ export type GroupId = 'academic' | 'student' | 'finance' | 'tech' | 'facilities'
 export const GROUPS: { id: GroupId; title: string }[] = [
   { id: 'academic', title: 'الشؤون الأكاديمية' },
   { id: 'student', title: 'الخدمات الطلابية' },
-  { id: 'finance', title: 'المالية' },
+  { id: 'finance', title: 'الرسوم والسداد' },
   { id: 'tech', title: 'الدعم التقني والتعلم الإلكتروني' },
   { id: 'facilities', title: 'المرافق والمكتبة' },
   { id: 'quality', title: 'الجودة والمجتمع' },
@@ -221,6 +221,10 @@ export interface Department {
   nameEn: string
   nameOfficial: boolean
   nameSource?: SourceKey
+  /** how the unit appears in another official document (e.g. the organogram) */
+  aka?: string
+  /** conceptual office of a central unit shown in this app (e.g. the college's advising office) */
+  office?: string
   /** reporting line / affiliation */
   parent: string
   parentOfficial?: boolean
@@ -232,7 +236,7 @@ export interface Department {
   /** what they help with (descriptive — demo/concept) */
   helps: string[]
   /** a verified statement from an official page */
-  officialNote?: { text: string; source: SourceKey; quote?: boolean }
+  officialNote?: { text: string; source: SourceKey; quote?: boolean; ref?: string }
   /** official sub-units */
   units?: { items: string[]; source: SourceKey }
   /** PLACES id (conceptual location) */
@@ -251,6 +255,9 @@ export interface Department {
   faqs: string[]
   keywords: string[]
 }
+
+/** Current executive rule (القواعد التنفيذية — Art. 30(4)), verbatim from 7-StudyExaminationBylaws_ar.pdf. */
+export const EXAM_ENTRY_RULE = 'لا يسمح للطالب بدخول الاختبار النهائي بعد خروج أول طالب من الاختبار، كما لا يسمح له بالخروج من الاختبار قبل مضي نصف مدة الاختبار المعتمدة.'
 
 const NO_CONTACT = 'لم تنشر الكليات رقماً أو بريداً مباشراً لهذه الجهة. يمكنك التواصل عبر الرقم الرئيسي أو البريد الرسمي، أو زيارة المكتب.'
 
@@ -320,13 +327,13 @@ export const DEPARTMENTS: Department[] = [
     group: 'academic',
     icon: Exam,
     tone: 'gold',
-    purpose: 'جداول الاختبارات النهائية، الأعذار والاختبارات البديلة',
-    helps: ['جداول الاختبارات النهائية وقاعاتها', 'تقديم عذر الغياب عن الاختبار النهائي', 'طلب الاختبار البديل', 'طلب إعادة التصحيح', 'الاستفسار عن الحرمان من دخول الاختبار'],
-    officialNote: { text: 'لا يُسمح للطالب بدخول الاختبار النهائي بعد مضي نصف ساعة من بدايته، ولا بالخروج منه قبل مضي نصف ساعة من بدايته (المادة 37).', source: 'bylaws' },
+    purpose: 'جداول الاختبارات النهائية وقاعاتها والاستفسار عن أنظمتها',
+    helps: ['جداول الاختبارات النهائية وقاعاتها وأرقام المقاعد', 'الاستفسار عن الغياب والاختبار البديل (يُقدَّم الطلب لمجلس الكلية)', 'الاستفسار عن إعادة التصحيح (يُقدَّم الطلب لعميد الكلية)', 'الاستفسار عن الحرمان من دخول الاختبار'],
+    officialNote: { text: EXAM_ENTRY_RULE, source: 'bylaws', quote: true, ref: 'القاعدة التنفيذية للمادة الثلاثين — البند 4' },
     placeId: 'exams-unit',
     hours: demoHours([8, 0], [14, 30]),
     contacts: [],
-    noDirectContact: 'لم نجد صفحة أو وسيلة تواصل منشورة لوحدة الاختبارات. المرجع الرسمي للأنظمة هو لائحة الدراسة والاختبارات.',
+    noDirectContact: 'لم نجد صفحة أو وسيلة تواصل منشورة لوحدة الاختبارات. المرجع الرسمي للأنظمة هو القواعد التنفيذية للائحة الدراسة والاختبارات.',
     bookable: false,
     primary: { label: 'اختباراتي', screen: 'exams', tab: 'exams', icon: 'exams' },
     links: [{ label: 'اختباراتي القادمة', sub: 'المواعيد والقاعات والمقاعد', screen: 'exams', tab: 'exams' }],
@@ -335,19 +342,20 @@ export const DEPARTMENTS: Department[] = [
   },
   {
     id: 'advising-eit',
-    name: 'الإرشاد الأكاديمي — كلية الهندسة وتقنية المعلومات',
+    name: 'قسم الإرشاد الأكاديمي',
     short: 'الإرشاد الأكاديمي',
-    nameEn: 'Academic Advising — EIT',
+    nameEn: 'Academic Advising',
     nameOfficial: true,
     nameSource: 'eduAffairs',
-    parent: 'قسم الإرشاد الأكاديمي · إدارة شئون الطلاب والخريجين',
+    office: 'مكتب كلية الهندسة وتقنية المعلومات (تصوري)',
+    parent: 'إدارة شئون الطلاب والخريجين',
     parentOfficial: true,
     group: 'academic',
     icon: ChalkboardTeacher,
     tone: 'teal',
     purpose: 'مرشدك الأكاديمي: الخطة الدراسية، العبء الدراسي والإنذارات',
     helps: ['مراجعة الخطة الدراسية والمقررات المتبقية', 'اختيار مقررات الفصل القادم قبل التسجيل', 'متابعة المعدل والإنذار الأكاديمي', 'التوجيه والإرشاد النفسي', 'التخطيط للتخرج والتدريب'],
-    officialNote: { text: 'المسؤول عن تقديم خدمات التوجيه والإرشاد الأكاديمي والنفسي للطلبة.', source: 'eduAffairs', quote: true },
+    officialNote: { text: 'قسم الإرشاد الأكاديمي بكليات بريدة هو المسؤول عن تقديم خدمات التوجيه والإرشاد الأكاديمي والنفسي للطلبة والتنسيق مع الأقسام العلمية تحقيقاً لفاعلية وكفاءة العملية التعليمية بالكليات.', source: 'eduAffairs', quote: true },
     placeId: 'advising-eit',
     hours: { ...demoHours([8, 0], [14, 0]), note: 'ساعات مكتبية' },
     contacts: ['eit-office'],
@@ -395,7 +403,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'career',
     name: 'قسم التخطيط المهني والتوجيه',
-    short: 'الإرشاد المهني والتدريب',
+    short: 'التخطيط المهني والتوجيه',
     nameEn: 'Career Planning & Guidance',
     nameOfficial: true,
     nameSource: 'eduAffairs',
@@ -414,11 +422,11 @@ export const DEPARTMENTS: Department[] = [
     bookable: true,
     bookingReasons: ['مراجعة السيرة الذاتية', 'التدريب التعاوني', 'استشارة مهنية'],
     links: [
-      { label: 'الإرشاد المهني', sub: 'الفرص والتدريب', screen: 'career' },
+      { label: 'التدريب والتوظيف', sub: 'الفرص وجلسات الإرشاد المهني', screen: 'career' },
       { label: 'الفعاليات', sub: 'ملتقيات وورش قادمة', screen: 'events' },
     ],
     faqs: [],
-    keywords: ['التدريب', 'تدريب تعاوني', 'وظائف', 'سيرة ذاتية', 'career', 'internship'],
+    keywords: ['التدريب', 'تدريب تعاوني', 'وظائف', 'سيرة ذاتية', 'الإرشاد المهني', 'التخطيط المهني', 'career', 'internship'],
   },
   {
     id: 'complaints',
@@ -475,11 +483,12 @@ export const DEPARTMENTS: Department[] = [
   /* ----------------------------- Finance ----------------------------- */
   {
     id: 'finance',
-    name: 'إدارة الشؤون المالية',
-    short: 'الشؤون المالية',
-    nameEn: 'Financial Affairs',
+    name: 'الإدارة المالية',
+    short: 'الإدارة المالية',
+    nameEn: 'Finance Department',
     nameOfficial: true,
     nameSource: 'organogram',
+    aka: 'ترد في الهيكل التنظيمي باسم «إدارة الشؤون المالية»',
     parent: 'نائب المشرف العام للشؤون التنفيذية',
     parentOfficial: true,
     group: 'finance',
@@ -499,7 +508,7 @@ export const DEPARTMENTS: Department[] = [
       { label: 'طريقة السداد', sub: 'الصندوق وإيصال السداد', screen: 'payment' },
     ],
     faqs: ['fee-semester', 'fee-where', 'fee-deadline', 'fee-grant'],
-    keywords: ['المالية', 'الرسوم', 'سداد', 'دفع', 'أقساط', 'الصندوق', 'finance', 'fees'],
+    keywords: ['المالية', 'الإدارة المالية', 'الشؤون المالية', 'الرسوم', 'سداد', 'دفع', 'أقساط', 'الصندوق', 'finance', 'fees'],
   },
 
   /* ------------------------------- Tech ------------------------------ */
@@ -542,7 +551,7 @@ export const DEPARTMENTS: Department[] = [
     tone: 'indigo',
     purpose: 'منصة Blackboard، المحاضرات الافتراضية ودعم المقررات',
     helps: ['الدخول إلى Blackboard والمقررات الإلكترونية', 'حضور المحاضرات الافتراضية', 'تسليم الواجبات والاختبارات الإلكترونية', 'دعم أعضاء هيئة التدريس في تصميم المقررات'],
-    officialNote: { text: 'للإدارة منسقون في كليات العلوم الإدارية والإنسانية والعلوم الطبية التطبيقية وطب الأسنان والصيدلة، ويديرها في قسم الطالبات منسق من الهيئة الإدارية.', source: 'elearning' },
+    officialNote: { text: 'للإدارة منسقون في كليات العلوم الإدارية والإنسانية والعلوم الطبية التطبيقية والصيدلة وطب الأسنان، ويديرها في قسم الطالبات منسق من الهيئة الإدارية.', source: 'elearning' },
     placeId: 'elearning',
     hours: demoHours([8, 0], [14, 30]),
     contacts: ['blackboard'],
@@ -745,13 +754,17 @@ export const FAQ_CATS: { id: FaqCat; title: string; icon: 'student' | 'exam' | '
   { id: 'campus', title: 'الحرم الجامعي', icon: 'map' },
 ]
 
+/** Arabic grade symbols (الملحق رقم 1). */
+const GRADE_AR: Record<string, string> = { 'A+': 'أ+', A: 'أ', 'B+': 'ب+', B: 'ب', 'C+': 'ج+', C: 'ج', 'D+': 'د+', D: 'د', F: 'هـ' }
+
 export interface Faq {
   id: string
   cat: FaqCat
   q: string
   a: string
   bullets?: string[]
-  table?: { head: string[]; rows: string[][] }
+  /** cols: CSS grid-template-columns; codes: columns holding «AR · EN» grade symbols (each part bidi-isolated) */
+  table?: { head: string[]; rows: string[][]; cols?: string; codes?: number[] }
   /** official source; absent → demo/concept */
   source?: SourceKey
   ref?: string
@@ -783,7 +796,7 @@ export const FAQS: Faq[] = [
     id: 'adm-programs',
     cat: 'admission',
     q: 'ما الكليات والتخصصات المتاحة؟',
-    a: 'تقدم الكليات برامج البكالوريوس في أربع كليات: الهندسة وتقنية المعلومات، طب الأسنان والصيدلة، العلوم الطبية التطبيقية، والعلوم الإدارية والإنسانية.',
+    a: 'تقدم الكليات برامج البكالوريوس في أربع كليات: الهندسة وتقنية المعلومات، الصيدلة وطب الأسنان، العلوم الطبية التطبيقية، والعلوم الإدارية والإنسانية.',
     source: 'colleges',
     link: { label: 'الكليات والبرامج', screen: 'programs' },
     keywords: ['تخصصات', 'برامج', 'كليات', 'بكالوريوس'],
@@ -802,21 +815,27 @@ export const FAQS: Faq[] = [
     id: 'reg-postpone',
     cat: 'admission',
     q: 'هل يمكنني تأجيل الدراسة؟',
-    a: 'نعم، بعذر تقبله الجهة المختصة، على ألا تتجاوز مدة التأجيل فصلين متتاليين أو ثلاثة فصول غير متتالية طوال مدة الدراسة، ولا تُحتسب مدة التأجيل ضمن مدة التخرج. تُقدَّم «استمارة تأجيل الدراسة» إلى وحدة شؤون الطلاب بالكلية قبل نهاية الأسبوع الأول من الفصل.',
+    a: 'نعم. يجوز للطالب التقدم لعميد الكلية بطلب تأجيل الدراسة قبل نهاية الأسبوع الأول من بدء الدراسة، على ألا تتجاوز مدة التأجيل ثلاثة فصول دراسية كحد أقصى طيلة بقائه في الكلية.',
+    bullets: ['لا تُحتسب مدة التأجيل ضمن المدة اللازمة للتخرج.', 'يلزم الطالب التسجيل بعد انتهاء مدة التأجيل، وإلا اعتُبر منقطعاً عن الدراسة.'],
     source: 'bylaws',
-    ref: 'المادة 14 · دليل الإرشاد الأكاديمي',
+    ref: 'القاعدة التنفيذية للمادة الثامنة عشرة',
     link: { label: 'شؤون الطلاب والخريجين', screen: 'department', params: { id: 'student-affairs' } },
-    keywords: ['تأجيل', 'انقطاع', 'إيقاف'],
+    keywords: ['تأجيل', 'انقطاع', 'إيقاف', 'تأجيل الدراسة'],
   },
   {
     id: 'reg-apology',
     cat: 'admission',
     q: 'كيف أعتذر عن مقرر أو عن فصل دراسي؟',
-    a: 'يجوز للطالب الاعتذار عن الدراسة في فصل دراسي دون أن يُعد راسباً إذا قدّم عذراً مقبولاً، ويُرصد له تقدير «ع» (W)، ويُحتسب الفصل من المدة اللازمة للتخرج. ويجوز الانسحاب بعذر من مقرر أو أكثر وفق القواعد التنفيذية، وضمن الموعد المحدد في التقويم الأكاديمي.',
+    a: 'يُرصد للطالب تقدير «ع» (W) في المقرر أو المقررات المعتذر عنها، ويُقدَّم الطلب قبل بداية الاختبارات النهائية بأربعة أسابيع على الأقل (وبأسبوعين في الفصل الصيفي)، وضمن الموعد المحدد في التقويم الأكاديمي.',
+    bullets: [
+      'الاعتذار عن مقرر: مقرران في الفصل كحد أقصى، ولا يزيد المجموع عن 6 مقررات طيلة الدراسة، ولا يجوز الاعتذار عن المقرر نفسه أكثر من مرة، ويبت العميد في الطلب خلال ثلاثة أيام عمل.',
+      'لا تقل الساعات المسجلة بعد الاعتذار عن مقرر عن 12 ساعة.',
+      'الاعتذار عن الفصل: لا يتجاوز ثلاث مرات طيلة الدراسة (ويُحتسب الاعتذار عن الفصل الصيفي نصف اعتذار)، ويُحتسب الفصل من مدة الدراسة.',
+    ],
     source: 'bylaws',
-    ref: 'المادة 13',
+    ref: 'القاعدتان التنفيذيتان للمادتين السادسة عشرة والسابعة عشرة',
     link: { label: 'التقويم الأكاديمي', screen: 'calendar' },
-    keywords: ['اعتذار', 'انسحاب', 'W', 'ع'],
+    keywords: ['اعتذار', 'انسحاب', 'W', 'ع', 'حذف مقرر'],
   },
 
   /* ----------------------------- الاختبارات ----------------------------- */
@@ -824,54 +843,59 @@ export const FAQS: Faq[] = [
     id: 'exam-late',
     cat: 'exams',
     q: 'هل يمكنني دخول الاختبار النهائي إذا تأخرت؟',
-    a: 'لا يُسمح للطالب بدخول الاختبار النهائي بعد مضي نصف ساعة من بدايته، ولا يُسمح له بالخروج منه قبل مضي نصف ساعة من بدايته.',
+    a: EXAM_ENTRY_RULE,
     source: 'bylaws',
-    ref: 'المادة 37',
+    ref: 'القاعدة التنفيذية للمادة الثلاثين — البند 4',
     link: { label: 'اختباراتي', screen: 'exams', tab: 'exams' },
-    keywords: ['تأخير', 'تأخر', 'نصف ساعة', 'دخول الاختبار'],
+    keywords: ['تأخير', 'تأخر', 'متأخر', 'دخول الاختبار', 'خروج', 'أول طالب'],
   },
   {
     id: 'exam-absent',
     cat: 'exams',
     q: 'ماذا يحدث إذا غبت عن الاختبار النهائي؟',
-    a: 'الطالب الذي يتغيب عن الاختبار النهائي تُرصد له درجة صفر في ذلك الاختبار، ويُحسب تقديره في المقرر على أساس درجات أعمال الفصل. وإذا تعذّر حضوره لسبب قاهر، يجوز لمجلس الكلية قبول عذره والسماح له باختبار بديل في مدة لا تتجاوز نهاية الفصل الدراسي التالي.',
+    a: 'الطالب الغائب عن الاختبار النهائي تكون درجته صفراً في اختبار المقرر الذي يغيب عنه، ويُحسب تقديره في المقرر على أساس درجات الأعمال الفصلية التي حصل عليها.',
+    bullets: [
+      'إذا تعذّر عليه أداء الاختبار لعذر قهري، يجوز له التقدم لمجلس الكلية بطلب اختبار بديل خلال مدة لا تتجاوز أسبوعين من تاريخ عقد الاختبار النهائي للمقرر.',
+      'يُعقد الاختبار البديل خلال مدة لا تتجاوز نهاية الفصل الدراسي التالي، وإذا لم يؤدِّه الطالب يُرصد له تقدير راسب «هـ» (F).',
+    ],
     source: 'bylaws',
-    ref: 'المادتان 11 و12',
+    ref: 'المادة الحادية والثلاثون · القاعدة التنفيذية للمادة الثانية والثلاثين',
     link: { label: 'وحدة الاختبارات', screen: 'department', params: { id: 'exams-unit' } },
-    keywords: ['غياب', 'عذر', 'اختبار بديل'],
+    keywords: ['غياب', 'عذر', 'اختبار بديل', 'عذر قهري'],
   },
   {
     id: 'exam-recorrect',
     cat: 'exams',
     q: 'هل يمكن إعادة تصحيح ورقة الاختبار؟',
-    a: 'يجوز لمجلس الكلية الموافقة على إعادة تصحيح أوراق الإجابة في مدة لا تتجاوز بداية اختبارات الفصل التالي. ويشترط نموذج كلية العلوم الإدارية والإنسانية دفع رسوم إعادة تصحيح قدرها 500 ريال تُسترد في حال ثبوت صحة ادعاء الطالب.',
+    a: 'نعم. يحق للطالب أن يتقدم بطلب إعادة تصحيح أوراق إجابته خلال خمسة عشر يوماً من تاريخ إعلان نتيجة الاختبار النهائي، ويُقدَّم الطلب لعميد الكلية.',
+    bullets: [
+      'تنظر في الطلب لجنة من ثلاثة أعضاء من هيئة التدريس المختصين ليس من بينهم أستاذ المقرر، خلال مدة أقصاها عشرة أيام عمل، ويُبلَّغ الطالب بالنتيجة خلال عشرة أيام عمل.',
+      'لا يُقبل الطلب إذا سبق للطالب تقديم ثلاثة طلبات رُفضت أو حُفظت.',
+      'رسوم إعادة التصحيح غير منشورة في القواعد الحالية.',
+    ],
     source: 'bylaws',
-    ref: 'المادة 39 · نموذج إعادة التصحيح',
-    keywords: ['إعادة تصحيح', 'تظلم', 'درجة'],
+    ref: 'المادة السادسة والثلاثون وقاعدتها التنفيذية',
+    link: { label: 'وحدة الاختبارات', screen: 'department', params: { id: 'exams-unit' } },
+    keywords: ['إعادة تصحيح', 'تظلم', 'درجة', 'اعتراض'],
   },
   {
     id: 'exam-grades',
     cat: 'exams',
     q: 'كيف تُحسب التقديرات والمعدل؟',
-    a: 'تُحسب التقديرات من 5.00 وفق الجدول التالي، والمعدل التراكمي هو مجموع النقاط مقسوماً على مجموع الساعات المعتمدة.',
+    a: 'تُحسب التقديرات من 5.00 وفق الجدول التالي. المعدل هو مجموع النقاط (الوحدات × وزن التقدير) مقسوماً على مجموع الوحدات الدراسية.',
     table: {
-      head: ['الدرجة', 'التقدير', 'الوزن'],
+      head: ['الدرجة', 'التقدير', 'الرمز', 'الوزن'],
+      cols: '1.35fr 1.25fr 0.85fr 0.6fr',
+      codes: [2],
       rows: [
-        ['95 – 100', 'ممتاز مرتفع (+A)', '5.00'],
-        ['90 – أقل من 95', 'ممتاز (A)', '4.75'],
-        ['85 – أقل من 90', 'جيد جداً مرتفع (+B)', '4.50'],
-        ['80 – أقل من 85', 'جيد جداً (B)', '4.00'],
-        ['75 – أقل من 80', 'جيد مرتفع (+C)', '3.50'],
-        ['70 – أقل من 75', 'جيد (C)', '3.00'],
-        ['65 – أقل من 70', 'مقبول مرتفع (+D)', '2.50'],
-        ['60 – أقل من 65', 'مقبول (D)', '2.00'],
-        ['أقل من 60', 'راسب (E)', '1.00'],
+        ...Object.entries(GRADE_SCALE).map(([code, g]) => [g.range, g.ar, `${GRADE_AR[code] ?? ''} · ${code}`, g.points.toFixed(2)]),
+        ['—', 'محروم', 'ح · DN', '1.00'],
       ],
     },
     source: 'bylaws',
-    ref: 'المادة 28',
+    ref: 'الملحق رقم (1)',
     link: { label: 'السجل الأكاديمي', screen: 'academic' },
-    keywords: ['معدل', 'تقدير', 'GPA', 'درجات'],
+    keywords: ['معدل', 'تقدير', 'GPA', 'درجات', 'راسب', 'F', 'هـ'],
   },
   {
     id: 'exam-where',
@@ -887,30 +911,31 @@ export const FAQS: Faq[] = [
     id: 'att-limit',
     cat: 'attendance',
     q: 'ما الحد الأدنى للحضور؟ ومتى أُحرم من الاختبار؟',
-    a: 'يجب ألا تقل نسبة حضور الطالب عن 75% من المحاضرات والدروس العملية المحددة لكل مقرر. ويُحرم من دخول الاختبار النهائي من تقل نسبة حضوره عن ذلك، ويُعد راسباً في المقرر ويُرصد له تقدير «ح» (DN).',
+    a: 'يُحرم الطالب من دخول الاختبار النهائي إذا قلّت نسبة حضوره عن 75% من غير عذر من إجمالي ساعات الاتصال لجميع أنشطة المقرر، ويُعد راسباً في المقرر ويُرصد له تقدير «ح» (DN).',
     source: 'bylaws',
-    ref: 'المادة 9',
+    ref: 'القاعدة التنفيذية للمادة الرابعة عشرة',
     link: { label: 'سجل الحضور', screen: 'attendance' },
-    keywords: ['غياب', 'حرمان', '25%', '75%', 'نسبة الحضور'],
+    keywords: ['غياب', 'حرمان', '25%', '75%', 'نسبة الحضور', 'محروم'],
   },
   {
     id: 'att-excuse',
     cat: 'attendance',
     q: 'هل يمكن رفع الحرمان بعذر مقبول؟',
-    a: 'يجوز لمجلس الكلية أو من يفوضه — استثناءً — رفع الحرمان والسماح للطالب بدخول الاختبار إذا قدّم عذراً يقبله المجلس، بشرط ألا تقل نسبة حضوره عن 50% من المحاضرات والدروس العملية للمقرر.',
+    a: 'يجوز لمجلس الكلية التي تقدم المقرر أو من يفوضه رفع الحرمان والسماح للطالب بدخول الاختبار النهائي، بشرط أن يقدم عذراً يقبله مجلس الكلية، على ألا تقل نسبة حضوره عن 50%.',
+    bullets: ['ولرئيس مجلس الأمناء في حالة الضرورة القصوى الاستثناء من ذلك بعد توصية مجلس الكلية، على ألا تقل نسبة الحضور عن 40%.'],
     source: 'bylaws',
-    ref: 'المادة 10',
-    keywords: ['عذر', 'رفع الحرمان', '50%'],
+    ref: 'القاعدة التنفيذية للمادة الخامسة عشرة',
+    keywords: ['عذر', 'رفع الحرمان', '50%', '40%'],
   },
   {
     id: 'att-lecture',
     cat: 'attendance',
     q: 'ما مدة المحاضرة المعتمدة؟',
-    a: 'الوحدة الدراسية هي المحاضرة النظرية الأسبوعية التي لا تقل مدتها عن خمسين دقيقة، أو الدرس السريري الذي لا يقل عن خمسين دقيقة، أو الدرس العملي أو الميداني الذي لا يقل عن مئة دقيقة.',
+    a: 'الوحدة الدراسية هي المحاضرة النظرية الأسبوعية (أو الدرس السريري أو درس التمارين) التي لا تقل مدتها عن خمسين دقيقة، أو الدرس العملي الذي لا تقل مدته عن مئة دقيقة، أو الدرس الميداني المحدد في الخطة الدراسية.',
     source: 'bylaws',
-    ref: 'تعريفات اللائحة',
+    ref: 'المادة الأولى — التعريفات',
     link: { label: 'جدولي الدراسي', screen: 'schedule' },
-    keywords: ['ساعة معتمدة', 'مدة المحاضرة', 'خمسين دقيقة'],
+    keywords: ['ساعة معتمدة', 'وحدة دراسية', 'مدة المحاضرة', 'خمسين دقيقة'],
   },
 
   /* ---------------------------- الرسوم والمنح ---------------------------- */
@@ -1020,7 +1045,8 @@ export const FAQS: Faq[] = [
     id: 'campus-buildings',
     cat: 'campus',
     q: 'كم عدد مباني الكليات؟',
-    a: 'مباني الكليات 8 مبانٍ رئيسية، إضافة إلى مبنى خاص للمعامل والمختبرات وعيادات الأسنان. أرقام المباني ومخططاتها داخل التطبيق تصوّرية.',
+    a: 'مباني الكليات 8 مبانٍ رئيسية، إضافة إلى مبنى خاص للمعامل والمختبرات وعيادات الأسنان.',
+    bullets: ['تطابق أرقام المباني 1 (الإدارة) و2 (الهندسة وتقنية المعلومات) و3 (الصيدلة وطب الأسنان) لوحاتِ المباني في الصور الرسمية.', 'بقية أرقام المباني والمخططات الداخلية وأرقام القاعات في التطبيق تصوّرية.'],
     source: 'creation',
     link: { label: 'خريطة الحرم', screen: 'map', tab: 'map' },
     keywords: ['مباني', 'مبنى', 'عدد'],

@@ -96,7 +96,11 @@ export type Block =
   | { k: 'contacts'; title?: string; items: { kind: 'phone' | 'email' | 'whatsapp' | 'web'; label: string; value: string }[] }
   | { k: 'progress'; completed: number; inProgress: number; remaining: number; total: number; percent: number; gpa: number }
   | { k: 'fees'; program: string; semester: number; grant: number; pct: string; after: number; atRegistration: number }
-  | { k: 'rules'; title: string; items: string[]; prov: Prov['kind'] }
+  /** fold: start collapsed (title + «عرض البنود») — e.g. final-exam clauses shown «للاطلاع» for a midterm */
+  | { k: 'rules'; title: string; items: string[]; prov: Prov['kind']; fold?: boolean }
+  /** an official citation (and optionally its verbatim text) */
+  | { k: 'quote'; text?: string; doc: string; ref?: string }
+  | { k: 'table'; title?: string; head: string[]; rows: string[][]; cols?: string; prov: Prov['kind'] }
   | { k: 'exam'; id: string; countdown: boolean }
   | { k: 'schedule'; weekday: number; isToday: boolean; dateLabel: string }
   | { k: 'notice'; tone: Tone; title?: string; text: string; icon?: IconKey }
@@ -132,6 +136,8 @@ export type Intent =
   | 'credits'
   | 'gpa'
   | 'fees'
+  | 'faq'
+  | 'results'
   | 'admission'
   | 'programs'
   | 'registration'

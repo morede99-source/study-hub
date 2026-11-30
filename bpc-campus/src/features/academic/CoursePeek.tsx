@@ -4,7 +4,8 @@ import { useParams } from '@/app/route'
 import { Button, Badge, OfficialTag } from '@/ui'
 import { courseByCode } from '@/data/studyplan'
 import { ancestorsOf, descendantsOf, unlocksOf, splitReqs, statusOf, planEntry, nameAr, catById, categoryOf, ELECTIVES, GRADE_SCALE } from './data'
-import { STATUS, Code, hoursAr } from './parts'
+import { STATUS, Code, hoursAr, nounFor, F_HOUR } from './parts'
+import { plural } from '@/lib/arabic'
 
 /* ------------------------------ Chain chip -------------------------------- */
 export function ChainChip({ code, current, onPress }: { code: string; current?: boolean; onPress?: (code: string) => void }) {
@@ -92,7 +93,7 @@ export function ChainView({ code, onOpen, compact }: { code: string; onOpen?: (c
               ))}
             </div>
           </div>
-          {further.length > 0 && <div className="ac-chain-more">ويمهّد لاحقاً لـ <span className="num">{further.length}</span> {further.length > 2 && further.length < 11 ? 'مقررات' : 'مقرر'}: <span className="en">{further.join(' · ')}</span></div>}
+          {further.length > 0 && <div className="ac-chain-more">ويمهّد لاحقاً {further.length === 1 ? 'لمقرر واحد' : further.length === 2 ? 'لمقررين' : <>لـ {plural(further.length, ['مقرر', 'مقررين', 'مقررات', 'مقرراً'])}</>}: <span className="en">{further.join(' · ')}</span></div>}
         </>
       )}
       <div className="ac-chain-legend">
@@ -133,7 +134,7 @@ export function CoursePeek() {
         </div>
         <div className="t-subhead ink-2 en" style={{ marginTop: 6 }}>{c.name_en}</div>
         <div className="ac-peek-facts">
-          <span><b className="num">{c.credits}</b> {c.credits === 1 ? 'ساعة' : c.credits === 2 ? 'ساعتان' : 'ساعات'}</span>
+          <span><b className="num">{c.credits}</b> {nounFor(c.credits, F_HOUR)}</span>
           <span>نظري <b className="num">{c.theory ?? 0}</b></span>
           <span>عملي <b className="num">{c.practical ?? 0}</b></span>
           <span className="ac-peek-cat" style={{ ['--cat' as any]: cat.color }}>

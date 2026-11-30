@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { animate, motion, useReducedMotion } from 'framer-motion'
 import {
   Briefcase,
   Chalkboard,
@@ -28,10 +28,10 @@ import type { Icon } from '@phosphor-icons/react'
 import { nav, useFlag } from '@/app/store'
 import { useParams } from '@/app/route'
 import { ZoomableFloorPlan } from '@/components/FloorPlan'
-import { CAMPUS, KIND_LABEL, buildingByNumber, directionsTo, explainCode, floorOf, levelName, placeById, roomByCode, type Place, type Room } from '@/data/campus'
+import { CAMPUS, KIND_LABEL, buildingByNumber, directionsTo, explainCode, levelName, placeById, roomByCode, type Place, type Room } from '@/data/campus'
 import { Button, Card, ConceptTag, DemoTag, EmptyState, KeyValue, ListGroup, ListRow, OfficialTag, Pass, Screen, SectionHeader, Toggle } from '@/ui'
 import { ActionRow, ConceptNote, ContextBanner, MiniCampusMap, NearbyGrid, StatStrip, StepList, shareLocation } from './parts'
-import { DEPARTMENT_IDS, codeParts, fmtMeters, roomContext, routeToMosque, sameFloorFacilities, suggestionsFor, walkSteps } from './lib'
+import { DEPARTMENT_IDS, ROUTE_ORIGIN, codeParts, fmtMeters, nameIsOfficial, numberProvenance, roomContext, roomRouteSteps, routeToMosque, sameFloorFacilities, seatsLabel, suggestionsFor, walkSteps } from './lib'
 
 const KIND_ICON: Record<Room['kind'], Icon> = {
   lecture: Chalkboard,
@@ -50,7 +50,7 @@ const LEVEL_WORD = (l: number) => levelName(l).replace('الدور ', '')
 
 /* =============================== Room ===================================== */
 export function RoomScreen() {
-  const { code: raw } = useParams<{ code: string | number }>()
+  const { code: raw, focus, accessible } = useParams<{ code: string | number; focus?: 'plan'; accessible?: boolean }>()
   const code = String(raw ?? '').trim()
   const room = roomByCode(code)
   if (!room) return <InvalidRoom code={code} />
@@ -58,7 +58,7 @@ export function RoomScreen() {
   return (
     <Screen title={`القاعة ${room.code}`} compact trailing={<ShareBtn label={`القاعة ${room.code} — مبنى ${room.building}`} />}>
       <RoomPass room={room} />
-      <DestinationBody room={room} />
+      <DestinationBody room={room} focusPlan={focus === 'plan'} accessibleInit={accessible} />
     </Screen>
   )
 }
@@ -115,7 +115,9 @@ function RoomPass({ room }: { room: Room }) {
   const b = buildingByNumber(room.building)!
   const d = useMemo(() => directionsTo(room.code)!, [room.code])
   const I = KIND_ICON[room.kind]
-  const isCollege = b.kind === 'college'
+  const prov = numberProvenance(b)
+  const nameOfficial = nameIsOfficial(b)
+  const provChip = prov.official ? (nameOfficial ? 'رسمي' : 'رقم رسمي') : nameOfficial ? 'اسم رسمي' : null
   return (
     <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
       <Pass tone="blue" className="mp-pass" arc={false}>
@@ -131,7 +133,7 @@ function RoomPass({ room }: { room: Room }) {
             <div className="mp-pass-code num">{room.code}</div>
             <div className="mp-pass-kind">
               {room.kind === 'lecture' ? 'قاعة محاضرات' : room.name}
-              {room.capacity ? ` · ${room.capacity} مقعداً` : ''}
+              {room.capacity ? ` · ${seatsLabel(room.capacity)}` : ''}
             </div>
           </div>
           <span className="mp-pass-glyph" aria-hidden>
@@ -158,9 +160,9 @@ function RoomPass({ room }: { room: Room }) {
         <div className="mp-pass-college">
           <span className="mp-pass-dot" />
           <span className="grow">{b.name}</span>
-          {isCollege && (
-            <span className="mp-pass-official" title="اسم الكلية ورقم المبنى من bpc.edu.sa">
-              <SealCheck size={12} weight="fill" /> رسمي
+          {provChip && (
+            <span className="mp-pass-official" title={prov.official ? prov.note : 'اسم الكلية منشور في bpc.edu.sa — رقم المبنى تصوري'}>
+              <SealCheck size={12} weight="fill" /> {provChip}
             </span>
           )}
         </div>
@@ -242,10 +244,12 @@ function PlacePass({ place }: { place: Place }) {
 }
 
 /* --------------------------- Destination body ----------------------------- */
-function DestinationBody({ room, place, children }: { room: Room; place?: Place; children?: ReactNode }) {
+function DestinationBody({ room, place, children, focusPlan, accessibleInit }: { room: Room; place?: Place; children?: ReactNode; focusPlan?: boolean; accessibleInit?: boolean }) {
   const pref = useFlag<boolean>('a11yRoutes', false)
-  const [accessible, setAccessible] = useState(pref)
+  const [accessible, setAccessible] = useState(accessibleInit ?? pref)
   const d = useMemo(() => directionsTo(room.code, { accessible })!, [room.code, accessible])
+  const steps = useMemo(() => roomRouteSteps(d), [d])
+  const { planRef, spotlight } = usePlanFocus(!!focusPlan)
   const b = d.building
   const ctx = useMemo(() => roomContext(room.code), [room.code])
   const nearby = useMemo(() => sameFloorFacilities(room), [room])
@@ -282,15 +286,15 @@ function DestinationBody({ room, place, children }: { room: Room; place?: Place;
 
       <StatStrip
         items={[
-          { label: 'مسافة المشي', value: fmtMeters(d.totalMeters), hint: <DemoTag label="تقديري" /> },
-          { label: 'الوقت', value: `${d.minutes} د`, hint: 'مشياً من P1' },
+          { label: 'مسافة المشي', value: fmtMeters(d.totalMeters), hint: ROUTE_ORIGIN },
+          { label: 'الوقت', value: `${d.minutes} د`, hint: <DemoTag label="تقديري" /> },
           { label: 'الدور', value: LEVEL_WORD(room.level), hint: accessible ? 'بالمصعد' : room.level ? 'بالدرج أو المصعد' : 'بدون صعود' },
         ]}
       />
 
-      <section className="mp-col" style={{ gap: 10 }}>
+      <section ref={planRef} className="mp-col" style={{ gap: 10 }}>
         <SectionHeader title={`داخل المبنى — ${d.floor.name}`} action="المخطط الكامل" onAction={() => nav.push('floorPlan', { building: room.building, level: room.level, highlight: room.code })} />
-        <div className="mp-plan-wrap">
+        <div className={['mp-plan-wrap', spotlight ? 'is-spotlight' : ''].join(' ')}>
           <ZoomableFloorPlan building={room.building} level={room.level} highlight={room.code} route={d.plan} accessible={accessible} focus="route" height={300} maxFocusScale={2.2} />
           <div className="mp-plan-caption">
             <span className="mp-plan-caption-dot" />
@@ -300,9 +304,9 @@ function DestinationBody({ room, place, children }: { room: Room; place?: Place;
       </section>
 
       <section>
-        <SectionHeader title="خطوة بخطوة" sub={<span className="row" style={{ gap: 6 }}>من {CAMPUS.youAreHere.label} <ConceptTag label="مسار تصوري" /></span>} />
+        <SectionHeader title="خطوة بخطوة" sub={<span className="row" style={{ gap: 6 }}>{ROUTE_ORIGIN} <ConceptTag label="مسار تصوري" /></span>} />
         <Card>
-          <StepList steps={d.steps} accent={accessible ? 'var(--teal)' : undefined} />
+          <StepList steps={steps} accent={accessible ? 'var(--teal)' : undefined} />
         </Card>
       </section>
 
@@ -349,7 +353,7 @@ function DestinationBody({ room, place, children }: { room: Room; place?: Place;
         <KeyValue
           rows={[
             { label: 'النوع', value: KIND_LABEL[room.kind] },
-            ...(room.capacity ? [{ label: 'السعة', value: `${room.capacity} مقعداً` }] : []),
+            ...(room.capacity ? [{ label: 'السعة', value: seatsLabel(room.capacity) }] : []),
             { label: 'المبنى', value: `مبنى ${b.number}`, hint: b.name },
             { label: 'الدور', value: d.floor.name },
             { label: 'الموقع في الدور', value: room.row === 'n' ? 'الجهة الشمالية من الممر' : 'الجهة الجنوبية من الممر' },
@@ -424,9 +428,9 @@ function CampusPlaceBody({ place }: { place: Place }) {
           { icon: ShareNetwork, label: 'مشاركة الموقع', onPress: () => shareLocation(place.name) },
         ]}
       />
-      <MiniCampusMap route={r.campus} height={240} pins={[{ x: m.x + m.w / 2, y: m.y - 6, tone: 'green', label: place.name }]} caption={<><Mosque size={15} weight="fill" className="c-green" /> {place.name} · {fmtMeters(r.meters)} من موقعك</>} />
+      <MiniCampusMap route={r.campus} height={240} pins={[{ x: m.x + m.w / 2, y: m.y - 6, tone: 'green', label: place.name }]} caption={<><Mosque size={15} weight="fill" className="c-green" /> {place.name} · {fmtMeters(r.meters)} {ROUTE_ORIGIN}</>} />
       <section>
-        <SectionHeader title="خطوة بخطوة" sub={<span className="row" style={{ gap: 6 }}>من {CAMPUS.youAreHere.label} <DemoTag label="تقديري" /></span>} />
+        <SectionHeader title="خطوة بخطوة" sub={<span className="row" style={{ gap: 6 }}>{ROUTE_ORIGIN} <DemoTag label="تقديري" /></span>} />
         <Card>
           <StepList steps={steps} />
         </Card>
@@ -439,3 +443,51 @@ function CampusPlaceBody({ place }: { place: Place }) {
   )
 }
 
+
+/* ------------------------------ plan focus -------------------------------- */
+/**
+ * `focus:'plan'` (presenter step «مبنى 2 — الدور الأول»): show the boarding
+ * pass first, then glide the scroll view so the «داخل المبنى» floor plan with
+ * the highlighted room and route sits fully in view, and pulse it once.
+ */
+function usePlanFocus(enabled: boolean) {
+  const planRef = useRef<HTMLElement>(null)
+  const [spotlight, setSpotlight] = useState(false)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (!enabled) return
+    let ctl: ReturnType<typeof animate> | null = null
+    let sc: HTMLElement | null = null
+    const stop = () => ctl?.stop()
+    const id = window.setTimeout(() => {
+      const sec = planRef.current
+      sc = sec?.closest('.screen-scroll') as HTMLElement | null
+      if (!sec || !sc) return
+      const bar = sc.parentElement?.querySelector('.navbar') as HTMLElement | null
+      const barH = bar?.offsetHeight ?? 100
+      const tabH = (document.querySelector('.phone-app .tabbar') as HTMLElement | null)?.offsetHeight ?? 84
+      // leave a little context above the plan (the distance / time strip) when it fits
+      const free = sc.clientHeight - barH - tabH - sec.offsetHeight
+      const above = Math.min(128, Math.max(6, free * 0.4))
+      const target = sec.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - barH - above
+      const to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, target))
+      // the presenter (or a viewer) touching the screen takes over immediately
+      sc.addEventListener('pointerdown', stop, { once: true })
+      sc.addEventListener('wheel', stop, { once: true, passive: true })
+      const el = sc
+      ctl = animate(el.scrollTop, to, {
+        duration: reduce ? 0 : 0.95,
+        ease: [0.32, 0.72, 0, 1],
+        onUpdate: (v) => (el.scrollTop = v),
+        onComplete: () => setSpotlight(true),
+      })
+    }, 700)
+    return () => {
+      window.clearTimeout(id)
+      ctl?.stop()
+      sc?.removeEventListener('pointerdown', stop)
+      sc?.removeEventListener('wheel', stop)
+    }
+  }, [enabled, reduce])
+  return { planRef, spotlight }
+}
