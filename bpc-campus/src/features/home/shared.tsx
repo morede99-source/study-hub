@@ -7,6 +7,7 @@ import { campusNotices, type CampusNotice, type NoticeKind } from '@/data/campus
 import { classesOn, sessionTimes, upcomingExams, type ClassSession, type ExamInfo } from '@/data/student'
 import { addDays, fmtDayMonth, fmtWeekday, startOfDay, today } from '@/lib/time'
 import { buildingByNumber, levelName, roomByCode } from '@/data/campus'
+import { FEE, installments } from '@/features/finance/data'
 
 /* ============================================================================
    Home feature — shared helpers (navigation, notifications, demo figures).
@@ -190,10 +191,13 @@ export function clearRecents() {
  * The installment split, what Murad has paid and the due date are DEMO data
  * (the official policy says the rest is paid in installments, number unspecified).
  */
+/** Fee figures come from the finance feature so Home and Finance always agree. */
+const INSTALLMENTS = installments()
+const NEXT_INST = INSTALLMENTS.find((i) => !i.paidAt) ?? INSTALLMENTS[INSTALLMENTS.length - 1]
 export const FEES = {
-  semester: 12500, // official
-  paid: 7500, // demo
-  next: { label: 'القسط الثالث', amount: 2500, due: today(12, 0, 10) }, // demo — matches notice n-fee («خلال 10 أيام»)
+  semester: FEE.after, // official: 12,500 after the partial grant
+  paid: INSTALLMENTS.filter((i) => i.paidAt).reduce((sum, i) => sum + i.amount, 0), // demo
+  next: { label: NEXT_INST.title, amount: NEXT_INST.amount, due: NEXT_INST.due }, // demo
   source: 'bpc.edu.sa · الرسوم الدراسية 1448 هـ',
 }
 
