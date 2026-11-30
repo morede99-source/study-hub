@@ -8,13 +8,18 @@ import { DeviceFrame, NativeScreen, useFramed, usePhoneScale } from './Phone'
 import { PresenterPanel } from './Presenter'
 import { Intro } from '@/features/intro/Intro'
 
-/** Applies the theme preference to <html data-theme>. 'system' removes the attribute. */
+/** A theme chosen by the host page (e.g. the artifact viewer sets <html data-theme>) before the app starts. */
+const HOST_THEME = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null
+
+/** Applies the theme preference to <html data-theme>. 'system' restores the host's choice (or follows the OS). */
 function useThemeAttr() {
   const theme = useStore((s) => s.theme)
   useEffect(() => {
     const root = document.documentElement
-    if (theme === 'system') root.removeAttribute('data-theme')
-    else root.setAttribute('data-theme', theme)
+    if (theme === 'system') {
+      if (HOST_THEME === 'light' || HOST_THEME === 'dark') root.setAttribute('data-theme', HOST_THEME)
+      else root.removeAttribute('data-theme')
+    } else root.setAttribute('data-theme', theme)
   }, [theme])
 }
 
