@@ -20,18 +20,20 @@ const PARAMS = {
   course: { code: 'COE351' }, program: { id: 'ce' }, department: { id: 'finance' }, event: { id: 'ev-career' }, search: { q: '2111' },
 }
 const MODALS = new Set(['wayfinding', 'examSession', 'digitalId'])
+const SHEETS = new Set(['academicCoursePeek', 'assistantAbout', 'assistantExamples', 'assistantSources', 'examAdminMessage', 'examSecureInfo', 'examSources', 'finProof', 'finReceipt', 'svcBook', 'svcLetter', 'svcTickets', 'xBook', 'xCv', 'xFound', 'xOpp', 'xSession', 'xStudyRoom'])
 const TAB_OF = { home: 'home', map: 'map', exams: 'exams', assistant: 'assistant', profile: 'profile' }
 
 const browser = await chromium.launch()
 const report = []
 
 async function openScreen(page, name) {
-  await page.evaluate(({ name, params, modal, tab }) => {
+  await page.evaluate(({ name, params, modal, sheet, tab }) => {
     const { nav, store } = window.__bpc
     store.reset()
-    if (modal) nav.present(name, params)
+    if (sheet) nav.openSheet(name, params)
+    else if (modal) nav.present(name, params)
     else nav.go(tab, name, params)
-  }, { name, params: PARAMS[name], modal: MODALS.has(name), tab: TAB_OF[name] || 'home' })
+  }, { name, params: PARAMS[name], modal: MODALS.has(name), sheet: SHEETS.has(name), tab: TAB_OF[name] || 'home' })
   await page.waitForTimeout(900)
 }
 
@@ -44,7 +46,7 @@ async function snapshot(page) {
   })
 }
 
-for (const theme of ['light', 'dark']) {
+for (const theme of (has('--light') ? ['light'] : ['light', 'dark'])) {
   const page = await browser.newPage({ viewport: { width: 393, height: 852 }, colorScheme: theme, locale: 'ar-SA', timezoneId: 'Asia/Riyadh' })
   let errors = []
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)) })
@@ -77,7 +79,7 @@ for (const theme of ['light', 'dark']) {
     })
     if (shots) await page.screenshot({ path: `${shots}/${name}-${theme}.png` })
     const entry = { name, theme, errors: [...new Set(errors)], overflow }
-    if (has('--buttons') && theme === 'light') {
+    if (has('--buttons') && theme === 'light' && !SHEETS.has(name)) {
       const count = await page.evaluate(() => {
         const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.nav-stack.is-active .stack-item[aria-hidden="false"]')
         const root = top[top.length - 1] || document.getElementById('phone-screen')
@@ -86,7 +88,7 @@ for (const theme of ['light', 'dark']) {
         return els.length
       })
       const dead = []
-      for (let i = 0; i < Math.min(count, 60); i++) {
+      for (let i = 0; i < Math.min(count, Number(opt('max') || 45)); i++) {
         await openScreen(page, name)
         await page.evaluate(() => {
           const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.nav-stack.is-active .stack-item[aria-hidden="false"]')

@@ -318,6 +318,7 @@
   line-height: 1.4;
 }
 .alert-message {
+  overflow-wrap: anywhere;
   margin-top: 4px;
   font-size: 13.5px;
   color: var(--ink-2);
@@ -333,6 +334,9 @@
 }
 .alert-actions.is-row .alert-btn + .alert-btn {
   border-inline-end: 0.5px solid var(--separator-strong);
+}
+.alert-actions:not(.is-row) .alert-btn {
+  flex: 0 0 auto;
 }
 .alert-actions:not(.is-row) .alert-btn + .alert-btn {
   border-top: 0.5px solid var(--separator-strong);

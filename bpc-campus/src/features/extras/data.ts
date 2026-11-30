@@ -27,6 +27,34 @@ import {
 import { today, addDays, startOfDay } from '@/lib/time'
 import type { ToneName } from '@/ui'
 
+
+/* ---------------------- Working days (Sun–Thu in KSA) --------------------- */
+/** today(h, m, offset) moved forward to the next working day (Fri → Sun, Sat → Sun). */
+export function workday(h: number, m = 0, offset = 0) {
+  const d = today(h, m, offset)
+  const wd = d.getDay()
+  if (wd === 5) d.setDate(d.getDate() + 2)
+  if (wd === 6) d.setDate(d.getDate() + 1)
+  return d
+}
+/** today(h, m, offset) moved back to the previous working day (Fri/Sat → Thu). */
+export function workdayBack(h: number, m = 0, offset = 0) {
+  const d = today(h, m, offset)
+  const wd = d.getDay()
+  if (wd === 5) d.setDate(d.getDate() - 1)
+  if (wd === 6) d.setDate(d.getDate() - 2)
+  return d
+}
+/** Day offsets of the next `n` working days, starting today when today is one. */
+export function nextWorkdayOffsets(n = 3): number[] {
+  const out: number[] = []
+  for (let i = 0; out.length < n && i < 14; i++) {
+    const wd = addDays(startOfDay(), i).getDay()
+    if (wd !== 5 && wd !== 6) out.push(i)
+  }
+  return out
+}
+
 /* ------------------------------- Sources ---------------------------------- */
 export const SRC = {
   library: { label: 'bpc.edu.sa — المكتبة المركزية', url: 'https://www.bpc.edu.sa/ar/centers_arabic/centers_library_ar' },
@@ -68,16 +96,16 @@ export const LIB_OFFICIAL = {
   cardRule: 'لابد من إبراز البطاقة الجامعية الخاصة بالطلبة لموظف قسم الإعارة لإتمام الإجراءات',
 }
 
-export type LibStatus = { open: boolean; label: string; sub: string }
+export type LibStatus = { open: boolean; label: string; title: string; sub: string }
 export function libraryStatus(now = new Date()): LibStatus {
   const m = now.getHours() * 60 + now.getMinutes()
   const mins = (t: [number, number]) => t[0] * 60 + t[1]
   const { morning, evening } = LIB_OFFICIAL
-  if (m >= mins(morning.from) && m < mins(morning.to)) return { open: true, label: 'مفتوحة الآن', sub: 'تغلق 2:45 م · ويعود الدوام المسائي 5:00 م' }
-  if (m >= mins(evening.from) && m < mins(evening.to)) return { open: true, label: 'مفتوحة الآن', sub: 'الدوام المسائي · تغلق 8:00 م' }
-  if (m < mins(morning.from)) return { open: false, label: 'مغلقة الآن', sub: 'تفتح 8:00 ص' }
-  if (m < mins(evening.from)) return { open: false, label: 'مغلقة الآن', sub: 'الدوام المسائي يبدأ 5:00 م' }
-  return { open: false, label: 'مغلقة الآن', sub: 'تفتح غداً 8:00 ص' }
+  if (m >= mins(morning.from) && m < mins(morning.to)) return { open: true, label: 'مفتوحة الآن', title: 'تغلق الساعة 2:45 م', sub: 'ثم الدوام المسائي 5:00 – 8:00 م' }
+  if (m >= mins(evening.from) && m < mins(evening.to)) return { open: true, label: 'مفتوحة الآن', title: 'الدوام المسائي حتى 8:00 م', sub: 'الدوام الصباحي غداً من 8:00 ص' }
+  if (m < mins(morning.from)) return { open: false, label: 'مغلقة الآن', title: 'تفتح الساعة 8:00 ص', sub: 'الدوام الصباحي حتى 2:45 م' }
+  if (m < mins(evening.from)) return { open: false, label: 'مغلقة حتى المساء', title: 'تفتح الساعة 5:00 م', sub: 'الدوام المسائي حتى 8:00 م' }
+  return { open: false, label: 'مغلقة الآن', title: 'تفتح غداً 8:00 ص', sub: 'الدوام الصباحي حتى 2:45 م' }
 }
 
 export type BookTopic = 'networks' | 'hardware' | 'programming' | 'math' | 'security' | 'general'
@@ -122,10 +150,10 @@ const G = 'الدور الأرضي'
 export const CATALOG: Book[] = [
   { id: 'kurose', title: 'Computer Networking: A Top-Down Approach', author: 'James F. Kurose, Keith W. Ross', lang: 'en', edition: '8th ed.', year: 2021, call: '004.6 KUR', topic: 'networks', copies: 4, available: 1, floor: G, shelf: 12, room: '6002', course: 'COE351' },
   { id: 'tanenbaum', title: 'Computer Networks', author: 'Andrew S. Tanenbaum, David J. Wetherall', lang: 'en', edition: '5th ed.', year: 2011, call: '004.6 TAN', topic: 'networks', copies: 3, available: 2, floor: G, shelf: 12, room: '6002', course: 'COE351' },
-  { id: 'stallings', title: 'Cryptography and Network Security', author: 'William Stallings', lang: 'en', edition: '8th ed.', year: 2020, call: '005.8 STA', topic: 'security', copies: 3, available: 0, floor: G, shelf: 14, room: '6002', dueBack: today(12, 0, 4), course: 'COE455' },
+  { id: 'stallings', title: 'Cryptography and Network Security', author: 'William Stallings', lang: 'en', edition: '8th ed.', year: 2020, call: '005.8 STA', topic: 'security', copies: 3, available: 0, floor: G, shelf: 14, room: '6002', dueBack: workday(12, 0, 4), course: 'COE455' },
   { id: 'patterson', title: 'Computer Organization and Design — RISC-V Edition', author: 'David A. Patterson, John L. Hennessy', lang: 'en', edition: '2nd ed.', year: 2020, call: '004.22 PAT', topic: 'hardware', copies: 3, available: 2, floor: G, shelf: 11, room: '6002' },
   { id: 'mano', title: 'Digital Design', author: 'M. Morris Mano, Michael D. Ciletti', lang: 'en', edition: '6th ed.', year: 2018, call: '621.395 MAN', topic: 'hardware', copies: 5, available: 3, floor: G, shelf: 18, room: '6005' },
-  { id: 'mazidi', title: 'The 8051 Microcontroller and Embedded Systems', author: 'Muhammad Ali Mazidi et al.', lang: 'en', edition: '2nd ed.', year: 2006, call: '004.165 MAZ', topic: 'hardware', copies: 2, available: 0, floor: G, shelf: 11, room: '6002', dueBack: today(12, 0, 9), course: 'COE325' },
+  { id: 'mazidi', title: 'The 8051 Microcontroller and Embedded Systems', author: 'Muhammad Ali Mazidi et al.', lang: 'en', edition: '2nd ed.', year: 2006, call: '004.165 MAZ', topic: 'hardware', copies: 2, available: 0, floor: G, shelf: 11, room: '6002', dueBack: workday(12, 0, 9), course: 'COE325' },
   { id: 'silberschatz', title: 'Operating System Concepts', author: 'Abraham Silberschatz, Peter B. Galvin, Greg Gagne', lang: 'en', edition: '10th ed.', year: 2018, call: '005.43 SIL', topic: 'programming', copies: 4, available: 3, floor: G, shelf: 13, room: '6002' },
   { id: 'sommerville', title: 'Software Engineering', author: 'Ian Sommerville', lang: 'en', edition: '10th ed.', year: 2015, call: '005.1 SOM', topic: 'programming', copies: 3, available: 1, floor: G, shelf: 13, room: '6002', course: 'CS383' },
   { id: 'clrs', title: 'Introduction to Algorithms', author: 'Thomas H. Cormen et al.', lang: 'en', edition: '4th ed.', year: 2022, call: '005.1 COR', topic: 'programming', copies: 2, available: 1, floor: G, shelf: 13, room: '6002' },
@@ -133,7 +161,7 @@ export const CATALOG: Book[] = [
   { id: 'oppenheim', title: 'Signals and Systems', author: 'Alan V. Oppenheim, Alan S. Willsky', lang: 'en', edition: '2nd ed.', year: 1996, call: '621.3822 OPP', topic: 'math', copies: 2, available: 2, floor: G, shelf: 18, room: '6005' },
   { id: 'ic104', title: 'النظام السياسي في الإسلام', author: 'مرجع مقرر IC104', lang: 'ar', year: 2019, call: '297.272 نظا', topic: 'general', copies: 8, available: 6, floor: G, shelf: 4, room: '6006', course: 'IC104' },
   { id: 'ic103', title: 'الثقافة الإسلامية', author: 'مرجع متطلبات الكليات', lang: 'ar', year: 2018, call: '297 ثقا', topic: 'general', copies: 10, available: 7, floor: G, shelf: 4, room: '6006', course: 'IC103' },
-  { id: 'writing', title: 'مهارات الكتابة والبحث العلمي', author: 'مرجع عام', lang: 'ar', year: 2020, call: '001.42 مها', topic: 'general', copies: 5, available: 0, floor: G, shelf: 3, room: '6006', dueBack: today(12, 0, 2) },
+  { id: 'writing', title: 'مهارات الكتابة والبحث العلمي', author: 'مرجع عام', lang: 'ar', year: 2020, call: '001.42 مها', topic: 'general', copies: 5, available: 0, floor: G, shelf: 3, room: '6006', dueBack: workday(12, 0, 2) },
 ]
 export const bookById = (id: string) => CATALOG.find((b) => b.id === id)
 
@@ -144,8 +172,8 @@ export interface Loan {
   due: Date
 }
 export const LOANS: Loan[] = [
-  { bookId: 'kurose', borrowed: today(10, 0, -12), due: today(14, 45, 3) },
-  { bookId: 'patterson', borrowed: today(11, 30, -5), due: today(14, 45, 10) },
+  { bookId: 'kurose', borrowed: workdayBack(10, 0, -12), due: workday(14, 45, 3) },
+  { bookId: 'patterson', borrowed: workdayBack(11, 30, -5), due: workday(14, 45, 10) },
 ]
 
 /** Study rooms in building 6 (concept layout from data/campus.ts). */
@@ -213,18 +241,22 @@ export interface FoundItem {
   room?: string
   at: Date
   status: 'waiting' | 'verifying'
+  code: string
 }
 export function foundItems(): FoundItem[] {
+  return FOUND_RAW().map((f, i) => ({ ...f, code: `F-${1048 - i * 3}` }))
+}
+function FOUND_RAW(): Omit<FoundItem, 'code'>[] {
   return [
-    { id: 'f-airpods', cat: 'electronics', icon: Headphones, title: 'سماعات لاسلكية بيضاء في علبة شحن', detail: 'علبة شحن بيضاء عليها ملصق صغير. سُلّمت من عامل النظافة.', where: 'مبنى 2 — الدور الأول، قرب القاعة 2111', building: 2, room: '2111', at: today(13, 20, -1), status: 'waiting' },
-    { id: 'f-card', cat: 'cards', icon: CreditCard, title: 'بطاقة صراف بنكية', detail: 'بطاقة باسم طالب. لا تُعرض البيانات حفاظاً على الخصوصية — يتحقق المكتب من الهوية عند الاستلام.', where: 'مبنى 7 — الكافتيريا', building: 7, room: '7001', at: today(10, 5, -1), status: 'verifying' },
-    { id: 'f-keys', cat: 'keys', icon: Key, title: 'مفاتيح سيارة مع ميدالية زرقاء', detail: 'مفتاح سيارة ومفتاحان صغيران على ميدالية زرقاء.', where: 'مواقف الطلاب (P1)', building: 0, at: today(7, 50, -2), status: 'waiting' },
-    { id: 'f-laptop', cat: 'electronics', icon: Laptop, title: 'شاحن حاسب محمول', detail: 'شاحن USB-C بقدرة 65 واط، أسود اللون.', where: 'مبنى 6 — المكتبة المركزية، قاعة الاطلاع', building: 6, room: '6005', at: today(12, 40, -2), status: 'waiting' },
-    { id: 'f-glasses', cat: 'glasses', icon: Eyeglasses, title: 'نظارة طبية بإطار أسود', detail: 'في جراب بني من الجلد.', where: 'مبنى 5 — القاعة 5106', building: 5, room: '5106', at: today(11, 15, -3), status: 'waiting' },
-    { id: 'f-wallet', cat: 'bags', icon: Wallet, title: 'محفظة جلدية بنية', detail: 'محفظة صغيرة دون بطاقات هوية. يُطلب وصف المحتوى عند الاستلام.', where: 'مبنى 1 — منطقة انتظار الاستقبال', building: 1, room: '1001', at: today(9, 30, -4), status: 'waiting' },
-    { id: 'f-watch', cat: 'other', icon: Watch, title: 'ساعة ذكية سوداء', detail: 'سوار رياضي أسود، الشاشة مطفأة.', where: 'الملاعب الرياضية', building: 0, at: today(17, 10, -5), status: 'waiting' },
-    { id: 'f-umbrella', cat: 'other', icon: Umbrella, title: 'مظلة رمادية', detail: 'مظلة قابلة للطي.', where: 'مبنى 2 — المدخل الرئيسي', building: 2, at: today(8, 20, -6), status: 'waiting' },
-    { id: 'f-notebook', cat: 'books', icon: Book, title: 'دفتر محاضرات — شبكات الحاسب', detail: 'دفتر سلكي أزرق عليه ملاحظات مقرر COE351.', where: 'مبنى 2 — القاعة 2108', building: 2, room: '2108', at: today(10, 50, -6), status: 'waiting' },
+    { id: 'f-airpods', cat: 'electronics', icon: Headphones, title: 'سماعات لاسلكية بيضاء في علبة شحن', detail: 'علبة شحن بيضاء عليها ملصق صغير. سُلّمت من عامل النظافة.', where: 'مبنى 2 — الدور الأول، قرب القاعة 2111', building: 2, room: '2111', at: workdayBack(13, 20, -1), status: 'waiting' },
+    { id: 'f-card', cat: 'cards', icon: CreditCard, title: 'بطاقة صراف بنكية', detail: 'بطاقة باسم طالب. لا تُعرض البيانات حفاظاً على الخصوصية — يتحقق المكتب من الهوية عند الاستلام.', where: 'مبنى 7 — الكافتيريا', building: 7, room: '7001', at: workdayBack(10, 5, -1), status: 'verifying' },
+    { id: 'f-keys', cat: 'keys', icon: Key, title: 'مفاتيح سيارة مع ميدالية زرقاء', detail: 'مفتاح سيارة ومفتاحان صغيران على ميدالية زرقاء.', where: 'مواقف الطلاب (P1)', building: 0, at: workdayBack(7, 50, -2), status: 'waiting' },
+    { id: 'f-laptop', cat: 'electronics', icon: Laptop, title: 'شاحن حاسب محمول', detail: 'شاحن USB-C بقدرة 65 واط، أسود اللون.', where: 'مبنى 6 — المكتبة المركزية، قاعة الاطلاع', building: 6, room: '6005', at: workdayBack(12, 40, -2), status: 'waiting' },
+    { id: 'f-glasses', cat: 'glasses', icon: Eyeglasses, title: 'نظارة طبية بإطار أسود', detail: 'في جراب بني من الجلد.', where: 'مبنى 5 — القاعة 5106', building: 5, room: '5106', at: workdayBack(11, 15, -3), status: 'waiting' },
+    { id: 'f-wallet', cat: 'bags', icon: Wallet, title: 'محفظة جلدية بنية', detail: 'محفظة صغيرة دون بطاقات هوية. يُطلب وصف المحتوى عند الاستلام.', where: 'مبنى 1 — منطقة انتظار الاستقبال', building: 1, room: '1001', at: workdayBack(9, 30, -4), status: 'waiting' },
+    { id: 'f-watch', cat: 'other', icon: Watch, title: 'ساعة ذكية سوداء', detail: 'سوار رياضي أسود، الشاشة مطفأة.', where: 'الملاعب الرياضية', building: 0, at: workdayBack(17, 10, -5), status: 'waiting' },
+    { id: 'f-umbrella', cat: 'other', icon: Umbrella, title: 'مظلة رمادية', detail: 'مظلة قابلة للطي.', where: 'مبنى 2 — المدخل الرئيسي', building: 2, at: workdayBack(8, 20, -6), status: 'waiting' },
+    { id: 'f-notebook', cat: 'books', icon: Book, title: 'دفتر محاضرات — شبكات الحاسب', detail: 'دفتر سلكي أزرق عليه ملاحظات مقرر COE351.', where: 'مبنى 2 — القاعة 2108', building: 2, room: '2108', at: workdayBack(10, 50, -6), status: 'waiting' },
   ]
 }
 
@@ -249,7 +281,7 @@ export interface LostReport {
   matchId?: string
 }
 export const DEMO_REPORTS: LostReport[] = [
-  { id: 'r-demo', ref: 'LF-48207', cat: 'electronics', title: 'سماعات لاسلكية', description: 'سماعات بيضاء في علبة شحن عليها ملصق صغير، فقدتها بعد محاضرة شبكات الحاسب.', building: 2, date: today(12, 0, -1), contact: 'app', status: 'match', createdAt: today(15, 10, -1), matchId: 'f-airpods' },
+  { id: 'r-demo', ref: 'LF-48207', cat: 'electronics', title: 'سماعات لاسلكية', description: 'سماعات بيضاء في علبة شحن عليها ملصق صغير، فقدتها بعد محاضرة شبكات الحاسب.', building: 2, date: workdayBack(12, 0, -1), contact: 'app', status: 'match', createdAt: workdayBack(15, 10, -1), matchId: 'f-airpods' },
 ]
 
 /* =============================== CAREER =================================== */
@@ -291,9 +323,9 @@ export interface GuidanceSession {
 }
 export function guidanceSessions(): GuidanceSession[] {
   return [
-    { id: 'cv', title: 'مراجعة السيرة الذاتية', sub: 'جلسة فردية مع مرشد مهني لمراجعة سيرتك وتحسينها', minutes: 30, tone: 'blue', slots: [{ id: 'a', at: today(10, 0, 1) }, { id: 'b', at: today(12, 30, 1) }, { id: 'c', at: today(9, 0, 3) }, { id: 'd', at: today(11, 0, 4) }] },
-    { id: 'interview', title: 'التدريب على المقابلات', sub: 'مقابلة تجريبية مع ملاحظات مكتوبة بعد الجلسة', minutes: 45, tone: 'gold', slots: [{ id: 'a', at: today(13, 0, 2) }, { id: 'b', at: today(10, 0, 3) }, { id: 'c', at: today(12, 0, 5) }] },
-    { id: 'coop', title: 'الاستعداد للتدريب التعاوني', sub: 'متطلبات التسجيل وخطوات اختيار جهة التدريب', minutes: 30, tone: 'teal', slots: [{ id: 'a', at: today(11, 0, 1) }, { id: 'b', at: today(9, 30, 2) }, { id: 'c', at: today(13, 0, 4) }] },
+    { id: 'cv', title: 'مراجعة السيرة الذاتية', sub: 'جلسة فردية مع مرشد مهني لمراجعة سيرتك وتحسينها', minutes: 30, tone: 'blue', slots: [{ id: 'a', at: workday(10, 0, 1) }, { id: 'b', at: workday(12, 30, 1) }, { id: 'c', at: workday(9, 0, 3) }, { id: 'd', at: workday(11, 0, 4) }] },
+    { id: 'interview', title: 'التدريب على المقابلات', sub: 'مقابلة تجريبية مع ملاحظات مكتوبة بعد الجلسة', minutes: 45, tone: 'gold', slots: [{ id: 'a', at: workday(13, 0, 2) }, { id: 'b', at: workday(10, 0, 3) }, { id: 'c', at: workday(12, 0, 5) }] },
+    { id: 'coop', title: 'الاستعداد للتدريب التعاوني', sub: 'متطلبات التسجيل وخطوات اختيار جهة التدريب', minutes: 30, tone: 'teal', slots: [{ id: 'a', at: workday(11, 0, 1) }, { id: 'b', at: workday(9, 30, 2) }, { id: 'c', at: workday(13, 0, 4) }] },
   ]
 }
 

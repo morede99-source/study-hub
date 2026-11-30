@@ -3,7 +3,18 @@
    Dates are relative to the real current date so the demo always looks live.
    Shared by Home, Notifications, Events, Assistant.
    ========================================================================== */
-import { today } from '@/lib/time'
+import { today as rawToday } from '@/lib/time'
+
+/** Like today(h, m, offset) but never lands on Friday/Saturday (the Saudi weekend). */
+function today(h: number, m = 0, offset = 0): Date {
+  const d = rawToday(h, m, offset)
+  if (offset > 0) {
+    const wd = d.getDay()
+    if (wd === 5) d.setDate(d.getDate() + 2)
+    if (wd === 6) d.setDate(d.getDate() + 1)
+  }
+  return d
+}
 
 export type EventCategory = 'workshop' | 'activity' | 'seminar' | 'college' | 'career'
 export const EVENT_CATEGORY_AR: Record<EventCategory, string> = {

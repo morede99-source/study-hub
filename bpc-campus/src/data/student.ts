@@ -116,10 +116,48 @@ export interface ExamInfo {
   instructor: string
 }
 
-/** Upcoming exams (demo). The first one is always "today" so the live demo is coherent. */
+/** Next study day (Sun–Thu) on or after today + n days. */
+export function workday(n: number, h: number, m = 0): Date {
+  const d = today(h, m, n)
+  const wd = d.getDay()
+  if (wd === 5) d.setDate(d.getDate() + 2)
+  if (wd === 6) d.setDate(d.getDate() + 1)
+  return d
+}
+
+/** Shift a start time forward (30-min steps) until it no longer overlaps that day's classes. */
+function avoidClasses(start: Date, durationMin: number): Date {
+  const d = new Date(start)
+  for (let i = 0; i < 16; i++) {
+    const end = d.getTime() + durationMin * 60000
+    const clash = classesOn(d.getDay()).find((c) => {
+      const t = sessionTimes(c, d)
+      return d.getTime() < t.end.getTime() && end > t.start.getTime()
+    })
+    if (!clash) return d
+    const t = sessionTimes(clash, d)
+    d.setTime(t.end.getTime() + 15 * 60000)
+    const m = d.getMinutes()
+    d.setMinutes(m === 0 || m === 30 ? m : m < 30 ? 30 : 60, 0, 0)
+  }
+  return d
+}
+
+let examsCache: { day: string; list: ExamInfo[] } | null = null
+
+/** Upcoming exams (demo). The first one is always "today" so the live demo is coherent.
+ *  Times avoid the demo student's classes and weekends; computed once per day so all screens agree. */
 export function upcomingExams(): ExamInfo[] {
-  const first = demoExamStart()
-  const day = (n: number, h: number, m = 0) => today(h, m, n)
+  const key = new Date().toDateString()
+  if (examsCache && examsCache.day === key) return examsCache.list
+  const list = buildExams()
+  examsCache = { day: key, list }
+  return list
+}
+
+function buildExams(): ExamInfo[] {
+  const first = avoidClasses(demoExamStart(), 60)
+  const day = (n: number, h: number, m = 0) => avoidClasses(workday(n, h, m), 75)
   return [
     { id: 'net', code: 'COE351', title: 'شبكات الحاسب', titleEn: 'Computer Networks', type: 'الاختبار الفصلي الثاني', start: first, durationMin: 60, room: '2111', seat: '14', mode: 'digital', instructor: 'د. سامر العلي' },
     { id: 'sec', code: 'COE455', title: 'أمن الحاسب والشبكات', titleEn: 'Computer and Network Security', type: 'الاختبار الفصلي الثاني', start: day(2, 12), durationMin: 75, room: '2109', seat: '9', mode: 'digital', instructor: 'د. هاني يوسف' },

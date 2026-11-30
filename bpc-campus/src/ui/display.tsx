@@ -225,7 +225,7 @@ export function BookStroke({ width = 220, color = 'rgba(255,255,255,.25)', strok
 }
 
 /* ------------------------------ Wallet-style pass ------------------------- */
-export function Pass({ children, tone: t = 'blue', onPress, className, style, arc = true }: { children: ReactNode; tone?: 'blue' | 'slate' | 'gold' | 'night'; onPress?: () => void; className?: string; style?: CSSProperties; arc?: boolean }) {
+export function Pass({ children, tone: t = 'blue', onPress, className, style, arc = false }: { children: ReactNode; tone?: 'blue' | 'slate' | 'gold' | 'night'; onPress?: () => void; className?: string; style?: CSSProperties; arc?: boolean }) {
   const inner = (
     <>
       {arc && <BrandArc size={150} stroke={7} color={t === 'gold' ? 'rgba(255,255,255,.3)' : 'rgba(222,186,116,.62)'} style={{ position: 'absolute', insetInlineEnd: -38, top: -52, pointerEvents: 'none' }} />}
