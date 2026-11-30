@@ -23,3 +23,6 @@ export const screens: Record<string, ComponentType> = {
   ...profileScreens,
   _lab: Lab,
 }
+
+// expose screen names for QA tooling (scripts/sweep.mjs)
+if (typeof window !== 'undefined') (window as any).__bpcScreens = Object.keys(screens)

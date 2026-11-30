@@ -18,6 +18,17 @@ function useThemeAttr() {
   }, [theme])
 }
 
+function useWide() {
+  const calc = () => typeof window !== 'undefined' && window.innerWidth >= 1000
+  const [wide, setWide] = useState(calc)
+  useEffect(() => {
+    const on = () => setWide(calc())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return wide
+}
+
 /** Everything that lives inside the phone screen. */
 function PhoneApp() {
   const active = useStore((s) => s.activeTab)
@@ -46,7 +57,7 @@ function PhoneApp() {
 export function App() {
   useThemeAttr()
   const framed = useFramed()
-  const wide = typeof window !== 'undefined' && window.innerWidth >= 1000
+  const wide = useWide()
   const [panelOpen, setPanelOpen] = useState(true)
   const showPanel = framed && wide && panelOpen
   const scale = usePhoneScale(framed, showPanel ? 380 : 0)
