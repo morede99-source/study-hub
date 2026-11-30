@@ -6,7 +6,7 @@ import { Screen, SegmentedControl, ListGroup, ListRow, SectionHeader, DemoTag, R
 import { STUDENT } from '@/data/student'
 import { fmtDayMonth, fmtHijri, fmtTime, fmtRelative, fmtWeekday } from '@/lib/time'
 import { examTimetable, examEnd, MIDTERM1, readinessItems, SRC_BYLAWS, type TimetableExam } from './data'
-import { ExamPass, DateTile, ModeBadge, dayLabel, isToday, fadeUp } from './parts'
+import { NONE, ExamPass, DateTile, ModeBadge, dayLabel, isToday, fadeUp } from './parts'
 import { useCohort, useExamWatchdog, answeredCount, Q_TOTAL } from './session'
 
 type Seg = 'upcoming' | 'timetable' | 'results'
@@ -41,10 +41,11 @@ export function ExamsHome() {
 function Upcoming({ list }: { list: TimetableExam[] }) {
   const next = list[0]
   const rest = list.slice(1)
-  const checked = useStore((s) => (s.flags[`exams.ready.${next.id}`] as string[] | undefined) ?? [])
+  const checked = useStore((s) => (s.flags[`exams.ready.${next.id}`] as string[] | undefined) ?? NONE)
   const items = readinessItems(next.mode)
   const ready = checked.filter((id) => items.some((i) => i.id === id)).length / items.length
   const now = useNow(30000)
+  const finished = useStore((s) => next.id === 'net' && (s.exam.status === 'submitted' || s.exam.status === 'ended'))
 
   return (
     <>
@@ -52,7 +53,7 @@ function Upcoming({ list }: { list: TimetableExam[] }) {
         <ExamPass exam={next} />
       </motion.div>
 
-      <motion.div {...fadeUp(1)}>
+      {!finished && <motion.div {...fadeUp(1)}>
         <Card onPress={() => nav.push('examDetail', { id: next.id })} className="ex-ready-card">
           <Ring value={ready} size={58} stroke={7}>
             <span className="t-subhead w7 num">{Math.round(ready * 100)}%</span>
@@ -65,10 +66,10 @@ function Upcoming({ list }: { list: TimetableExam[] }) {
           </div>
           <CaretLeft size={16} weight="bold" className="ink-3" />
         </Card>
-      </motion.div>
+      </motion.div>}
 
       <section>
-        <SectionHeader title="الاختبارات القادمة" sub={<span className="row" style={{ gap: 6 }}>الاختبارات الفصلية والعملية <DemoTag /></span>} onAction={() => nav.push('examDetail', { id: rest[0].id })} />
+        <SectionHeader title="الاختبارات القادمة" sub={<span className="row" style={{ gap: 6 }}>الاختبارات الفصلية والعملية <DemoTag /></span>} />
         <ListGroup>
           {rest.map((e, i) => (
             <ListRow
@@ -189,9 +190,9 @@ function Timetable({ list }: { list: TimetableExam[] }) {
                   }
                   subtitle={
                     <>
-                      <span className="en">{e.code}</span> · {e.type} · حتى {fmtTime(examEnd(e))}
+                      <span className="en">{e.code}</span> · حتى {fmtTime(examEnd(e))}
                       <br />
-                      مبنى {e.room[0]} · القاعة <span className="num">{e.room}</span> · المقعد <span className="num">{e.seat}</span>
+                      القاعة <span className="num">{e.room}</span> · المقعد <span className="num">{e.seat}</span>
                     </>
                   }
                   wrap

@@ -40,9 +40,10 @@ function StatusBar() {
   const now = useNow(15000)
   const style = useStore((s) => s.statusBar)
   const light = style === 'light'
+  const dark = style === 'dark'
   const t = `${now.getHours() % 12 === 0 ? 12 : now.getHours() % 12}:${String(now.getMinutes()).padStart(2, '0')}`
   return (
-    <div className={['statusbar', light ? 'is-light' : ''].join(' ')} aria-hidden>
+    <div className={['statusbar', light ? 'is-light' : '', dark ? 'is-dark' : ''].join(' ')} aria-hidden>
       <span className="sb-time">{t}</span>
       <span className="sb-icons">
         {/* signal */}

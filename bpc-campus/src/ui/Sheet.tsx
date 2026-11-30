@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from '@phosphor-icons/react'
 import { Pressable } from './Pressable'
 
@@ -9,7 +10,12 @@ import { Pressable } from './Pressable'
  */
 export function Sheet({ open, onClose, title, children, size = 'auto', footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; size?: 'auto' | 'large'; footer?: ReactNode }) {
   const drag = useDragControls()
-  return (
+  // Render into the phone's top layer so the sheet always sits above the tab bar and modals.
+  const [host, setHost] = useState<Element | null>(null)
+  useLayoutEffect(() => {
+    setHost(document.querySelector('.phone-app'))
+  }, [])
+  const content = (
     <AnimatePresence>
       {open && (
         <div className="sheet-layer">
@@ -49,4 +55,5 @@ export function Sheet({ open, onClose, title, children, size = 'auto', footer }:
       )}
     </AnimatePresence>
   )
+  return host ? createPortal(content, host) : content
 }

@@ -9,10 +9,11 @@
 import { useEffect } from 'react'
 import { examRemainingSec, initialExam, nav, setExam, setFlag, store, useStore, type ExamSession } from '@/app/store'
 import { useInterval } from '@/ui'
-import { STUDENT } from '@/data/student'
+import { STUDENT, examById } from '@/data/student'
 import { NET_QUESTIONS } from './questions'
 
 export const Q_TOTAL = NET_QUESTIONS.length
+export const EXAM_DURATION_SEC = (examById('net')?.durationMin ?? 60) * 60
 
 /* --------------------------------- Flags ---------------------------------- */
 const K = {
@@ -131,7 +132,7 @@ export const proctor = {
   /** Reset the whole demo (student + cohort). */
   reset() {
     store.set((s) => ({
-      exam: initialExam(),
+      exam: { ...initialExam(), durationSec: EXAM_DURATION_SEC },
       statusBar: 'auto',
       flags: { ...s.flags, [K.cohort]: INITIAL_COHORT, [K.log]: [], [K.overrides]: {}, [K.noteAt]: 0, [K.reason]: null, [K.checkinAt]: null },
     }))
@@ -206,10 +207,14 @@ export const student = {
 
 /** Auto-submit when the time is up (mounted by every exam screen). */
 export function useExamWatchdog() {
-  useInterval(() => {
+  const tick = () => {
     const e = store.get().exam
     if (e.status === 'live' && examRemainingSec(e) <= 0) student.submit('timeup')
-  }, 1000)
+    // the shared store defaults to 30 min; this exam is scheduled for 60 min (data/student)
+    if ((e.status === 'scheduled' || e.status === 'checkin') && !e.startedAt && e.durationSec !== EXAM_DURATION_SEC) setExam({ durationSec: EXAM_DURATION_SEC })
+  }
+  useEffect(tick, [])
+  useInterval(tick, 1000)
 }
 
 /** Restore the status bar when a dark exam overlay unmounts. */
@@ -234,7 +239,7 @@ export const answeredCount = (e: ExamSession) => NET_QUESTIONS.filter((q) => e.a
 export type SimStatus = 'absent' | 'notjoined' | 'waiting' | 'active' | 'paused' | 'offline' | 'submitted' | 'ended'
 export const STATUS_META: Record<SimStatus, { label: string; tone: 'green' | 'blue' | 'orange' | 'red' | 'slate' | 'gold' | 'indigo' | 'teal' }> = {
   active: { label: 'قيد الاختبار', tone: 'green' },
-  waiting: { label: 'متصل — بانتظار البدء', tone: 'teal' },
+  waiting: { label: 'بانتظار البدء', tone: 'teal' },
   paused: { label: 'متوقف مؤقتاً', tone: 'gold' },
   offline: { label: 'انقطع الاتصال', tone: 'orange' },
   submitted: { label: 'سلّم', tone: 'blue' },
@@ -445,7 +450,13 @@ function muradLive(now: number, e: ExamSession, cohort: Cohort, logEntries: LogE
     if ((l.target === MURAD_ID && l.kind === 'student-extend') || (!l.target && l.kind === 'extend' && e.startedAt && l.t >= e.startedAt)) events.push({ t: l.t, kind: 'extend', text: `تمديد الوقت ${l.text} دقائق` })
   }
   if (e.startedAt && answered > 0 && (e.status === 'live' || e.status === 'paused')) events.push({ t: now, kind: 'progress', text: `أجاب عن ${answered} من ${Q_TOTAL} حتى الآن` })
-  if (e.submittedAt) events.push({ t: e.submittedAt, kind: e.status === 'ended' ? 'ended' : 'submit', text: e.status === 'ended' ? 'أنهى المراقب الجلسة — تسليم تلقائي' : `سلّم الاختبار (${answered} من ${Q_TOTAL})` })
+  const reason = store.get().flags[K.reason] as SubmitReason | undefined
+  if (e.submittedAt)
+    events.push({
+      t: e.submittedAt,
+      kind: e.status === 'ended' ? 'ended' : 'submit',
+      text: e.status === 'ended' ? 'أنهى المراقب الجلسة — تسليم تلقائي' : reason === 'timeup' ? `انتهى الوقت — تسليم تلقائي (${answered} من ${Q_TOTAL})` : `سلّم الاختبار (${answered} من ${Q_TOTAL})`,
+    })
   events.sort((a, b) => a.t - b.t)
   return {
     id: MURAD_ID,

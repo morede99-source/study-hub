@@ -3,11 +3,14 @@ import { motion } from 'framer-motion'
 import { DeviceMobile, Flask, PencilSimpleLine, TestTube, SealCheck, Path, CaretLeft, Play, CheckCircle, Lock, ShieldCheck, Prohibit, Gear, Eye, DeviceTablet, AppWindow, Info } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 import { nav, examRemainingSec, useStore } from '@/app/store'
-import { Badge, Button, OfficialTag, Pass, Pressable, useNow, Notice, DemoTag } from '@/ui'
+import { Badge, BrandArc, Button, OfficialTag, Pass, Pressable, useNow, Notice, DemoTag } from '@/ui'
 import { fmtClock, fmtDayMonth, fmtHijri, fmtTime, fmtTimeLong, fmtWeekday, fmtDuration } from '@/lib/time'
 import { buildingByNumber, roomByCode } from '@/data/campus'
-import { MODE_LABEL, examEnd, type ExamMode, type OfficialRule, type TimetableExam } from './data'
+import { MODE_LABEL, examEnd, SRC_BYLAWS, SRC_CONDUCT, type ExamMode, type OfficialRule, type TimetableExam } from './data'
 import { answeredCount, confirmationCode, Q_TOTAL } from './session'
+
+/** Stable empty array for store selectors (a fresh [] would re-render forever). */
+export const NONE: string[] = []
 
 /* ------------------------------- Countdown -------------------------------- */
 export function useCountdown(target: Date) {
@@ -51,9 +54,11 @@ export function ModeBadge({ mode, onDark }: { mode: ExamMode; onDark?: boolean }
     )
   }
   return (
-    <Badge tone={mode === 'digital' ? 'indigo' : mode === 'practical' ? 'teal' : 'slate'} icon={MODE_ICON[mode]}>
-      {MODE_LABEL[mode]}
-    </Badge>
+    <span className="ex-keep">
+      <Badge tone={mode === 'digital' ? 'indigo' : mode === 'practical' ? 'teal' : 'slate'} icon={MODE_ICON[mode]}>
+        {MODE_LABEL[mode]}
+      </Badge>
+    </span>
   )
 }
 
@@ -80,13 +85,18 @@ export function DateTile({ date, highlight }: { date: Date; highlight?: boolean 
 
 /** Renders `backtick` segments left-to-right (IP addresses, protocol names). */
 export function QText({ text }: { text: string }) {
-  const parts = text.split('`')
+  // `code` → LTR code chip; ~term~ → isolated LTR English term
+  const parts = text.split(/(`[^`]+`|~[^~]+~)/g).filter(Boolean)
   return (
     <>
       {parts.map((p, i) =>
-        i % 2 ? (
+        p.startsWith('`') ? (
           <bdi key={i} className="ex-code">
-            {p}
+            {p.slice(1, -1)}
+          </bdi>
+        ) : p.startsWith('~') ? (
+          <bdi key={i} className="ex-term" dir="ltr">
+            {p.slice(1, -1)}
           </bdi>
         ) : (
           <Fragment key={i}>{p}</Fragment>
@@ -95,6 +105,7 @@ export function QText({ text }: { text: string }) {
     </>
   )
 }
+export const plainText = (t: string) => t.replace(/[`~]/g, '')
 
 export function isToday(d: Date, now = new Date()) {
   return d.toDateString() === now.toDateString()
@@ -111,6 +122,9 @@ export function dayLabel(d: Date, now = new Date()) {
   return fmtWeekday(d)
 }
 
+const LEVEL_AR = ['الأرضي', 'الأول', 'الثاني', 'الثالث']
+export const levelShortAr = (l: number) => LEVEL_AR[l] ?? String(l)
+
 export function roomLine(code: string) {
   const r = roomByCode(code)
   const b = r ? buildingByNumber(r.building) : undefined
@@ -118,9 +132,9 @@ export function roomLine(code: string) {
 }
 
 /* ------------------------------ Hero exam pass ---------------------------- */
-function PassField({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+function PassField({ label, value, hint, wide }: { label: string; value: ReactNode; hint?: ReactNode; wide?: boolean }) {
   return (
-    <div className="ex-pf">
+    <div className={['ex-pf', wide ? 'is-wide' : ''].join(' ')}>
       <div className="ex-pf-label">{label}</div>
       <div className="ex-pf-value">{value}</div>
       {hint && <div className="ex-pf-hint">{hint}</div>}
@@ -143,7 +157,7 @@ export function ExamPass({ exam, variant = 'home', eyebrow }: { exam: TimetableE
   const { building } = roomLine(exam.room)
 
   return (
-    <Pass tone={tone} className="ex-pass">
+    <Pass tone={tone} className="ex-pass" arc={false}>
       <div className="ex-pass-top">
         <span className="ex-pass-eyebrow">{eyebrow ?? (live ? 'اختبار جارٍ الآن' : finished ? 'آخر اختبار' : 'اختبارك القادم')}</span>
         <span className="row" style={{ gap: 6 }}>
@@ -173,10 +187,10 @@ export function ExamPass({ exam, variant = 'home', eyebrow }: { exam: TimetableE
       <div className="ex-perf" aria-hidden />
 
       <div className="ex-pass-grid">
-        <PassField label="التاريخ" value={`${dayLabel(exam.start, now)} · ${fmtDayMonth(exam.start)}`} hint={fmtHijri(exam.start)} />
-        <PassField label="الوقت" value={fmtTimeLong(exam.start)} hint={`حتى ${fmtTime(examEnd(exam))}`} />
-        <PassField label="المدة" value={fmtDuration(exam.durationMin * 60000)} />
+        <PassField wide label="التاريخ" value={`${dayLabel(exam.start, now)} · ${fmtDayMonth(exam.start)}`} hint={fmtHijri(exam.start)} />
+        <PassField wide label="الوقت" value={fmtTimeLong(exam.start)} hint={`حتى ${fmtTime(examEnd(exam))} · ${fmtDuration(exam.durationMin * 60000)}`} />
         <PassField label="المبنى" value={building ? `مبنى ${building.number}` : '—'} hint={building?.short} />
+        <PassField label="الدور" value={roomLine(exam.room).room ? levelShortAr(roomLine(exam.room).room!.level) : '—'} />
         <PassField label="القاعة" value={<span className="num">{exam.room}</span>} />
         <PassField label="المقعد" value={<span className="num">{exam.seat}</span>} />
       </div>
@@ -270,7 +284,7 @@ const HOW: { icon: Icon; title: string; en?: string; body: string }[] = [
 
 export function SecureInfoSheet() {
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="ex-col ex-sheet" style={{ gap: 18 }}>
       <div className="ex-sheet-hero">
         <span className="ex-sheet-hero-icon">
           <Lock size={26} weight="fill" />
@@ -291,7 +305,7 @@ export function SecureInfoSheet() {
               </span>
               <div className="grow">
                 <div className="t-subhead w6">{title}</div>
-                {en && <div className="t-caption ink-3 en" style={{ textAlign: 'start' }}>{en}</div>}
+                {en && <div className="t-caption ink-3 en ex-en-end">{en}</div>}
                 <div className="t-footnote ink-2" style={{ marginTop: 2 }}>{body}</div>
               </div>
             </div>
@@ -328,6 +342,32 @@ export function SecureInfoSheet() {
       <div className="row" style={{ justifyContent: 'center' }}>
         <DemoTag label="تصور تقني — عرض توضيحي" />
       </div>
+    </div>
+  )
+}
+
+/** Sheet: the official documents quoted in the exams feature. */
+export function SourcesSheet() {
+  const docs = [
+    { ...SRC_BYLAWS, note: 'الدخول والخروج من الاختبار، الغياب عن الاختبار النهائي، الحرمان بسبب الغياب، رصد الدرجات واعتمادها.' },
+    { ...SRC_CONDUCT, note: 'المخالفات في قاعة الاختبار، والالتزام بإرشادات المراقب.' },
+  ]
+  return (
+    <div className="ex-col ex-sheet" style={{ gap: 14 }}>
+      <div className="t-footnote ink-2">النصوص الرسمية في مركز الاختبارات منقولة حرفياً من الوثائق التالية المنشورة على الموقع الرسمي للكليات، وتخص الاختبارات النهائية كما وردت فيها.</div>
+      {docs.map((d) => (
+        <div key={d.url} className="ex-src">
+          <div className="row between" style={{ alignItems: 'flex-start' }}>
+            <span className="t-subhead w6 grow">{d.doc}</span>
+            <OfficialTag compact source={d.url} />
+          </div>
+          <div className="t-footnote ink-2">{d.note}</div>
+          <div className="ex-src-url en">{d.url.replace('https://', '')}</div>
+        </div>
+      ))}
+      <Notice tone="slate" title="تعليمات الاختبارات الفصلية">
+        لم تُنشر وثيقة مستقلة لتعليمات قاعة الاختبار؛ الإرشادات العملية المعروضة في التطبيق مقترحة وموسومة بذلك.
+      </Notice>
     </div>
   )
 }

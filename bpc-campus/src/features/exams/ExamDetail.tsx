@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
+import type { Icon } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
-import { MapPin, Path, BellSimple, BellRinging, LockKey, SignIn, Play, Receipt, CheckCircle, Circle, Sparkle, ArrowSquareOut, UserCheck } from '@phosphor-icons/react'
+import { BookOpen, PencilSimpleLine, PencilSimple, BatteryHigh, ArrowsClockwise, IdentificationCard, TestTube, MapPin, Path, BellSimple, BellRinging, LockKey, SignIn, Play, Receipt, CheckCircle, Circle, Sparkle, ArrowSquareOut, UserCheck } from '@phosphor-icons/react'
 import { nav, setFlag, useStore } from '@/app/store'
 import { useParams } from '@/app/route'
-import { Screen, Card, KeyValue, ListGroup, ListRow, SectionHeader, Button, Ring, Toggle, Chip, DemoTag, ConceptTag, OfficialTag, ProgressBar, EmptyState, Pressable, Badge } from '@/ui'
+import { Screen, IconTile, Card, KeyValue, ListGroup, ListRow, SectionHeader, Button, Ring, Toggle, Chip, DemoTag, ConceptTag, OfficialTag, ProgressBar, EmptyState, Pressable, Badge } from '@/ui'
 import { FloorPlanSVG } from '@/components/FloorPlan'
 import { fmtFull, fmtHijri, fmtTime, fmtTimeLong, fmtDuration, fmtDayMonth } from '@/lib/time'
 import { levelName } from '@/data/campus'
 import { Exam as ExamIcon } from '@phosphor-icons/react'
 import { examInfo, examEnd, ATTENDANCE, MIN_ATTENDANCE, OFFICIAL_RULES, demoGuidance, readinessItems, ruleById, PROCTOR, SRC_BYLAWS, type TimetableExam } from './data'
-import { ExamPass, RuleBlock, roomLine, isToday, fadeUp, SimPill } from './parts'
+import { NONE, ExamPass, RuleBlock, roomLine, isToday, fadeUp, SimPill } from './parts'
 import { NET_TOPICS, NET_QUESTIONS } from './questions'
 import { useExamWatchdog } from './session'
 
@@ -26,7 +27,7 @@ export function ExamDetail() {
   return (
     <Screen title={exam.title} compact footer={<EnterFooter exam={exam} />}>
       <motion.div {...fadeUp(0)}>
-        <ExamPass exam={exam} variant="detail" eyebrow={exam.type} />
+        <ExamPass exam={exam} variant="detail" eyebrow="بطاقة الاختبار" />
       </motion.div>
       <Facts exam={exam} />
       <Eligibility exam={exam} />
@@ -43,8 +44,7 @@ function Facts({ exam }: { exam: TimetableExam }) {
   const rows = [
     { label: 'نوع الاختبار', value: exam.type },
     { label: 'التاريخ', value: fmtFull(exam.start), hint: fmtHijri(exam.start) },
-    { label: 'الوقت', value: `${fmtTimeLong(exam.start)}`, hint: `ينتهي ${fmtTime(examEnd(exam))}` },
-    { label: 'المدة', value: fmtDuration(exam.durationMin * 60000) },
+    { label: 'الوقت', value: `${fmtTime(exam.start)} – ${fmtTime(examEnd(exam))}`, hint: `المدة ${fmtDuration(exam.durationMin * 60000)}` },
     { label: 'طريقة الاختبار', value: modeText, hint: exam.mode === 'digital' ? 'بالوضع الآمن (محاكاة)' : undefined },
     ...(exam.id === 'net' ? [{ label: 'الأسئلة', value: `${NET_QUESTIONS.length} سؤالاً`, hint: 'اختيار من متعدد · صح أو خطأ' }] : []),
     { label: 'أستاذ المقرر', value: exam.instructor },
@@ -113,8 +113,9 @@ function Location({ exam }: { exam: TimetableExam }) {
                 {room.kind === 'lecture' ? 'القاعة' : room.name} <span className="num">{room.code}</span>
               </div>
               <div className="t-footnote ink-2">
-                مبنى {building.number} · {building.name} · {levelName(room.level)}
+                مبنى {building.number} · {levelName(room.level)}
               </div>
+              <div className="t-caption ink-3">{building.name}</div>
             </div>
             <Badge tone="gold">المقعد {exam.seat}</Badge>
           </div>
@@ -133,10 +134,11 @@ function Location({ exam }: { exam: TimetableExam }) {
 }
 
 /* ------------------------------- Preparation ------------------------------ */
+const READY_ICON: Record<string, Icon> = { review: BookOpen, practice: PencilSimpleLine, battery: BatteryHigh, update: ArrowsClockwise, id: IdentificationCard, route: MapPin, lab: TestTube, tools: PencilSimple }
 function Preparation({ exam }: { exam: TimetableExam }) {
   const key = `exams.ready.${exam.id}`
   const remKey = `exams.reminder.${exam.id}`
-  const checked = useStore((s) => (s.flags[key] as string[] | undefined) ?? [])
+  const checked = useStore((s) => (s.flags[key] as string[] | undefined) ?? NONE)
   const reminder = useStore((s) => !!s.flags[remKey])
   const items = readinessItems(exam.mode)
   const done = items.filter((i) => checked.includes(i.id)).length
@@ -147,7 +149,7 @@ function Preparation({ exam }: { exam: TimetableExam }) {
   return (
     <motion.section {...fadeUp(4)}>
       <SectionHeader title="الاستعداد الذكي" sub="قائمة تحقق شخصية تُحفظ في حسابك" />
-      <div className="stack" style={{ gap: 12 }}>
+      <div className="ex-col" style={{ gap: 12 }}>
         <Card className="ex-prep">
           <Ring value={value} size={78} stroke={9}>
             <div className="col" style={{ gap: 0, alignItems: 'center' }}>
@@ -157,7 +159,7 @@ function Preparation({ exam }: { exam: TimetableExam }) {
           </Ring>
           <div className="grow">
             <div className="t-headline">{value >= 1 ? 'أنت جاهز تماماً' : value >= 0.5 ? 'تقدّم جيد' : 'لنبدأ الاستعداد'}</div>
-            <div className="t-footnote ink-2">{value >= 1 ? 'راجع التعليمات واحضر قبل الموعد بربع ساعة.' : `بقيت ${items.length - done} من ${items.length} خطوات قبل ${fmtDayMonth(exam.start)}.`}</div>
+            <div className="t-footnote ink-2">{value >= 1 ? 'راجع التعليمات واحضر قبل الموعد بربع ساعة.' : `بقيت ${items.length - done} من ${items.length} خطوات قبل الاختبار ${isToday(exam.start) ? 'اليوم' : `يوم ${fmtDayMonth(exam.start)}`}.`}</div>
             <div style={{ marginTop: 10 }}>
               <Button
                 variant={reminder ? 'gray' : 'tinted'}
@@ -184,7 +186,7 @@ function Preparation({ exam }: { exam: TimetableExam }) {
             return (
               <ListRow
                 key={it.id}
-                leading={<span className={['ex-check', on ? 'is-on' : ''].join(' ')}>{on ? <CheckCircle size={24} weight="fill" /> : <Circle size={24} />}</span>}
+                leading={<span className={['ex-check', on ? 'is-on' : ''].join(' ')}><IconTile icon={on ? CheckCircle : READY_ICON[it.id] ?? Circle} tone={on ? 'green' : 'slate'} size={30} weight={on ? 'fill' : 'duotone'} /></span>}
                 title={<span className={on ? 'ex-done' : ''}>{it.title}</span>}
                 subtitle={it.sub}
                 accessory={<Toggle checked={on} onChange={(v) => toggle(it.id, v)} label={it.title} />}
@@ -220,7 +222,7 @@ function Preparation({ exam }: { exam: TimetableExam }) {
 function Instructions({ exam }: { exam: TimetableExam }) {
   const rules = OFFICIAL_RULES.filter((r) => r.id !== 'attendance')
   return (
-    <motion.section {...fadeUp(5)} className="stack" style={{ gap: 12 }}>
+    <motion.section {...fadeUp(5)} className="ex-col" style={{ gap: 12 }}>
       <SectionHeader title="تعليمات الاختبار" sub={<OfficialTag source="bpc.edu.sa" />} />
       <Card className="ex-rules">
         {rules.map((r, i) => (
@@ -229,8 +231,8 @@ function Instructions({ exam }: { exam: TimetableExam }) {
       </Card>
       <div className="ex-foot-note" style={{ marginTop: -4 }}>
         نصوص منقولة حرفياً من لوائح الكليات المنشورة على bpc.edu.sa، وتخص الاختبارات النهائية كما وردت فيها.
-        <Pressable feedback="dim" className="ex-link" onPress={() => nav.toast({ title: 'المصدر الرسمي', body: `${SRC_BYLAWS.doc} — bpc.edu.sa`, tone: 'info' })}>
-          <ArrowSquareOut size={14} weight="bold" /> المصدر
+        <Pressable feedback="dim" className="ex-link" onPress={() => nav.openSheet('examSources', { title: 'المصادر الرسمية' })}>
+          <ArrowSquareOut size={14} weight="bold" /> المصادر
         </Pressable>
       </div>
 

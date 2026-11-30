@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import {
   ArrowBendUpLeft,
@@ -22,8 +23,8 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import { nav } from '@/app/store'
 import { CampusMapSVG, fitViewBox, type MapPin as Pin } from '@/components/CampusMap'
-import { ConceptTag, Pressable } from '@/ui'
-import type { Building, Pt, Tone } from '@/data/campus'
+import { ConceptTag, Pressable, Sheet } from '@/ui'
+import { BUILDINGS, type Building, type Pt, type Tone } from '@/data/campus'
 import type { NearbyItem, StepIcon } from './lib'
 import { fmtMeters } from './lib'
 
@@ -107,8 +108,13 @@ export function StepList({ steps, accent = 'var(--tint)' }: { steps: { icon: Ste
 
 /* ------------------------------ Mini campus map --------------------------- */
 export function MiniCampusMap({ route, selected, height = 190, pins, onPress, caption, focus, accessible }: { route?: Pt[]; selected?: string; height?: number; pins?: Pin[]; onPress?: () => void; caption?: ReactNode; focus?: Pt[]; accessible?: boolean }) {
-  const pts = focus ?? route ?? (pins?.length ? pins.map((p) => ({ x: p.x, y: p.y })) : [])
-  const vb = pts.length ? fitViewBox(pts, 46, 361 / height, 240) : undefined
+  const base = focus ?? route ?? (pins?.length ? pins.map((p) => ({ x: p.x, y: p.y })) : [])
+  const sb = selected ? BUILDINGS.find((b) => b.id === selected) : undefined
+  const pts: Pt[] = [...base]
+  if (sb) pts.push({ x: sb.fp.x, y: sb.fp.y - sb.levels * 7 - 16 }, { x: sb.fp.x + sb.fp.w + 10, y: sb.fp.y + sb.fp.d })
+  if (pins?.length) pins.forEach((p) => pts.push({ x: p.x, y: p.y - 40 }))
+  if (caption && pts.length) pts.push({ x: pts[0].x, y: Math.max(...pts.map((p) => p.y)) + 62 }) // room for the caption
+  const vb = pts.length ? fitViewBox(pts, 34, 361 / height, 240) : undefined
   const body = (
     <>
       <CampusMapSVG viewBox={vb} route={route} selected={selected} dim={!!selected} youAreHere={!!route} labels="full" pins={pins} north={false} routeTone={accessible ? 'accessible' : 'walk'} />
@@ -223,4 +229,13 @@ export function shareLocation(what: string) {
 export function useToggle(initial = false) {
   const [v, setV] = useState(initial)
   return [v, () => setV((x) => !x), setV] as const
+}
+
+/**
+ * The shared <Sheet> rendered at phone level (portal) so it covers the tab bar —
+ * a Sheet rendered inside a stack screen would sit underneath the tab bar.
+ */
+export function PhoneSheet(props: ComponentProps<typeof Sheet>) {
+  const host = typeof document !== 'undefined' ? document.querySelector('.phone-app') : null
+  return host ? createPortal(<Sheet {...props} />, host) : <Sheet {...props} />
 }

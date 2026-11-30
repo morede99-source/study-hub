@@ -4,7 +4,7 @@ import { ExamDetail } from './ExamDetail'
 import { ExamSession } from './ExamSession'
 import { ExamAdmin, AdminMessageSheet } from './ExamAdmin'
 import { ExamAdminStudent } from './ExamAdminStudent'
-import { SecureInfoSheet } from './parts'
+import { SecureInfoSheet, SourcesSheet } from './parts'
 import { examTimetable } from './data'
 import { fmtDayMonth, fmtTime } from '@/lib/time'
 
@@ -16,6 +16,7 @@ export const examScreens = {
   examAdminStudent: ExamAdminStudent,
   // sheets (opened with nav.openSheet)
   examSecureInfo: SecureInfoSheet,
+  examSources: SourcesSheet,
   examAdminMessage: AdminMessageSheet,
 }
 

@@ -7,6 +7,8 @@ import { Pressable } from './Pressable'
 export interface ScreenProps {
   /** Screen title — shown as a large title at the top, then in the compact bar on scroll. */
   title: string
+  /** Label used by the back button of screens pushed on top of this one (defaults to title). */
+  backTitle?: string
   /** Hide the large title (compact nav bar only), e.g. detail screens with their own hero. */
   compact?: boolean
   /** Small line under the large title (e.g. date). */
@@ -39,15 +41,15 @@ export interface ScreenProps {
  * area padded for the tab bar, optional sticky footer.
  */
 export function Screen(props: ScreenProps) {
-  const { title, compact, subtitle, titleAccessory, trailing, onBack, noBack, bleed, transparentBar, footer, background, fixed, children, className } = props
+  const { title, backTitle, compact, subtitle, titleAccessory, trailing, onBack, noBack, bleed, transparentBar, footer, background, fixed, children, className } = props
   const ctx = useRoute()
   const stack = useStore((s) => (ctx.tab ? s.stacks[ctx.tab] : null))
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(0)
 
-  useEffect(() => {
-    screenTitles.set(ctx.route.key, title)
-  }, [ctx.route.key, title])
+  // registered during render (not in an effect) so a screen pushed in the same
+  // update (deep links) can already read its predecessor's title for the back label
+  screenTitles.set(ctx.route.key, backTitle ?? title)
 
   const isModalRoot = ctx.presentation === 'modal'
   const canBack = !noBack && (isModalRoot || ctx.depth > 0)

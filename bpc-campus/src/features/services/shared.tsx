@@ -173,12 +173,13 @@ export function ContactRow({ c, showTitle, highlight }: { c: ContactEntry; showT
   )
 }
 
-export function ContactRows({ ids, showTitle }: { ids: string[]; showTitle?: boolean }) {
+/** `owner`: the department name — rows whose title differs from it show their own title. */
+export function ContactRows({ ids, showTitle, owner }: { ids: string[]; showTitle?: boolean; owner?: string }) {
   return (
     <>
       {ids.map((id) => {
         const c = contactById(id)
-        return c ? <ContactRow key={id} c={c} showTitle={showTitle} /> : null
+        return c ? <ContactRow key={id} c={c} showTitle={showTitle || (owner != null && c.title !== owner)} /> : null
       })}
     </>
   )

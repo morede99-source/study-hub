@@ -105,13 +105,13 @@ export function walkSteps(path: Pt[], destination: string, opts: { startLabel?: 
     const towardSpine = next && Math.abs(s.b.x - CAMPUS.spineX) < 1 && !onSpine
     const m = roundM(s.L)
     if (i === 0) {
-      steps.push({ icon: 'walk', text: `من ${start} اتجه ${DIR_AR(dx, dy)}${towardSpine ? ' نحو الممشى الرئيسي' : ''} لمسافة ${m} م.`, meters: s.L, t0: s.t0, t1: s.t1 })
+      steps.push({ icon: 'walk', text: `من ${start} اتجه ${DIR_AR(dx, dy)}${towardSpine ? ' نحو الممشى الرئيسي' : ''} لمسافة ${m}\u00a0م.`, meters: s.L, t0: s.t0, t1: s.t1 })
     } else {
       const p = segs[i - 1]
       const cross = (p.b.x - p.a.x) * dy - (p.b.y - p.a.y) * dx
       const right = cross > 0
       const where = onSpine ? 'وسر على الممشى الرئيسي' : `واتجه ${DIR_AR(dx, dy)}`
-      steps.push({ icon: right ? 'turn-right' : 'turn-left', text: `انعطف ${right ? 'يميناً' : 'يساراً'} ${where} لمسافة ${m} م.`, meters: s.L, t0: s.t0, t1: s.t1 })
+      steps.push({ icon: right ? 'turn-right' : 'turn-left', text: `انعطف ${right ? 'يميناً' : 'يساراً'} ${where} لمسافة ${m}\u00a0م.`, meters: s.L, t0: s.t0, t1: s.t1 })
     }
   })
   let side = ''
@@ -172,6 +172,8 @@ export function floorHighlights(b: Building, level: number, max = 2) {
 export const DEPARTMENT_IDS = new Set(['admissions', 'registration', 'finance', 'student-affairs', 'exams-unit', 'it-support', 'elearning', 'library', 'advising-eit', 'complaints', 'career', 'quality', 'community', 'research', 'reception', 'clinic'])
 
 /* ------------------------------ Room context ----------------------------- */
+const nb = (s: string) => s.replace(/ /g, '\u00a0')
+
 export type RoomContext =
   | { kind: 'exam'; exam: ExamInfo; today: boolean; title: string; detail: string }
   | { kind: 'class'; session: ClassSession; title: string; detail: string }
@@ -184,7 +186,7 @@ export function roomContext(code: string, now = new Date()): RoomContext | null 
       kind: 'exam',
       exam,
       today,
-      title: today ? `اختبارك اليوم هنا — ${exam.title} ${fmtTime(exam.start)}` : `اختبار ${exam.title} هنا — ${fmtWeekday(exam.start)} ${fmtTime(exam.start)}`,
+      title: today ? `اختبارك اليوم هنا — ${exam.title} ${nb(fmtTime(exam.start))}` : `اختبار ${exam.title} هنا — ${fmtWeekday(exam.start)} ${nb(fmtTime(exam.start))}`,
       detail: `${exam.type} · ${exam.code} · المقعد ${exam.seat}`,
     }
   }
@@ -200,7 +202,7 @@ export function roomContext(code: string, now = new Date()): RoomContext | null 
     return {
       kind: 'class',
       session: s,
-      title: `${isToday ? 'محاضرتك اليوم هنا' : 'محاضرتك هنا'} — ${s.title} ${fmtTime(t)}`,
+      title: `${isToday ? 'محاضرتك اليوم هنا' : 'محاضرتك هنا'} — ${s.title} ${nb(fmtTime(t))}`,
       detail: `${s.code} · ${days} · ${s.instructor}`,
     }
   }

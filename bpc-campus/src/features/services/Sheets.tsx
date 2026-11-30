@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarCheck, Clock, User, VideoCamera, Buildings, FilePdf, HandArrowDown, SealCheck } from '@phosphor-icons/react'
+import { CalendarCheck, Clock, User, VideoCamera, Buildings, FilePdf, HandArrowDown, SealCheck, FileText } from '@phosphor-icons/react'
 import { useParams } from '@/app/route'
-import { nav, setFlag, store, uid } from '@/app/store'
-import { Button, Chip, ConceptTag, DemoTag, IconTile, Pressable, SegmentedControl, Toggle } from '@/ui'
+import { nav, setFlag, store, uid, useFlag } from '@/app/store'
+import { Badge, Button, Chip, ConceptTag, DemoTag, IconTile, Pressable, SegmentedControl, Toggle } from '@/ui'
 import { addDays, fmtDayMonth, fmtTime, fmtWeekday, startOfDay } from '@/lib/time'
 import { STUDENT } from '@/data/student'
 import { FLAG, deptById, makeRef, type Booking, type LetterRequest } from './data'
@@ -192,6 +192,7 @@ export function LetterSheet() {
   const [level, setLevel] = useState(true)
   const [delivery, setDelivery] = useState<'pdf' | 'pickup'>('pdf')
   const [saving, setSaving] = useState(false)
+  const previous = useFlag<LetterRequest[]>(FLAG.letters, [])
 
   const submit = () => {
     setSaving(true)
@@ -210,6 +211,27 @@ export function LetterSheet() {
         <span className="t-footnote ink-2">خطاب يثبت أنك طالب منتظم في الكليات</span>
         <ConceptTag label="خدمة تصورية" />
       </div>
+
+      {previous.length > 0 && (
+        <div className="list-group svc-flat">
+          {previous.slice(0, 3).map((r) => (
+            <div className="list-row" key={r.id}>
+              <IconTile icon={FileText} tone="gold" size={30} />
+              <div className="list-row-main">
+                <div className="list-row-text">
+                  <div className="list-row-title">
+                    خطاب إلى {r.to} · {r.lang === 'en' ? 'English' : 'العربية'}
+                  </div>
+                  <div className="list-row-sub">
+                    <span className="en num">{r.id}</span> · {r.delivery === 'pdf' ? 'نسخة رقمية' : 'استلام من المكتب'}
+                  </div>
+                </div>
+                <Badge tone="orange">قيد الاعتماد</Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* paper preview */}
       <div className={['svc-letter', lang === 'en' ? 'is-en' : ''].join(' ')} aria-label="معاينة الخطاب">

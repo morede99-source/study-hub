@@ -93,7 +93,7 @@ export const initialExam = (): ExamSession => ({
   examId: 'net',
   status: 'scheduled',
   startedAt: null,
-  durationSec: 30 * 60,
+  durationSec: 60 * 60,
   extraSec: 0,
   pausedAt: null,
   pausedTotalMs: 0,

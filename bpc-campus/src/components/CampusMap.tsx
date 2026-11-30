@@ -431,7 +431,7 @@ export const CampusMapSVG = memo(function CampusMapSVG({
             <g key={j}>
               <circle cx={t.x + 1.6} cy={t.y + 2.2} r={t.r} fill="var(--cm-shadow)" />
               <circle cx={t.x} cy={t.y} r={t.r} fill="var(--cm-tree)" />
-              <circle cx={t.x - t.r * 0.3} cy={t.y - t.r * 0.32} r={t.r * 0.46} fill="var(--cm-tree-hi)" />
+              <circle cx={t.x - t.r * 0.28} cy={t.y - t.r * 0.3} r={t.r * 0.5} fill="var(--cm-tree-hi)" opacity={0.55} />
             </g>
           ))}
         </g>
@@ -472,9 +472,9 @@ export const CampusMapSVG = memo(function CampusMapSVG({
         <circle cx={m.x + m.w / 2 + mH * 0.32 - 5} cy={m.y + m.d / 2 - mH - 5} r={5} fill="var(--cm-dome-hi)" opacity={0.55} />
         {/* minaret: a slim extruded tower on the north-east corner */}
         {(() => {
-          const t = 9
-          const tx = m.x + m.w - t - 3
-          const ty = m.y + 3
+          const t = 12
+          const tx = m.x + m.w - t - 4
+          const ty = m.y + 4
           const tH = Math.max(10, 30 * depth)
           const tox = tH * 0.32
           return (
@@ -482,7 +482,7 @@ export const CampusMapSVG = memo(function CampusMapSVG({
               <path d={`M ${tx} ${ty} L ${tx} ${ty + t} L ${tx + tox} ${ty + t - tH} L ${tx + tox} ${ty - tH} Z`} fill="var(--map-bldg-side)" stroke="var(--map-bldg-stroke)" strokeWidth={0.5} />
               <path d={`M ${tx} ${ty + t} L ${tx + t} ${ty + t} L ${tx + t + tox} ${ty + t - tH} L ${tx + tox} ${ty + t - tH} Z`} fill="var(--map-bldg-front)" stroke="var(--map-bldg-stroke)" strokeWidth={0.5} />
               <rect x={tx + tox} y={ty - tH} width={t} height={t} fill="var(--map-bldg-top)" stroke="var(--map-bldg-stroke)" strokeWidth={0.6} />
-              <circle cx={tx + tox + t / 2} cy={ty - tH + t / 2} r={3.2} fill="url(#cm-dome)" />
+              <circle cx={tx + tox + t / 2} cy={ty - tH + t / 2} r={4.2} fill="url(#cm-dome)" />
             </g>
           )
         })()}

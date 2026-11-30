@@ -48,7 +48,7 @@ export function StackView({ tab }: { tab: TabId }) {
   const active = useStore((s) => s.activeTab === tab)
   const top = stack.length - 1
   return (
-    <div className={['stack', active ? 'is-active' : ''].join(' ')} style={{ display: active ? 'block' : 'none' }}>
+    <div className={['nav-stack', active ? 'is-active' : ''].join(' ')} style={{ display: active ? 'block' : 'none' }}>
       <AnimatePresence initial={false}>
         {stack.map((r, i) => (
           <StackItem key={r.key} route={r} index={i} top={top} tab={tab} />

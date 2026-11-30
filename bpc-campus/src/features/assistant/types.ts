@@ -88,7 +88,7 @@ export interface RowItem {
 }
 
 export type Block =
-  | { k: 'plan'; building: number; level: number; highlight?: string; route?: Pt[]; caption: string }
+  | { k: 'plan'; building: number; level: number; highlight?: string; selected?: string; route?: Pt[]; caption: string }
   | { k: 'map'; focus: { x: number; y: number; w: number; h: number }; selected?: string; route?: Pt[]; pins?: { x: number; y: number; label?: string; tone?: Tone; kind?: 'pin' | 'dot' }[]; youAreHere?: boolean; caption: string }
   | { k: 'facts'; items: { label: string; value: string; sub?: string }[] }
   | { k: 'steps'; items: { icon: IconKey; text: string }[]; meta?: string }

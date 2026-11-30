@@ -12,7 +12,7 @@ import { STUDENT } from '@/data/student'
 import { fmtClock, fmtTime, fmtTimeLong } from '@/lib/time'
 import { examInfo, PROCTOR, ruleById, SRC_BYLAWS } from './data'
 import { NET_QUESTIONS, OPTION_LETTERS, type ExamQuestion } from './questions'
-import { QText, SimPill, SecureInfoLink } from './parts'
+import { QText, SimPill, SecureInfoLink, plainText } from './parts'
 import { student, proctor, useCohort, useExamWatchdog, useLightStatusBar, useNoteAt, useSubmitReason, confirmationCode, answeredCount, Q_TOTAL } from './session'
 
 /* ============================================================================
@@ -28,7 +28,27 @@ export function ExamSession() {
   if (id !== 'net' || !exam)
     return (
       <Screen title="الاختبار الرقمي">
-        <EmptyState icon={ExamIcon} title="هذا الاختبار غير متاح رقمياً" message="العرض التجريبي متاح لاختبار «شبكات الحاسب» اليوم." action={<Button onPress={() => nav.dismiss()}>حسناً</Button>} />
+        <EmptyState
+          icon={ExamIcon}
+          title="لم يُفتح هذا الاختبار بعد"
+          message={exam ? `يُتاح الدخول إلى «${exam.title}» عند سماح المراقب في موعده. العرض التجريبي متاح لاختبار «شبكات الحاسب» اليوم.` : 'العرض التجريبي متاح لاختبار «شبكات الحاسب» اليوم.'}
+          action={
+            <div className="row" style={{ gap: 8, marginTop: 6 }}>
+              <Button variant="gray" onPress={() => nav.dismiss()}>
+                إغلاق
+              </Button>
+              <Button
+                icon={Lock}
+                onPress={() => {
+                  nav.dismiss()
+                  window.setTimeout(() => nav.present('examSession', { id: 'net' }), 380)
+                }}
+              >
+                جرّب الاختبار التجريبي
+              </Button>
+            </div>
+          }
+        />
       </Screen>
     )
 
@@ -48,6 +68,12 @@ export function ExamSession() {
     )
   if (status === 'live' || status === 'paused') return <Runner />
   return <Receipt title={exam.title} code={exam.code} />
+}
+
+/** "9:16:49 ص" */
+function fmtTimeSec(d: Date) {
+  const h = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12
+  return `${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'ص' : 'م'}`
 }
 
 /* ================================ Pre-check =============================== */
@@ -566,7 +592,7 @@ function Navigator({ onPick, onReview }: { onPick: (n: number) => void; onReview
   const e = useStore((s) => s.exam)
   const answered = answeredCount(e)
   return (
-    <div className="stack" style={{ gap: 16 }}>
+    <div className="ex-col ex-sheet" style={{ gap: 16 }}>
       <div className="exn-sum">
         <span>
           أجبت عن <b className="num">{answered}</b> من <span className="num">{Q_TOTAL}</span>
@@ -660,7 +686,7 @@ function Review({ onJump }: { onJump: (n: number) => void }) {
 
 function ReviewRow({ q, n, ans, flagged, onPress }: { q: ExamQuestion; n: number; ans?: string; flagged: boolean; onPress: () => void }) {
   const idx = q.options.findIndex((o) => o.id === ans)
-  const plain = (t: string) => t.replace(/`/g, '')
+  const plain = plainText
   return (
     <ListRow
       leading={<span className={['exrv-n', ans ? 'is-ans' : ''].join(' ')}>{n + 1}</span>}
@@ -677,7 +703,7 @@ function DemoTools({ close, onLeave }: { close: () => void; onLeave: () => void 
   const e = useStore((s) => s.exam)
   const paused = e.status === 'paused'
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="ex-col ex-sheet" style={{ gap: 18 }}>
       <div className="t-footnote ink-2">أدوات لمقدّم العرض لمحاكاة ما يحدث في القاعة. لا تظهر للطالب في التطبيق الفعلي.</div>
       <ListGroup header="تجربة الطالب">
         <ListRow icon={SignOut} tone="red" title="محاولة الخروج من التطبيق" subtitle="تُمنع المحاولة وتُسجَّل ويُبلَّغ المراقب" onPress={onLeave} />
@@ -781,7 +807,7 @@ function ViolationOverlay({ v, count, onBack }: { v: { t: number; kind: 'leave-a
         <div className="exo-facts">
           <div>
             <span>وقت المحاولة</span>
-            <b className="num">{fmtTimeLong(new Date(v.t)).replace(/(\d+:\d+)/, (m) => `${m}:${String(new Date(v.t).getSeconds()).padStart(2, '0')}`)}</b>
+            <b className="num">{fmtTimeSec(new Date(v.t))}</b>
           </div>
           <div>
             <span>عدد المحاولات</span>
@@ -905,15 +931,15 @@ function Receipt({ title, code }: { title: string; code: string }) {
             <b className={['num', e.violations.length ? 'c-red' : ''].join(' ')}>{e.violations.length}</b>
           </div>
           <div>
-            <span>المقعد</span>
-            <b className="num">14 · 2111</b>
+            <span>القاعة · المقعد</span>
+            <b className="num">2111 / 14</b>
           </div>
         </div>
       </motion.div>
 
       <ListGroup>
         <ListRow icon={LockOpen} tone="green" title="أُلغي قفل الجهاز" subtitle="عاد الجهاز إلى وضعه الطبيعي (محاكاة)" />
-        <ListRow icon={SealCheck} tone="blue" title="النتيجة" subtitle="تُعلن بعد التصحيح واعتماد أستاذ المقرر — ستصلك إشعاراً" wrap />
+        <ListRow icon={SealCheck} tone="blue" title="النتيجة" subtitle="تُعلن بعد التصحيح واعتماد أستاذ المقرر، وسيصلك إشعار بذلك" wrap />
       </ListGroup>
 
       {e.violations.length > 0 && (

@@ -266,7 +266,7 @@ function DepartmentView({ d }: { d: Department }) {
       <section className="svc-stack" style={{ gap: 10 }}>
         <ListGroup header="التواصل الرسمي">
           {d.contacts.length > 0 ? (
-            <ContactRows ids={d.contacts} />
+            <ContactRows ids={d.contacts} owner={d.name} />
           ) : (
             <ContactRows ids={['main-phone', 'info-email']} showTitle />
           )}

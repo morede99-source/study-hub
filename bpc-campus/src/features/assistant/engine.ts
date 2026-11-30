@@ -194,12 +194,13 @@ const W = {
   id: K('بطاقتي', 'البطاقه الجامعيه', 'الهويه الجامعيه', 'هويتي', 'بطاقه', 'id card', 'student id', 'digital id'),
   greet: K('السلام', 'سلام', 'هلا', 'مرحبا', 'مرحبتين', 'اهلا', 'هاي', 'صباح الخير', 'مساء الخير', 'hi', 'hello', 'hey', 'salam'),
   thanks: K('شكرا', 'مشكور', 'مشكوره', 'يعطيك العافيه', 'تسلم', 'جزاك الله', 'الله يعطيك', 'thanks', 'thank', 'thx'),
-  identity: K('من انت', 'مين انت', 'وش انت', 'ايش انت', 'انت مين', 'عرف بنفسك', 'وش تقدر', 'ايش تقدر', 'وش تسوي', 'تقدر تساعدني', 'كيف تساعدني', 'who are you', 'what can you do', 'what are you', 'help me', 'help'),
+  identity: K('وش الخدمات', 'الخدمات اللي تقدمها', 'تقدمها', 'من انت', 'مين انت', 'وش انت', 'ايش انت', 'انت مين', 'عرف بنفسك', 'وش تقدر', 'ايش تقدر', 'وش تسوي', 'تقدر تساعدني', 'كيف تساعدني', 'who are you', 'what can you do', 'what are you', 'help me', 'help'),
   duration: K('مده', 'مدته', 'مدتها', 'كم ساعه', 'كم يطول', 'duration', 'how long'),
   semester: K('الفصل', 'الترم', 'الفصل الدراسي', 'semester', 'term'),
   hours: K('hours', 'دوام', 'دوامهم', 'تفتح', 'يفتح', 'يقفل', 'تقفل', 'مفتوح', 'مفتوحه', 'اوقات', 'opening hours', 'open', 'close'),
   nearest: K('اقرب', 'قريب', 'nearest', 'closest', 'near'),
-  parking: K('مواقف', 'موقف', 'باركنق', 'باركينج', 'سيارتي', 'سياره', 'اوقف', 'parking', 'park my car'),
+  parking: K('مواقف', 'موقف', 'باركنق', 'باركينج', 'سيارتي', 'سياره', 'اوقف', 'parking', 'park'),
+  years: K('كم سنه', 'كم سنة', 'مده الدراسه', 'سنوات الدراسه', 'how many years', 'how long is'),
   restroom: K('دورات مياه', 'دوره مياه', 'دورات المياه', 'حمام', 'حمامات', 'تواليت', 'wc', 'toilet', 'restroom', 'bathroom', 'washroom'),
   mosque: K('جامع', 'مسجد', 'مصلى', 'مصلي', 'اصلي', 'صلاه', 'mosque', 'prayer', 'pray'),
   pronoun: K('لها', 'له', 'لهم', 'هناك', 'نفسه', 'نفسها', 'there'),
@@ -212,7 +213,7 @@ const PLACE_SYN: Record<string, KW> = {
   finance: K('الماليه', 'الاداره الماليه', 'الحسابات', 'finance', 'financial', 'accounts office'),
   admissions: K('القبول والمنح', 'اداره القبول', 'القبول', 'admission office', 'admissions', 'grants'),
   registration: K('الشؤون التعليميه', 'الشئون التعليميه', 'التسجيل', 'registrar', 'educational affairs'),
-  'student-affairs': K('شؤون الطلاب', 'شئون الطلاب', 'شون الطلاب', 'شؤون الطلبه', 'student affairs'),
+  'student-affairs': K('شؤون الطلاب', 'شئون الطلاب', 'شون الطلاب', 'شؤون الطلبه', 'خطاب تعريف', 'خطاب', 'اوراقي', 'معامله', 'معاملتي', 'student affairs'),
   'exams-unit': K('وحده الاختبارات', 'مكتب الاختبارات', 'قسم الاختبارات', 'exams unit', 'examinations unit', 'اعذار'),
   'it-support': K('الدعم الفني', 'دعم فني', 'الدعم التقني', 'واي فاي', 'الواي فاي', 'الانترنت', 'wifi', 'كلمه المرور', 'كلمه السر', 'باسورد', 'الايميل الجامعي', 'it support', 'technical support', 'helpdesk', 'password'),
   elearning: K('التعلم الالكتروني', 'التعليم الالكتروني', 'بلاك بورد', 'بلاكبورد', 'blackboard', 'lms', 'elearning', 'e learning'),
@@ -352,6 +353,12 @@ function detectNamedRoom(q: Q): string | undefined {
   return out?.code
 }
 
+const WEEKDAY_KW: KW[] = [K('الاحد', 'sunday'), K('الاثنين', 'الاتنين', 'monday'), K('الثلاثاء', 'الثلاثا', 'tuesday'), K('الاربعاء', 'الاربعا', 'wednesday'), K('الخميس', 'thursday'), K('الجمعه', 'friday'), K('السبت', 'saturday')]
+function weekdayOf(q: Q): number | undefined {
+  const i = WEEKDAY_KW.findIndex((kw) => hit(q, kw) >= 0.9)
+  return i >= 0 ? i : undefined
+}
+
 /* ================================ Helpers ================================= */
 const LV = ['الأرضي', 'الأول', 'الثاني', 'الثالث']
 const lvShort = (l: number) => LV[l] ?? String(l)
@@ -399,6 +406,19 @@ const bldgPts = (b: Building): Pt[] => [
 const contactItems = (cs: OfficialContact[]) => cs.map((c) => ({ kind: c.kind, label: c.label, value: c.value }))
 const GENERAL_CONTACTS = [CONTACTS.main, CONTACTS.email, CONTACTS.whatsapp]
 
+/** Map focus around the destination: the building + the last stretch of the route. */
+const nearEnd = (route: Pt[], r = 150) => {
+  const e = route[route.length - 1]
+  return route.filter((p) => Math.hypot(p.x - e.x, p.y - e.y) <= r)
+}
+/** Arabic counted noun for hours: 3–10 → ساعات, otherwise ساعة */
+export const hrs = (n: number) => `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'ساعات' : 'ساعة'}`
+/** «الأحد – الخميس · 8:00 ص – 2:30 م» → two rows */
+const hoursRows = (h: string) => {
+  const [days, time] = h.split(' · ')
+  return time ? [{ label: 'أيام العمل', value: days }, { label: 'ساعات العمل', value: time }] : [{ label: 'أوقات العمل', value: h }]
+}
+
 const nameWithEn = (ar: string, en: string | undefined, q: Q) => (q.en && en ? `${ar} (${en})` : ar)
 
 /* =============================== Answers ================================== */
@@ -423,7 +443,7 @@ function roomAnswer(code: string, q: Q, directions: boolean): Answer {
       items: [
         { label: 'المبنى', value: String(b.number), sub: b.short },
         { label: 'الدور', value: lvShort(r.level), sub: r.level === 0 ? 'بجوار المدخل' : r.level === 1 ? 'درج أو مصعد' : 'مصعد متاح' },
-        { label: isLecture ? 'القاعة' : 'الرقم', value: code, sub: r.capacity ? `${KIND_LABEL[r.kind]} · ${r.capacity} مقعداً` : KIND_LABEL[r.kind] },
+        { label: isLecture ? 'القاعة' : 'الرقم', value: code, sub: r.capacity ? `${r.capacity} مقعداً` : KIND_LABEL[r.kind] },
       ],
     },
   ]
@@ -527,7 +547,9 @@ function instructorAnswer(ins: (typeof INSTRUCTORS)[number], q: Q, directions: b
   return {
     ...base,
     intent: 'place',
-    lead: `مكتب **${ins.name}** في ${isAdvisor ? 'الإرشاد الأكاديمي' : 'مكاتب أعضاء هيئة التدريس'} — **مبنى ${r.building}**، **${levelName(r.level)}** (${code}).${isAdvisor ? ' وهو مرشدك الأكاديمي.' : ''} يدرّسك: **${courses.join('، ')}**.`,
+    lead: isAdvisor
+      ? `مرشدك الأكاديمي **${ins.name}**، ومكتبه في الإرشاد الأكاديمي — **مبنى ${r.building}**، **${levelName(r.level)}** (${code}). ويدرّسك أيضاً: **${courses.join('، ')}**.`
+      : `مكتب **${ins.name}** في مكاتب أعضاء هيئة التدريس — **مبنى ${r.building}**، **${levelName(r.level)}** (${code}). يدرّسك: **${courses.join('، ')}**.`,
     blocks: base.blocks.filter((b) => b.k !== 'rows' && b.k !== 'notice'),
     sources: [{ kind: 'demo', title: 'أسماء أعضاء هيئة التدريس ومكاتبهم في الجدول توضيحية' }, CONCEPT_LAYOUT],
     followups: ['كيف أوصل لها؟', 'وش عندي اليوم؟'],
@@ -565,7 +587,7 @@ function placeAnswer(id: string, q: Q, directions: boolean, focusHours = false, 
 
   const blocks: Block[] = []
   if (directions) {
-    blocks.push({ k: 'map', focus: focusFor([...route.slice(-3), ...bldgPts(b)], 34), selected: b.id, route, youAreHere: true, caption: `من ${CAMPUS.youAreHere.label} إلى مبنى ${b.number}` })
+    blocks.push({ k: 'map', focus: focusFor([...nearEnd(route), ...bldgPts(b)], 34), selected: b.id, route, youAreHere: true, caption: `من ${CAMPUS.youAreHere.label} إلى مبنى ${b.number}` })
   } else if (r) {
     blocks.push({ k: 'plan', building: b.number, level: r.level, highlight: r.code, route: d?.plan, caption: `${levelName(r.level)} · مبنى ${b.number}` })
   }
@@ -584,7 +606,7 @@ function placeAnswer(id: string, q: Q, directions: boolean, focusHours = false, 
     blocks.push({ k: 'hours', prov: 'official', rows: [{ label: 'الدوام الصباحي', value: LIBRARY_HOURS.morning }, { label: 'الدوام المسائي', value: LIBRARY_HOURS.evening }] })
     sources.push(official(SRC.library))
   } else {
-    blocks.push({ k: 'hours', prov: 'demo', rows: [{ label: 'أوقات العمل', value: b.hours }] })
+    blocks.push({ k: 'hours', prov: 'demo', rows: hoursRows(b.hours) })
   }
 
   const note = DEPT_NOTE[id]
@@ -685,7 +707,7 @@ function buildingAnswer(id: string, q: Q, directions: boolean): Answer {
   if (directions) lead += ` الطريق من ${CAMPUS.youAreHere.label} نحو **${minutes} دقائق** مشياً.`
 
   const blocks: Block[] = [
-    { k: 'map', focus: focusFor([...route.slice(-3), ...bldgPts(b)], 34), selected: b.id, route, youAreHere: true, caption: `مبنى ${b.number} · ${minutes} د مشياً من P1` },
+    { k: 'map', focus: focusFor([...nearEnd(route), ...bldgPts(b)], 34), selected: b.id, route, youAreHere: true, caption: `مبنى ${b.number} · ${minutes} د مشياً من P1` },
     { k: 'facts', items: [{ label: 'المبنى', value: String(b.number), sub: b.short }, { label: 'الأدوار', value: String(b.levels), sub: 'مصعد متاح' }, { label: 'المسافة', value: `${meters} م`, sub: `${minutes} د مشياً` }] },
   ]
   if (college) {
@@ -693,7 +715,7 @@ function buildingAnswer(id: string, q: Q, directions: boolean): Answer {
   } else {
     blocks.push({ k: 'tags', title: 'المرافق', items: b.facilities })
   }
-  blocks.push({ k: 'hours', prov: 'demo', rows: [{ label: 'أوقات المبنى', value: b.hours }] })
+  blocks.push({ k: 'hours', prov: 'demo', rows: hoursRows(b.hours) })
 
   const sources: Prov[] = []
   if (college) sources.push({ kind: 'official', title: `عنوان الكلية في الموقع الرسمي: «مبنى رقم ${college.building}»`, url: college.page }, official(SRC.majors))
@@ -786,7 +808,7 @@ function restroomAnswer(q: Q, ctx: EngineCtx): Answer {
     thinking: 'أبحث في مخطط الحرم…',
     lead: `دورات المياه متوفرة في **كل مبنى وكل دور**، في وسط المبنى بجوار **الدرج والمصعد**. الأقرب إلى ${label}: في ${levelName(r.level)} نفسه، على بُعد نحو **${meters} م**.`,
     blocks: [
-      { k: 'plan', building: b.number, level: r.level, highlight: r.code, route, caption: `${levelName(r.level)} · مبنى ${b.number} — إلى دورات المياه` },
+      { k: 'plan', building: b.number, level: r.level, selected: r.code, route, caption: `${levelName(r.level)} · مبنى ${b.number} — من ${r.code} إلى دورات المياه` },
       {
         k: 'steps',
         items: [
@@ -818,12 +840,11 @@ function mosqueAnswer(q: Q, directions: boolean): Answer {
     blocks: [
       {
         k: 'map',
-        focus: focusFor([{ x: m.x, y: m.y }, { x: m.x + m.w, y: m.y + m.d }, ...bldgPts(b7), ...(directions ? [CAMPUS.youAreHere] : [])]),
-        selected: 'b7',
-        pins: [{ x: m.x + m.w / 2, y: m.y - 2, label: 'الجامع', tone: 'gold' }],
+        focus: focusFor([{ x: m.x - 40, y: m.y - 30 }, { x: m.x + m.w + 20, y: m.y + m.d + 30 }]),
+        pins: [{ x: m.x + m.w / 2, y: m.y + 8, tone: 'gold' }],
         route: directions ? [CAMPUS.youAreHere, { x: CAMPUS.spineX, y: CAMPUS.youAreHere.y }, { x: CAMPUS.spineX, y: m.y + m.d / 2 }, { x: m.x, y: m.y + m.d / 2 }] : undefined,
         youAreHere: directions,
-        caption: 'الجامع ومصلى مركز الخدمات الطلابية',
+        caption: 'جامع الكليات — شرق الحرم',
       },
       { k: 'facts', items: [{ label: 'الجامع', value: 'شرق', sub: 'بجوار P2' }, { label: 'المصلى', value: '7004', sub: 'مبنى 7 · الأرضي' }, { label: 'من P1', value: '4 د', sub: 'مشياً تقريباً' }] },
     ],
@@ -946,10 +967,16 @@ function examAnswer(q: Q): Answer {
 function scheduleAnswer(q: Q): Answer {
   const now = new Date()
   const wantTomorrow = hit(q, W.tomorrow) > 0
+  const named = weekdayOf(q)
   let date: Date
   let weekday: number
   let isToday: boolean
-  if (wantTomorrow) {
+  if (named !== undefined && !wantTomorrow) {
+    const n = (named - now.getDay() + 7) % 7
+    date = addDays(startOfDay(now), n)
+    weekday = named
+    isToday = n === 0
+  } else if (wantTomorrow) {
     date = addDays(startOfDay(now), 1)
     weekday = date.getDay()
     isToday = false
@@ -961,6 +988,7 @@ function scheduleAnswer(q: Q): Answer {
   }
   const classes = weekday <= 4 ? classesOn(weekday) : []
   const dayLabel = wantTomorrow ? 'غداً' : isToday ? 'اليوم' : `يوم ${WEEKDAYS_AR[weekday]}`
+  const isWeekendToday = named === undefined && !wantTomorrow && !isToday
   const next = classes.find((c) => !isToday || sessionTimes(c, date).end > now)
   const ongoing = isToday ? classes.find((c) => { const t = sessionTimes(c, date); return t.start <= now && t.end > now }) : undefined
 
@@ -969,7 +997,7 @@ function scheduleAnswer(q: Q): Answer {
   else if (!next) lead = `انتهت محاضراتك لليوم — كانت ${classes.length} محاضرات. استمتع ببقية يومك!`
   else if (ongoing) lead = `لديك ${dayLabel} **${classes.length} محاضرات**. الآن: **${ongoing.title}** في القاعة ${ongoing.room} حتى ${fmtTime(sessionTimes(ongoing, date).end)}${classes.indexOf(ongoing) < classes.length - 1 ? `، وبعدها **${classes[classes.indexOf(ongoing) + 1].title}** الساعة **${fmtTime(sessionTimes(classes[classes.indexOf(ongoing) + 1], date).start)}**` : ''}.`
   else lead = `لديك ${dayLabel} **${classes.length} محاضرات**. ${isToday ? 'التالية' : 'الأولى'}: **${next.title}** الساعة **${fmtTime(sessionTimes(next, date).start)}** في **القاعة ${next.room}**.`
-  if (!isToday && !wantTomorrow && classes.length) lead = `اليوم عطلة. ` + lead
+  if (isWeekendToday && classes.length) lead = `اليوم عطلة نهاية الأسبوع. ` + lead
 
   const focus = ongoing && classes.indexOf(ongoing) < classes.length - 1 ? classes[classes.indexOf(ongoing) + 1] : next
   const blocks: Block[] = []
@@ -1005,10 +1033,10 @@ function creditsAnswer(q: Q): Answer {
   return A({
     intent: 'credits',
     thinking: 'أراجع خطتك الدراسية…',
-    lead: `أنهيت **${p.completed} ساعة** من أصل **${p.total} ساعة** في خطة ${PROGRAM.nameAr}، وباقي لك **${p.remaining} ساعة** — منها ${p.inProgress} ساعة تدرسها هذا الفصل.`,
+    lead: `أنهيت **${hrs(p.completed)}** من أصل **${hrs(p.total)}** في خطة ${PROGRAM.nameAr}، وباقي لك **${hrs(p.remaining)}** — منها ${hrs(p.inProgress)} تدرسها هذا الفصل.`,
     blocks: [
       { k: 'progress', completed: p.completed, inProgress: p.inProgress, remaining: p.remaining, total: p.total, percent: p.percent, gpa: p.gpa },
-      { k: 'notice', tone: 'slate', icon: 'info', title: 'بعد هذا الفصل', text: `إذا اجتزت مقررات الفصل الحالي يتبقى لك ${p.remainingAfterCurrent} ساعة، أي ما يعادل ${Math.ceil(p.remainingAfterCurrent / 17)} فصول تقريباً بالخطة المعتادة.` },
+      { k: 'notice', tone: 'slate', icon: 'info', title: 'بعد هذا الفصل', text: `إذا اجتزت مقررات الفصل الحالي يتبقى لك ${hrs(p.remainingAfterCurrent)}، أي ما يعادل ${Math.ceil(p.remainingAfterCurrent / 17)} فصول تقريباً بالخطة المعتادة.` },
     ],
     actions: [
       { label: 'الخطة الدراسية', icon: 'list', to: go('profile', 'studyPlan'), primary: true },
@@ -1030,7 +1058,7 @@ function coursesAnswer(q: Q): Answer {
   return A({
     intent: 'credits',
     thinking: 'أراجع خطتك الدراسية…',
-    lead: `تدرس هذا الفصل (${STUDENT.levelName}) **${cs.length} مقررات** بمجموع **${total} ساعة** معتمدة:`,
+    lead: `تدرس هذا الفصل (${STUDENT.levelName}) **${cs.length} مقررات** بمجموع **${hrs(total)}** معتمدة:`,
     blocks: [{ k: 'rows', prov: 'official', items: cs.map<RowItem>((c) => ({ icon: 'book', tone: 'blue', title: c.name_ar || c.name_en, en: c.code, value: `${c.credits} س`, sub: c.slotName ? `بديل ${c.slotName}` : undefined, to: go('profile', 'course', { code: c.code }) })) }],
     actions: [{ label: 'الخطة الدراسية', icon: 'list', to: go('profile', 'studyPlan'), primary: true }, { label: 'الجدول', icon: 'calendar', to: go('profile', 'schedule') }],
     sources: [official(SRC.cePlan), DEMO_STUDENT],
@@ -1155,6 +1183,29 @@ function admissionAnswer(q: Q): Answer {
     actions,
     sources,
     followups: ['كم نسبة القبول في هندسة الحاسب؟', 'وش تخصصات كلية الهندسة؟'],
+    en: q.en,
+  })
+}
+
+/* ----------------------------- One program -------------------------------- */
+function programAnswer(hitP: { college: OfficialCollege; program: OfficialProgram }, q: Q): Answer {
+  const { college: c, program: p } = hitP
+  const idx = c.programs.indexOf(p)
+  const fee = c.id === 'pd' ? c.fees[idx === 0 ? 0 : idx === 3 ? 2 : 1] : c.fees[0]
+  return A({
+    intent: 'programs',
+    thinking: 'أراجع البرامج المعتمدة لعام 1448هـ…',
+    lead: `مدة الدراسة في **${p.name}** **${p.years} سنوات** للحصول على درجة البكالوريوس (${p.gender})، ضمن ${c.name}.`,
+    blocks: [
+      { k: 'facts', items: [{ label: 'مدة الدراسة', value: `${p.years}`, sub: 'سنوات' }, { label: 'بعد المنحة', value: fmtSAR(fee.after).replace(' ر.س', ''), sub: 'ر.س للفصل' }, { label: 'الثانوية', value: p.min?.hs ?? '70%', sub: p.min ? 'حد أدنى' : 'نسبة موزونة' }] },
+      { k: 'rows', title: 'المؤهل المطلوب', prov: 'official', items: [{ icon: 'student', tone: 'blue', title: c.qualification }] },
+    ],
+    actions: [
+      { label: 'البرامج الأكاديمية', icon: 'cap', to: go('profile', 'programs'), primary: true },
+      { label: 'موقع الكلية', icon: 'pin', to: go('map', 'building', { id: c.buildingId }) },
+    ],
+    sources: [official(SRC.majors)],
+    followups: [`كم نسبة القبول في ${p.name}؟`, `كم رسوم ${p.name}؟`],
     en: q.en,
   })
 }
@@ -1501,11 +1552,19 @@ export function respond(raw: string, ctx: EngineCtx = {}): Answer {
     /* 4. a course by code or name («وين محاضرة الشبكات؟») */
     const course = detectCourse(q)
     if (course && (where || directions || h('schedule') || h('when') || /[a-z]{2,4}\s?\d{3}/.test(q.n)) && !h('fees')) return courseAnswer(course, q, directions)
+    /* 4a. «مين مرشدي؟» → the student's advisor */
+    if (/مرشدي|my advisor/.test(q.n)) {
+      const adv = INSTRUCTORS.find((i) => i.name === STUDENT.advisor)
+      if (adv) return instructorAnswer(adv, q, directions)
+    }
+    /* 4a'. «كم سنة دراسة طب الأسنان؟» → program facts */
+    const progHit = detectProgram(q)
+    if (progHit && (h('years') || (h('programs') && !h('admission') && !h('highschool')))) return programAnswer(progHit, q)
     /* 4b. an instructor's office («وين مكتب د. سامر؟») */
     const ins = detectInstructor(q)
     if (ins && !h('exam')) return instructorAnswer(ins, q, directions)
     /* 5. schedule */
-    if (h('schedule') || (h('have') && (h('today') || h('tomorrow')) && !place)) {
+    if (h('schedule') || (h('have') && (h('today') || h('tomorrow') || weekdayOf(q) !== undefined) && !place)) {
       if (!(where && place)) return scheduleAnswer(q)
     }
     /* 6. study plan */

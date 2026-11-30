@@ -79,7 +79,7 @@ for (const theme of ['light', 'dark']) {
     const entry = { name, theme, errors: [...new Set(errors)], overflow }
     if (has('--buttons') && theme === 'light') {
       const count = await page.evaluate(() => {
-        const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.stack.is-active .stack-item[aria-hidden="false"]')
+        const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.nav-stack.is-active .stack-item[aria-hidden="false"]')
         const root = top[top.length - 1] || document.getElementById('phone-screen')
         const els = [...root.querySelectorAll('button, a[href], [role="button"], [role="switch"], [role="tab"], .fp-room.is-pressable, .cm-bldg.is-pressable')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
         els.forEach((e, i) => e.setAttribute('data-sweep', String(i)))
@@ -89,7 +89,7 @@ for (const theme of ['light', 'dark']) {
       for (let i = 0; i < Math.min(count, 60); i++) {
         await openScreen(page, name)
         await page.evaluate(() => {
-          const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.stack.is-active .stack-item[aria-hidden="false"]')
+          const top = window.__bpc.store.get().modals.length ? document.querySelectorAll('.modal-item') : document.querySelectorAll('.nav-stack.is-active .stack-item[aria-hidden="false"]')
           const root = top[top.length - 1] || document.getElementById('phone-screen')
           const els = [...root.querySelectorAll('button, a[href], [role="button"], [role="switch"], [role="tab"], .fp-room.is-pressable, .cm-bldg.is-pressable')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
           els.forEach((e, j) => e.setAttribute('data-sweep', String(j)))

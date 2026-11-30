@@ -372,10 +372,19 @@ export function ZoomableFloorPlan(props: FloorPlanProps & { height?: number | st
       const offY = (ch - vbH * k) / 2
       const ww = wrap.offsetWidth
       const wh = wrap.offsetHeight
-      const s = Math.max(1, Math.min(maxFocusScale, Math.min(ww / (bx.w * k), wh / (bx.h * k)) * 0.88))
+      const svgH = vbH * k
+      const fit = Math.min(ww / (bx.w * k), wh / (bx.h * k))
+      const fillH = wh / svgH // scale at which the plan fills the frame's height
+      const s = Math.max(1, Math.min(maxFocusScale, Math.max(fillH, fit * 0.85)))
       const cx = offX + (bx.x + bx.w / 2 + 6) * k
       const cy = offY + (bx.y + bx.h / 2 + 6) * k
-      inst.setTransform(ww / 2 - cx * s, wh / 2 - cy * s, s, time, 'easeOut')
+      // keep the plan covering the frame (no empty bands) when it is large enough
+      let x = ww / 2 - cx * s
+      let y = wh / 2 - cy * s
+      x = Math.min(-offX * s, Math.max(ww - (offX + vbW * k) * s, x))
+      if (svgH * s >= wh) y = Math.min(-offY * s, Math.max(wh - (offY + svgH) * s, y))
+      else y = (wh - svgH * s) / 2 - offY * s
+      inst.setTransform(x, y, s, time, 'easeOut')
     },
     [maxFocusScale],
   )

@@ -679,7 +679,7 @@ export const DEPARTMENTS: Department[] = [
     contacts: ['research-web'],
     noDirectContact: 'موقع المركز مرتبط من القائمة الرئيسية للموقع الرسمي؛ لم نتمكن من التحقق من بيانات التواصل فيه.',
     bookable: false,
-    primary: { label: 'الموقع', screen: '', href: 'https://rc.bpc.edu.sa/index.php/ar/', icon: 'web' },
+    primary: { label: 'الرابط', screen: '', href: 'https://rc.bpc.edu.sa/index.php/ar/', icon: 'web' },
     faqs: [],
     keywords: ['البحث العلمي', 'أبحاث', 'نشر', 'research'],
   },

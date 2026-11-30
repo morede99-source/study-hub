@@ -3,7 +3,7 @@
    DEMO content written for the prototype (not an official exam). Each item is
    technically accurate; `correct` is used only for the demo answer key and is
    never shown to the student during the exam.
-   Text segments wrapped in `backticks` render left-to-right (addresses, codes).
+   Text segments wrapped in `backticks` render as LTR code; ~tildes~ isolate English terms.
    ========================================================================== */
 
 export type QuestionKind = 'mcq' | 'tf'
@@ -28,12 +28,12 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q1',
     kind: 'mcq',
     topic: 'نموذج OSI',
-    text: 'في أي طبقة من طبقات نموذج OSI يعمل الموجّه (Router) عند اختيار مسار الحزمة؟',
+    text: 'في أي طبقة من طبقات نموذج OSI يعمل الموجّه (~Router~) عند اختيار مسار الحزمة؟',
     options: [
-      { id: 'a', text: 'طبقة ربط البيانات (Data Link)' },
-      { id: 'b', text: 'طبقة الشبكة (Network)' },
-      { id: 'c', text: 'طبقة النقل (Transport)' },
-      { id: 'd', text: 'طبقة الجلسة (Session)' },
+      { id: 'a', text: 'طبقة ربط البيانات (~Data Link~)' },
+      { id: 'b', text: 'طبقة الشبكة (~Network~)' },
+      { id: 'c', text: 'طبقة النقل (~Transport~)' },
+      { id: 'd', text: 'طبقة الجلسة (~Session~)' },
     ],
     correct: 'b',
     points: 1,
@@ -42,7 +42,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q2',
     kind: 'mcq',
     topic: 'طبقة النقل',
-    text: 'أي بروتوكول نقل يوفّر توصيلاً موثوقاً ويؤسس الاتصال عبر المصافحة الثلاثية (Three-way handshake)؟',
+    text: 'أي بروتوكول نقل يوفّر توصيلاً موثوقاً ويؤسس الاتصال عبر المصافحة الثلاثية (~Three-way handshake~)؟',
     options: [
       { id: 'a', text: '`UDP`' },
       { id: 'b', text: '`TCP`' },
@@ -65,7 +65,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q4',
     kind: 'mcq',
     topic: 'العنونة والشبكات الفرعية',
-    text: 'كم عدد العناوين القابلة للتخصيص للأجهزة (Usable hosts) في الشبكة الفرعية `192.168.10.0/26`؟',
+    text: 'كم عدد العناوين القابلة للتخصيص للأجهزة (~Usable hosts~) في الشبكة الفرعية `192.168.10.0/26`؟',
     options: [
       { id: 'a', text: '64' },
       { id: 'b', text: '62' },
@@ -79,7 +79,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q5',
     kind: 'mcq',
     topic: 'العنونة والشبكات الفرعية',
-    text: 'ما عنوان البث (Broadcast) للشبكة `172.16.5.0/24`؟',
+    text: 'ما عنوان البث (~Broadcast~) للشبكة `172.16.5.0/24`؟',
     options: [
       { id: 'a', text: '`172.16.5.0`' },
       { id: 'b', text: '`172.16.5.1`' },
@@ -116,7 +116,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q8',
     kind: 'mcq',
     topic: 'طبقة التطبيقات',
-    text: 'ما رقم المنفذ (Port) المستخدم افتراضياً لاستعلامات `DNS`؟',
+    text: 'ما رقم المنفذ (~Port~) المستخدم افتراضياً لاستعلامات `DNS`؟',
     options: [
       { id: 'a', text: '53' },
       { id: 'b', text: '80' },
@@ -144,7 +144,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q10',
     kind: 'mcq',
     topic: 'التبديل',
-    text: 'على أي أساس يقرر المحوّل (Switch) إعادة توجيه الإطار (Frame) إلى منفذ معيّن؟',
+    text: 'على أي أساس يقرر المحوّل (~Switch~) إعادة توجيه الإطار (~Frame~) إلى منفذ معيّن؟',
     options: [
       { id: 'a', text: 'عنوان IP للوجهة' },
       { id: 'b', text: 'عنوان MAC للوجهة' },
@@ -158,7 +158,7 @@ export const NET_QUESTIONS: ExamQuestion[] = [
     id: 'q11',
     kind: 'mcq',
     topic: 'التوجيه',
-    text: 'أي من بروتوكولات التوجيه التالية يعتمد على خوارزمية حالة الربط (Link-State)؟',
+    text: 'أي من بروتوكولات التوجيه التالية يعتمد على خوارزمية حالة الربط (~Link-State~)؟',
     options: [
       { id: 'a', text: '`RIP`' },
       { id: 'b', text: '`OSPF`' },

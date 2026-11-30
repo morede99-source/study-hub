@@ -171,7 +171,7 @@ export function TicketsSheet() {
   if (t)
     return (
       <div className="svc-stack" style={{ gap: 12 }}>
-        <Pressable feedback="dim" className="link-btn row" style={{ gap: 4, alignSelf: 'flex-start' }} onPress={() => setSel(undefined)}>
+        <Pressable feedback="dim" className="link-btn svc-back" onPress={() => setSel(undefined)}>
           <ArrowRight size={16} weight="bold" />
           كل البلاغات
         </Pressable>

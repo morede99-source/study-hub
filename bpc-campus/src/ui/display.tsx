@@ -228,7 +228,7 @@ export function BookStroke({ width = 220, color = 'rgba(255,255,255,.25)', strok
 export function Pass({ children, tone: t = 'blue', onPress, className, style, arc = true }: { children: ReactNode; tone?: 'blue' | 'slate' | 'gold' | 'night'; onPress?: () => void; className?: string; style?: CSSProperties; arc?: boolean }) {
   const inner = (
     <>
-      {arc && <BrandArc size={230} stroke={9} color={t === 'gold' ? 'rgba(255,255,255,.28)' : 'rgba(222,186,116,.72)'} style={{ position: 'absolute', insetInlineEnd: -84, top: -96, pointerEvents: 'none', opacity: 0.85 }} />}
+      {arc && <BrandArc size={150} stroke={7} color={t === 'gold' ? 'rgba(255,255,255,.3)' : 'rgba(222,186,116,.62)'} style={{ position: 'absolute', insetInlineEnd: -38, top: -52, pointerEvents: 'none' }} />}
       <div style={{ position: 'relative' }}>{children}</div>
     </>
   )

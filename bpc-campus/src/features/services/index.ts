@@ -50,7 +50,7 @@ registerSearch((): SearchItem[] => {
     items.push({
       id: `svc:contact:${c.id}`,
       kind: 'service',
-      title: `${c.title}${c.label && c.kind !== 'social' ? ` — ${c.label}` : ''}`,
+      title: `${c.title}${c.label && c.kind !== 'social' ? ` · ${c.label}` : ''}`,
       subtitle: `${c.value}${c.ext ? ` · تحويلة ${c.ext}` : ''}`,
       keywords: [...(c.keywords ?? []), c.copy, 'رقم', 'تواصل', 'دليل التواصل'],
       action: { tab: 'home', screen: 'directory', params: { focus: c.id } },

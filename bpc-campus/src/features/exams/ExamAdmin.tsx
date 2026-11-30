@@ -94,7 +94,7 @@ function SessionCard() {
 
   return (
     <motion.div {...fadeUp(1)}>
-      <Pass tone="night" className="exad-session">
+      <Pass tone="night" className="exad-session" arc={false}>
         <div className="ex-pass-top">
           <span className="ex-pass-eyebrow">الجلسة النشطة</span>
           <span className={['ex-pass-chip', chip.c].join(' ')}>
@@ -144,7 +144,7 @@ function SessionCard() {
           </Ring>
         </div>
         <div className="ex-perf" aria-hidden />
-        <div className="ex-pass-grid">
+        <div className="ex-pass-grid is-3">
           <Field label="البداية" value={fmtTime(startAt)} hint={cohort.openedAt ? 'فعلية' : 'مجدولة'} />
           <Field label="النهاية" value={fmtTime(endAt)} hint={exam.extraSec ? `+${Math.round(exam.extraSec / 60)} د تمديد` : 'متوقعة'} />
           <Field label="القاعة" value={<span className="num">{info.room}</span>} hint="مبنى 2" />
@@ -344,9 +344,9 @@ function Feed({ list }: { list: LiveStudent[] }) {
     <motion.section {...fadeUp(5)}>
       <SectionHeader title="سجل التنبيهات" sub="يُرصد تلقائياً من أجهزة الطلاب (محاكاة)" action={items.length > 5 ? (all ? 'عرض أقل' : `الكل (${items.length})`) : undefined} onAction={() => setAll(!all)} />
       {items.length === 0 ? (
-        <div className="card">
-          <EmptyState icon={ShieldWarning} title="لا توجد تنبيهات حتى الآن" message="ستظهر هنا محاولات الخروج وانقطاع الاتصال وحالات القفل فور حدوثها." />
-        </div>
+        <ListGroup>
+          <ListRow icon={ShieldWarning} tone="green" title="لا توجد تنبيهات حتى الآن" subtitle="تظهر هنا محاولات الخروج وانقطاع الاتصال وحالات القفل فور حدوثها." wrap />
+        </ListGroup>
       ) : (
         <ListGroup>
           {shown.map(({ s, w }, i) => (
@@ -390,7 +390,7 @@ function Students({ list, filter, setFilter }: { list: LiveStudent[]; filter: Fi
   const rows = list.filter(f.f).filter((s) => !query || s.name.includes(query) || s.sid.includes(query) || String(s.seat) === query)
   const shown = more || query || filter !== 'all' ? rows : rows.slice(0, 8)
   return (
-    <section className="stack" style={{ gap: 12 }}>
+    <section className="ex-col" style={{ gap: 12 }}>
       <SectionHeader title="الطلاب" sub={<span className="row" style={{ gap: 6 }}>{list.length} طالباً في القاعة 2111 <DemoTag /></span>} />
       <SearchField value={q} onChange={setQ} placeholder="ابحث بالاسم أو الرقم الجامعي أو المقعد" />
       <div className="hscroll exad-chips">
@@ -434,16 +434,21 @@ function StudentRow({ s }: { s: LiveStudent }) {
       }
       subtitle={
         <span>
-          المقعد <span className="num">{s.seat}</span> · <span className="num">{s.answered}</span>/<span className="num">{Q_TOTAL}</span>
-          {s.remainingSec > 0 && (
+          المقعد <span className="num">{s.seat}</span> ·{' '}
+          {['active', 'paused', 'offline', 'submitted', 'ended'].includes(s.status) ? (
             <>
-              {' '}
-              · <span className="num" dir="ltr">{fmtClock(s.remainingSec)}</span>
+              أجاب <span className="num">{s.answered}</span> من <span className="num">{Q_TOTAL}</span>
             </>
+          ) : (
+            s.device.split(' — ')[0]
           )}
         </span>
       }
-      accessory={<Badge tone={meta.tone}>{meta.label}</Badge>}
+      accessory={
+        <span className="ex-keep">
+          <Badge tone={meta.tone}>{meta.label}</Badge>
+        </span>
+      }
       onPress={() => nav.push('examAdminStudent', { id: s.id })}
     />
   )
@@ -470,9 +475,9 @@ function ActionsLog({ log, list }: { log: LogEntry[]; list: LiveStudent[] }) {
     <section>
       <SectionHeader title="سجل إجراءات المراقب" sub="كل إجراء موثّق بالوقت" />
       {log.length === 0 ? (
-        <div className="card">
-          <EmptyState icon={ListBullets} title="لم تُتخذ إجراءات بعد" message="ستظهر هنا عمليات البدء والإيقاف والتمديد والرسائل." />
-        </div>
+        <ListGroup>
+          <ListRow icon={ListBullets} tone="slate" title="لم تُتخذ إجراءات بعد" subtitle="تظهر هنا عمليات البدء والإيقاف والتمديد والرسائل." wrap />
+        </ListGroup>
       ) : (
         <ListGroup>
           {log.slice(0, 6).map((l, i) => (
@@ -505,7 +510,9 @@ function OtherExams() {
             title={e.title}
             subtitle={
               <span>
-                <span className="en">{e.code}</span> · {fmtTime(e.start)}–{fmtTime(examEnd(e))} · القاعة <span className="num">{e.room}</span> · {e.students} طالباً
+                {fmtTime(e.start)} · {e.durationMin} دقيقة · القاعة <span className="num">{e.room}</span>
+                <br />
+                <span className="en">{e.code}</span> · {e.students} طالباً
               </span>
             }
             wrap
@@ -537,7 +544,7 @@ export function AdminMessageSheet() {
     done('أُرسلت الرسالة إلى الطلاب', 'تظهر أعلى شاشة الاختبار لدى 38 طالباً')
   }
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className="ex-col ex-sheet" style={{ gap: 14 }}>
       <ListGroup header="رسائل جاهزة">
         {PRESETS.map((p) => (
           <ListRow key={p} icon={Broadcast} tone="indigo" title={<span className="t-subhead">{p}</span>} wrap onPress={() => setText(p)} chevron={false} accessory={text === p ? <CheckCircle size={20} weight="fill" className="c-tint" /> : undefined} />

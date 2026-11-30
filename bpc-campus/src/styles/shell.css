@@ -160,6 +160,9 @@
 .statusbar.is-light {
   color: #fff;
 }
+.statusbar.is-dark {
+  color: #13202a;
+}
 .sb-time {
   font-family: -apple-system, "SF Pro Text", "IBM Plex Sans Arabic", system-ui, sans-serif;
   font-weight: 600;
@@ -202,7 +205,7 @@
   position: absolute;
   inset: 0;
 }
-.stack {
+.nav-stack {
   position: absolute;
   inset: 0;
 }
@@ -518,7 +521,7 @@
   background: var(--tint-soft);
 }
 .pr-step.is-current .pr-step-n {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: #fff;
 }
 .pr-step-title {
@@ -566,7 +569,7 @@
 }
 .pr-btn-primary {
   flex: 1 1 auto;
-  background: var(--tint);
+  background: var(--tint-fill);
   color: #fff;
 }
 .pr-themes {

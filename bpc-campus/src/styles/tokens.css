@@ -46,6 +46,7 @@
   /* ---- Accents ---- */
   --tint: #2c5e99;
   --tint-strong: #1f4a7f;
+  --tint-fill: #2c5e99; /* background of filled controls with white text */
   --tint-soft: rgba(44, 94, 153, 0.1);
   --tint-soft-2: rgba(44, 94, 153, 0.18);
   --gold: #a87f36;
@@ -160,6 +161,7 @@
     --fill-3: rgba(150, 178, 190, 0.22);
     --tint: #6fa3e0;
     --tint-strong: #8db8ec;
+    --tint-fill: #3a72b6;
     --tint-soft: rgba(111, 163, 224, 0.14);
     --tint-soft-2: rgba(111, 163, 224, 0.22);
     --gold: #d6b26c;
@@ -227,6 +229,7 @@
   --fill-3: rgba(150, 178, 190, 0.22);
   --tint: #6fa3e0;
   --tint-strong: #8db8ec;
+  --tint-fill: #3a72b6;
   --tint-soft: rgba(111, 163, 224, 0.14);
   --tint-soft-2: rgba(111, 163, 224, 0.22);
   --gold: #d6b26c;

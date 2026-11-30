@@ -84,7 +84,11 @@ function useMeasure<T extends HTMLElement>() {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const on = () => setSize({ w: el.offsetWidth, h: el.offsetHeight })
+    const on = () => {
+      // hidden tabs measure 0×0 — keep the last real size
+      if (!el.offsetWidth || !el.offsetHeight) return
+      setSize((p) => (p && p.w === el.offsetWidth && p.h === el.offsetHeight ? p : { w: el.offsetWidth, h: el.offsetHeight }))
+    }
     on()
     const ro = new ResizeObserver(on)
     ro.observe(el)
@@ -118,9 +122,7 @@ const markerPoint = (b: Building, depth: number): Pt => {
 export function MapHome() {
   const ctx = useRoute()
   const params = useParams<{ focus?: string; category?: Category; routeTo?: string; _n?: number }>()
-  useEffect(() => {
-    screenTitles.set(ctx.route.key, 'الخريطة')
-  }, [ctx.route.key])
+  screenTitles.set(ctx.route.key, 'الخريطة') // during render so deep-linked pushes get the back label
 
   const [stageRef, size] = useMeasure<HTMLDivElement>()
   const probeTop = useRef<HTMLDivElement>(null)
@@ -245,7 +247,7 @@ export function MapHome() {
       snap('half')
       if (opts.fly !== false) {
         const c = roofCenter(b, depth)
-        flyTo([{ x: b.fp.x, y: b.fp.y - 20 }, { x: b.fp.x + b.fp.w + 20, y: b.fp.y + b.fp.d + 10 }, c], { sheet: 'half', minScale: fitScale * 1.35, maxScale: 1.7, pad: 60 })
+        flyTo([{ x: b.fp.x, y: b.fp.y - 30 }, { x: b.fp.x + b.fp.w + 20, y: b.fp.y + b.fp.d + 10 }, c], { sheet: 'half', minScale: fitScale * 1.3, maxScale: 1.4, pad: 70 })
       }
     },
     [depth, flyTo, fitScale, snap],
@@ -274,7 +276,9 @@ export function MapHome() {
       setCategory(null)
       snap('half')
       const pts = r.kind === 'building' ? directionsToBuilding(r.b).campus : r.kind === 'room' ? directionsTo(r.code)!.campus : routeToMosque().campus
-      window.setTimeout(() => flyTo(pts, { sheet: 'half', pad: 46, maxScale: 1.3 }), 60)
+      const tb = r.kind === 'building' ? r.b : r.kind === 'room' ? buildingByNumber(roomByCode(r.code)!.building)! : null
+      const extra = tb ? [{ x: tb.fp.x, y: tb.fp.y - tb.levels * 8 - 26 }, { x: tb.fp.x + tb.fp.w, y: tb.fp.y }] : [{ x: CAMPUS.mosque.x, y: CAMPUS.mosque.y - 30 }]
+      window.setTimeout(() => flyTo([...pts, ...extra], { sheet: 'half', pad: 34, maxScale: 1.3 }), 60)
     },
     [flyTo, snap],
   )
@@ -366,11 +370,11 @@ export function MapHome() {
   }, [])
 
   /* ------------------------------ sheet drag -------------------------- */
-  const drag = useRef<{ y0: number; h0: number; samples: { t: number; y: number }[]; active: boolean } | null>(null)
+  const drag = useRef<{ y0: number; h0: number; samples: { t: number; y: number }[]; active: boolean; onGrab: boolean } | null>(null)
   const onHandleDown = (e: React.PointerEvent) => {
     const t = e.target as HTMLElement
     if (t.closest('input,.chip,.mp-no-drag')) return
-    drag.current = { y0: e.clientY, h0: sheetH.get(), samples: [{ t: e.timeStamp, y: e.clientY }], active: false }
+    drag.current = { y0: e.clientY, h0: sheetH.get(), samples: [{ t: e.timeStamp, y: e.clientY }], active: false, onGrab: !!t.closest('.mp-grab') }
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
   const onHandleMove = (e: React.PointerEvent) => {
@@ -394,7 +398,7 @@ export function MapHome() {
     if (!d) return
     if (!d.active) {
       // tap on the grabber cycles detents
-      if ((e.target as HTMLElement).closest('.mp-grab')) snap(detent === 'peek' ? 'half' : detent === 'half' ? 'full' : 'peek')
+      if (d.onGrab) snap(detent === 'peek' ? 'half' : detent === 'half' ? 'full' : 'peek')
       return
     }
     const s = d.samples
@@ -470,7 +474,7 @@ export function MapHome() {
         )}
 
         {/* constant-size markers (Apple Maps style) */}
-        <div className="mp-overlay" ref={overlayRef} data-zoom="far" style={{ ['--tx' as any]: initial.x, ['--ty' as any]: initial.y, ['--k' as any]: initial.s }}>
+        <div className={['mp-overlay', spec?.pins.length ? 'is-pins' : ''].join(' ')} ref={overlayRef} data-zoom="far" style={{ ['--tx' as any]: initial.x, ['--ty' as any]: initial.y, ['--k' as any]: initial.s }}>
           {BUILDINGS.map((b) => {
             const on = b.id === selected
             const emph = highlightIds?.includes(b.id)
@@ -695,8 +699,8 @@ function PaneHeader({ title, sub, leading, onClose }: { title: ReactNode; sub?: 
 /* --------------------------------- Home ----------------------------------- */
 function HomePane({ examRoom, examLabel, classRoom, classLabel, onBuilding }: { examRoom?: string; examLabel?: string; classRoom?: string; classLabel?: string; onBuilding: (b: Building) => void }) {
   const shortcuts: { icon: Icon; label: string; sub: string; color: string; onPress: () => void }[] = []
-  if (examRoom) shortcuts.push({ icon: Exam, label: 'اختباري', sub: `${examRoom} · ${examLabel}`, color: 'var(--gold)', onPress: () => nav.push('room', { code: examRoom }) })
-  if (classRoom) shortcuts.push({ icon: GraduationCap, label: 'محاضرتي', sub: `${classRoom} · ${classLabel}`, color: 'var(--tint)', onPress: () => nav.push('room', { code: classRoom }) })
+  if (examRoom) shortcuts.push({ icon: Exam, label: 'اختباري', sub: examLabel ? `${examLabel.replace(' ', '\u00a0')}` : examRoom, color: 'var(--gold)', onPress: () => nav.push('room', { code: examRoom }) })
+  if (classRoom) shortcuts.push({ icon: GraduationCap, label: 'محاضرتي', sub: classRoom, color: 'var(--tint)', onPress: () => nav.push('room', { code: classRoom }) })
   shortcuts.push(
     { icon: Briefcase, label: 'المالية', sub: 'مبنى 1', color: 'var(--slate)', onPress: () => nav.push('place', { id: 'finance' }) },
     { icon: Books, label: 'المكتبة', sub: 'مبنى 6', color: 'var(--gold)', onPress: () => nav.push('place', { id: 'library' }) },
@@ -988,7 +992,7 @@ function categorySpec(c: Category): CategorySpec {
         highlight: all,
         pins: BUILDINGS.map((b) => {
           const c0 = roofCenter(b, 1)
-          return { id: b.id, x: c0.x + 30, y: c0.y - 12, icon: Toilet, color: 'var(--teal)', onPress: () => nav.push('floorPlan', { building: b.number, level: 0 }) }
+          return { id: b.id, x: c0.x + b.fp.w * 0.3, y: c0.y + 6, icon: Toilet, color: 'var(--teal)', onPress: () => nav.push('floorPlan', { building: b.number, level: 0 }) }
         }),
         list: (select) => (
           <>

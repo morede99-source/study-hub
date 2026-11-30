@@ -3,9 +3,9 @@ import { motion } from 'framer-motion'
 import { CalendarPlus, Certificate, Wrench, Question, AddressBook, ChatsCircle, Megaphone, CalendarCheck, Tray, FileText, MagnifyingGlass, Sparkle } from '@phosphor-icons/react'
 import { useParams } from '@/app/route'
 import { nav, useFlag } from '@/app/store'
-import { Button, DemoTag, EmptyState, IconTile, ListGroup, ListRow, OfficialTag, Pressable, Screen, SearchField, useNow } from '@/ui'
+import { Button, DemoTag, EmptyState, IconTile, ListGroup, ListRow, OfficialTag, Pressable, Screen, SearchField, StatusDot, useNow } from '@/ui'
 import { normalize, tokens } from '@/lib/arabic'
-import { CONTACTS, DEPARTMENTS, FAQS, FAQ_CATS, FLAG, GROUPS, deptById, ticketStatus, type Department, type LetterRequest } from './data'
+import { CONTACTS, DEPARTMENTS, FAQS, FAQ_CATS, FLAG, GROUPS, deptById, openState, ticketStatus, type Department, type LetterRequest } from './data'
 import { OpenStatus, askAssistant, useBookings, useTickets } from './shared'
 import { fmtBooking } from './Sheets'
 
@@ -38,6 +38,7 @@ export function ServicesScreen() {
     if (params.letter) nav.openSheet('svcLetter', { title: 'طلب خطاب تعريف' })
   }, [params.letter])
 
+  const openCount = useMemo(() => DEPARTMENTS.filter((d) => openState(d.hours, new Date(now)).open).length, [now])
   const upcoming = useMemo(() => bookings.filter((b) => b.at > now).sort((a, b) => a.at - b.at), [bookings, now])
   const activeTickets = tickets.filter((t) => ticketStatus(t, now) !== 'resolved')
 
@@ -45,12 +46,20 @@ export function ServicesScreen() {
     if (!normalize(q)) return null
     const depts = DEPARTMENTS.filter((d) => matches(deptHay(d), q))
     const faqs = FAQS.filter((f) => matches(normalize([f.q, f.a, ...(f.keywords ?? [])].join(' ')), q)).slice(0, 4)
-    const contacts = CONTACTS.filter((c) => matches(normalize([c.title, c.label, c.value, ...(c.keywords ?? [])].join(' ')), q)).slice(0, 4)
+    const contacts = CONTACTS.filter((c) => matches(normalize([c.title, c.label, c.value, c.copy, c.ext ? `تحويلة ${c.ext}` : '', ...(c.keywords ?? [])].join(' ')), q)).slice(0, 5)
     return { depts, faqs, contacts }
   }, [q])
 
   return (
-    <Screen title="خدمات الطلاب" subtitle="16 إدارة ومركزاً · مواعيد، تواصل وبلاغات">
+    <Screen
+      title="خدمات الطلاب"
+      subtitle={
+        <span className="row" style={{ gap: 6 }}>
+          <StatusDot tone={openCount ? 'green' : 'slate'} pulse={openCount > 0} />
+          {DEPARTMENTS.length} جهة · {openCount ? `${openCount} مفتوحة الآن` : 'جميعها مغلقة الآن'}
+        </span>
+      }
+    >
       <SearchField value={q} onChange={setQ} placeholder="ابحث عن إدارة أو خدمة" />
         {results ? (
           <SearchResults q={q} {...results} />

@@ -29,8 +29,16 @@ export function today(h: number, m = 0, dayOffset = 0) {
  * comfortably ahead, otherwise the next half hour + 2h so the countdown always
  * makes sense during a live presentation.
  */
+let examCache: { day: string; at: Date } | null = null
 export function demoExamStart(): Date {
   const n = new Date()
+  const key = n.toDateString()
+  if (examCache && examCache.day === key) return new Date(examCache.at)
+  const at = computeExamStart(n)
+  examCache = { day: key, at }
+  return new Date(at)
+}
+function computeExamStart(n: Date): Date {
   const ten = today(10, 0)
   if (ten.getTime() - n.getTime() > 25 * 60 * 1000) return ten
   const d = new Date(n)

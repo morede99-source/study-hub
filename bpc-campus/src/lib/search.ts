@@ -119,7 +119,17 @@ export function search(query: string, limit = 40): SearchResult[] {
       }
     }
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, limit)
+  // several features may register the same destination: keep the best-scoring one
+  const seenDest = new Set<string>()
+  return out
+    .sort((a, b) => b.score - a.score)
+    .filter((r) => {
+      const k = `${r.action.tab}|${r.action.screen}|${JSON.stringify(r.action.params ?? {})}|${r.action.present ? 1 : 0}`
+      if (seenDest.has(k)) return false
+      seenDest.add(k)
+      return true
+    })
+    .slice(0, limit)
 }
 
 export function groupResults(results: SearchResult[]) {

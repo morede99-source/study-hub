@@ -297,7 +297,7 @@
   width: 100%;
 }
 .btn-filled {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: #fff;
 }
 .btn-filled:active {
@@ -351,7 +351,7 @@
   flex: 0 0 auto;
 }
 .icon-btn-filled {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: #fff;
 }
 .icon-btn-tinted {
@@ -476,6 +476,7 @@
 }
 .search-field {
   flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -488,6 +489,7 @@
 .search-field input {
   flex: 1 1 auto;
   min-width: 0;
+  width: 100%;
   border: 0;
   outline: 0;
   background: transparent;
