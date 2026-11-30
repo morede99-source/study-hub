@@ -1,0 +1,273 @@
+/* ============================================================================
+   BPC CAMPUS — Design tokens
+   Source of truth for every color, type and shape decision in the prototype.
+
+   Brand colors are sampled from the official Buraydah Colleges logo
+   (bpc.edu.sa/images/academia/logo/newlogo.png):
+     gold arc      #B89048   → --gold   (progress, countdowns, highlights)
+     slate wordmark#506870   → --slate  (neutrals are biased toward this hue)
+     blue book line#306098   → --tint   (the iOS "tint": actions, links, selection)
+
+   Layout concept: native iOS grammar (large titles, inset grouped lists,
+   tab bar, bottom sheets) with Wallet-style "pass" cards for the moments that
+   matter (next exam, student ID, tuition).
+   ========================================================================== */
+
+:root {
+  /* ---- Brand ---- */
+  --brand-gold: #b89048;
+  --brand-slate: #506870;
+  --brand-blue: #306098;
+
+  /* ---- Surfaces (light) ---- */
+  --bg: #f1f4f6;            /* grouped background, slate-biased */
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;        /* cards, list groups */
+  --surface-2: #f6f8f9;      /* nested surfaces, inputs */
+  --surface-3: #e9eef1;
+  --glass: rgba(250, 252, 253, 0.72);
+  --glass-strong: rgba(250, 252, 253, 0.88);
+  --overlay: rgba(12, 22, 28, 0.36);
+
+  /* ---- Ink ---- */
+  --ink: #13202a;
+  --ink-2: #4c6470;
+  --ink-3: #8597a0;
+  --ink-4: #b5c2c8;
+  --ink-inverse: #ffffff;
+
+  /* ---- Lines & fills ---- */
+  --separator: rgba(48, 74, 88, 0.13);
+  --separator-strong: rgba(48, 74, 88, 0.22);
+  --fill: rgba(80, 104, 112, 0.09);
+  --fill-2: rgba(80, 104, 112, 0.14);
+  --fill-3: rgba(80, 104, 112, 0.2);
+
+  /* ---- Accents ---- */
+  --tint: #2c5e99;
+  --tint-strong: #1f4a7f;
+  --tint-soft: rgba(44, 94, 153, 0.1);
+  --tint-soft-2: rgba(44, 94, 153, 0.18);
+  --gold: #a87f36;
+  --gold-bright: #c9a15a;
+  --gold-soft: rgba(184, 144, 72, 0.14);
+  --slate: #506870;
+  --slate-soft: rgba(80, 104, 112, 0.12);
+
+  /* ---- Semantic ---- */
+  --green: #1f8a5b;
+  --green-soft: rgba(31, 138, 91, 0.12);
+  --red: #d2423f;
+  --red-soft: rgba(210, 66, 63, 0.11);
+  --orange: #c97614;
+  --orange-soft: rgba(201, 118, 20, 0.13);
+  --teal: #1f7f8c;
+  --teal-soft: rgba(31, 127, 140, 0.12);
+  --indigo: #4a58b8;
+  --indigo-soft: rgba(74, 88, 184, 0.12);
+
+  /* ---- Pass (Wallet-style) gradients ---- */
+  --pass-blue: linear-gradient(150deg, #2f6aa8 0%, #234f82 46%, #1b3a5e 100%);
+  --pass-slate: linear-gradient(150deg, #5e7a85 0%, #455e68 50%, #2f434b 100%);
+  --pass-gold: linear-gradient(150deg, #c9a35d 0%, #a9823d 55%, #85642a 100%);
+  --pass-night: linear-gradient(160deg, #1d2f3c 0%, #13212b 60%, #0d171e 100%);
+
+  /* ---- Map palette ---- */
+  --map-ground: #eceee6;
+  --map-block: #e3e6dc;
+  --map-road: #ffffff;
+  --map-road-edge: #d6dbd3;
+  --map-green: #cfe2c4;
+  --map-green-2: #b9d5aa;
+  --map-park: #dde3e6;
+  --map-bldg-top: #fbfbf9;
+  --map-bldg-side: #d4dade;
+  --map-bldg-front: #c2cad0;
+  --map-bldg-stroke: rgba(40, 60, 72, 0.18);
+  --map-label: #2b3c46;
+  --plan-bg: #f7f9fa;
+  --plan-room: #ffffff;
+  --plan-wall: #33464f;
+  --plan-corridor: #eef2f4;
+  --plan-core: #e3e9ec;
+
+  /* ---- Elevation ---- */
+  --shadow-1: 0 1px 2px rgba(19, 32, 42, 0.05), 0 1px 1px rgba(19, 32, 42, 0.03);
+  --shadow-2: 0 1px 2px rgba(19, 32, 42, 0.04), 0 6px 20px -8px rgba(19, 32, 42, 0.16);
+  --shadow-3: 0 2px 6px rgba(19, 32, 42, 0.06), 0 18px 44px -16px rgba(19, 32, 42, 0.3);
+  --shadow-pass: 0 14px 34px -14px rgba(27, 58, 94, 0.55);
+
+  /* ---- Type ---- */
+  --font-ui: "IBM Plex Sans Arabic", -apple-system, "SF Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Changa", "IBM Plex Sans Arabic", -apple-system, system-ui, sans-serif;
+  --fs-large: 31px;   /* large title */
+  --fs-title1: 26px;
+  --fs-title2: 21px;
+  --fs-title3: 18.5px;
+  --fs-headline: 16px;  /* semibold */
+  --fs-body: 16px;
+  --fs-callout: 15px;
+  --fs-subhead: 14px;
+  --fs-footnote: 13px;
+  --fs-caption: 12px;
+  --fs-caption2: 11px;
+
+  /* ---- Shape (by role, not one radius for everything) ---- */
+  --r-pass: 26px;   /* Wallet-style hero passes */
+  --r-card: 20px;   /* feature cards */
+  --r-group: 14px;  /* inset grouped lists */
+  --r-control: 12px;/* buttons, inputs */
+  --r-tile: 10px;   /* icon squircles */
+  --r-pill: 999px;
+
+  /* ---- Spacing ---- */
+  --gutter: 16px;
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 24px;
+  --gap-6: 32px;
+
+  /* ---- Device (overridden by the frame) ---- */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 54px;
+
+  color-scheme: light;
+}
+
+/* ------------------------------ Dark ------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1217;
+    --bg-elevated: #141e25;
+    --surface: #131d24;
+    --surface-2: #1a262e;
+    --surface-3: #223039;
+    --glass: rgba(19, 29, 36, 0.7);
+    --glass-strong: rgba(19, 29, 36, 0.88);
+    --overlay: rgba(0, 0, 0, 0.55);
+    --ink: #edf2f4;
+    --ink-2: #a8b8c0;
+    --ink-3: #6f838c;
+    --ink-4: #46575f;
+    --ink-inverse: #0b1217;
+    --separator: rgba(168, 196, 208, 0.12);
+    --separator-strong: rgba(168, 196, 208, 0.2);
+    --fill: rgba(150, 178, 190, 0.1);
+    --fill-2: rgba(150, 178, 190, 0.15);
+    --fill-3: rgba(150, 178, 190, 0.22);
+    --tint: #6fa3e0;
+    --tint-strong: #8db8ec;
+    --tint-soft: rgba(111, 163, 224, 0.14);
+    --tint-soft-2: rgba(111, 163, 224, 0.22);
+    --gold: #d6b26c;
+    --gold-bright: #e3c27f;
+    --gold-soft: rgba(214, 178, 108, 0.15);
+    --slate: #93abb5;
+    --slate-soft: rgba(147, 171, 181, 0.14);
+    --green: #45c088;
+    --green-soft: rgba(69, 192, 136, 0.15);
+    --red: #f06a66;
+    --red-soft: rgba(240, 106, 102, 0.15);
+    --orange: #eaa04a;
+    --orange-soft: rgba(234, 160, 74, 0.15);
+    --teal: #4fb7c4;
+    --teal-soft: rgba(79, 183, 196, 0.15);
+    --indigo: #8f9bf0;
+    --indigo-soft: rgba(143, 155, 240, 0.15);
+    --pass-blue: linear-gradient(150deg, #2b5f98 0%, #1f4672 50%, #142d49 100%);
+    --pass-slate: linear-gradient(150deg, #4c6570 0%, #364b54 50%, #22323a 100%);
+    --pass-gold: linear-gradient(150deg, #b8934f 0%, #957238 55%, #6f5426 100%);
+    --pass-night: linear-gradient(160deg, #1d2f3c 0%, #13212b 60%, #0d171e 100%);
+    --map-ground: #141c21;
+    --map-block: #18222828;
+    --map-road: #26333b;
+    --map-road-edge: #1c272e;
+    --map-green: #1b2e25;
+    --map-green-2: #22392d;
+    --map-park: #1a242a;
+    --map-bldg-top: #2c3a43;
+    --map-bldg-side: #212d34;
+    --map-bldg-front: #1a242a;
+    --map-bldg-stroke: rgba(160, 190, 205, 0.16);
+    --map-label: #d5e0e5;
+    --plan-bg: #0f171c;
+    --plan-room: #18232a;
+    --plan-wall: #9fb3bd;
+    --plan-corridor: #121b21;
+    --plan-core: #1e2a31;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+    --shadow-3: 0 2px 8px rgba(0, 0, 0, 0.35), 0 22px 48px -16px rgba(0, 0, 0, 0.7);
+    --shadow-pass: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b1217;
+  --bg-elevated: #141e25;
+  --surface: #131d24;
+  --surface-2: #1a262e;
+  --surface-3: #223039;
+  --glass: rgba(19, 29, 36, 0.7);
+  --glass-strong: rgba(19, 29, 36, 0.88);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --ink: #edf2f4;
+  --ink-2: #a8b8c0;
+  --ink-3: #6f838c;
+  --ink-4: #46575f;
+  --ink-inverse: #0b1217;
+  --separator: rgba(168, 196, 208, 0.12);
+  --separator-strong: rgba(168, 196, 208, 0.2);
+  --fill: rgba(150, 178, 190, 0.1);
+  --fill-2: rgba(150, 178, 190, 0.15);
+  --fill-3: rgba(150, 178, 190, 0.22);
+  --tint: #6fa3e0;
+  --tint-strong: #8db8ec;
+  --tint-soft: rgba(111, 163, 224, 0.14);
+  --tint-soft-2: rgba(111, 163, 224, 0.22);
+  --gold: #d6b26c;
+  --gold-bright: #e3c27f;
+  --gold-soft: rgba(214, 178, 108, 0.15);
+  --slate: #93abb5;
+  --slate-soft: rgba(147, 171, 181, 0.14);
+  --green: #45c088;
+  --green-soft: rgba(69, 192, 136, 0.15);
+  --red: #f06a66;
+  --red-soft: rgba(240, 106, 102, 0.15);
+  --orange: #eaa04a;
+  --orange-soft: rgba(234, 160, 74, 0.15);
+  --teal: #4fb7c4;
+  --teal-soft: rgba(79, 183, 196, 0.15);
+  --indigo: #8f9bf0;
+  --indigo-soft: rgba(143, 155, 240, 0.15);
+  --pass-blue: linear-gradient(150deg, #2b5f98 0%, #1f4672 50%, #142d49 100%);
+  --pass-slate: linear-gradient(150deg, #4c6570 0%, #364b54 50%, #22323a 100%);
+  --pass-gold: linear-gradient(150deg, #b8934f 0%, #957238 55%, #6f5426 100%);
+  --pass-night: linear-gradient(160deg, #1d2f3c 0%, #13212b 60%, #0d171e 100%);
+  --map-ground: #141c21;
+  --map-block: #18222828;
+  --map-road: #26333b;
+  --map-road-edge: #1c272e;
+  --map-green: #1b2e25;
+  --map-green-2: #22392d;
+  --map-park: #1a242a;
+  --map-bldg-top: #2c3a43;
+  --map-bldg-side: #212d34;
+  --map-bldg-front: #1a242a;
+  --map-bldg-stroke: rgba(160, 190, 205, 0.16);
+  --map-label: #d5e0e5;
+  --plan-bg: #0f171c;
+  --plan-room: #18232a;
+  --plan-wall: #9fb3bd;
+  --plan-corridor: #121b21;
+  --plan-core: #1e2a31;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 2px 8px rgba(0, 0, 0, 0.35), 0 22px 48px -16px rgba(0, 0, 0, 0.7);
+  --shadow-pass: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}

@@ -1,0 +1,11 @@
+/* Feature-specific styles are imported here. Each feature owns one file. */
+@import "../features/home/home.css";
+@import "../features/map/map.css";
+@import "../features/assistant/assistant.css";
+@import "../features/exams/exams.css";
+@import "../features/academic/academic.css";
+@import "../features/finance/finance.css";
+@import "../features/services/services.css";
+@import "../features/extras/extras.css";
+@import "../features/profile/profile.css";
+@import "../features/intro/intro.css";

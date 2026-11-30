@@ -1,0 +1,1211 @@
+{
+  "source_url": "https://www.bpc.edu.sa/pdf_docs/eit/eit_program_curriculum.pdf",
+  "source_pages": [
+    "https://www.bpc.edu.sa/ar/colleges_arabic/eitcollege_arabic/eit_ar_ce",
+    "https://www.bpc.edu.sa/en/colleges_english/eitcollege_english/eit_ce_dept_eng"
+  ],
+  "source_document": "College of Engineering & Information Technology – Computer Engineering (COE) Program – Program Structure (Curriculum), 15 pages; PDF metadata CreationDate 2021-10-25",
+  "program_ar": "برنامج بكالوريوس في هندسة الحاسب",
+  "program_en": "Computer Engineering (COE) Program – Bachelor of Science Degree in Computer Engineering",
+  "total_credits": 162,
+  "category_totals": [
+    {
+      "category_en": "Buraydah Private Colleges Core Courses",
+      "credits": 12,
+      "percentage": "7.41%"
+    },
+    {
+      "category_en": "College of Engineering and Information Technology Core Courses",
+      "credits": 34,
+      "percentage": "20.99%"
+    },
+    {
+      "category_en": "Computer Programs Core Courses",
+      "credits": 53,
+      "percentage": "32.72%"
+    },
+    {
+      "category_en": "Computer Engineering Program Core Courses",
+      "credits": 48,
+      "percentage": "29.63%"
+    },
+    {
+      "category_en": "Computer Engineering Program Elective Courses",
+      "credits": 15,
+      "percentage": "9.26%"
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "title": "First Year (Freshman Students) – 1st Semester",
+      "year": 1,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 18,
+      "courses": [
+        {
+          "code": "ENG101",
+          "name_en": "English I",
+          "name_ar": "لغة إنجليزية 1",
+          "credits": 8,
+          "theory": 4,
+          "practical": 8,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "PSYCH101",
+          "name_en": "Thinking Skills and Learning Styles",
+          "name_ar": "مهارات التفكير وأساليب التعلم",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "STAT100",
+          "name_en": "Statistics",
+          "name_ar": "إحصاء",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "PHYS110",
+          "name_en": "General Physics I",
+          "name_ar": "فيزياء عامة 1",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "CSC105",
+          "name_en": "Computer Skills",
+          "name_ar": "مهارات الحاسب",
+          "credits": 4,
+          "theory": 2,
+          "practical": 4,
+          "prereqs": [],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "First Year (Freshman Students) – 2nd Semester",
+      "year": 1,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 16,
+      "courses": [
+        {
+          "code": "ENG102",
+          "name_en": "English II",
+          "name_ar": "لغة إنجليزية 2",
+          "credits": 5,
+          "theory": 2,
+          "practical": 6,
+          "prereqs": [
+            "ENG101"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "MATH105",
+          "name_en": "Calculus",
+          "name_ar": "حساب التفاضل",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "STAT100"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "PHYS115",
+          "name_en": "General Physics II",
+          "name_ar": "فيزياء عامة 2",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "PHYS110"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "CSC111",
+          "name_en": "Computer Programming",
+          "name_ar": "برمجة الحاسب",
+          "credits": 3,
+          "theory": 2,
+          "practical": 2,
+          "prereqs": [
+            "CSC105"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "ENG103",
+          "name_en": "English for Engineering and Computer Science",
+          "name_ar": "لغة إنجليزية للهندسة وعلوم الحاسب",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [
+            "ENG101"
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Second Year (Sophomore Students) – 3rd Semester",
+      "year": 2,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 16,
+      "courses": [
+        {
+          "code": "CS181",
+          "name_en": "Computer Programming II",
+          "name_ar": "برمجة الحاسب 2",
+          "credits": 3,
+          "theory": 2,
+          "practical": 2,
+          "prereqs": [
+            "CSC111"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "PHYS116",
+          "name_en": "General Physics III",
+          "name_ar": "فيزياء عامة 3",
+          "credits": 4,
+          "theory": 3,
+          "practical": 2,
+          "prereqs": [
+            "PHYS115"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "MATH106",
+          "name_en": "Integral Calculus",
+          "name_ar": "حساب التكامل",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "MATH105"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "ARB101",
+          "name_en": "Linguistic Skills",
+          "name_ar": "مهارات لغوية",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE121",
+          "name_en": "Logic Design",
+          "name_ar": "تصميم منطقي",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE122",
+          "name_en": "Logic Design Lab",
+          "name_ar": "معمل تصميم منطقي",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "COE121"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Second Year (Sophomore Students) – 4th Semester",
+      "year": 2,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 17,
+      "courses": [
+        {
+          "code": "MATH107",
+          "name_en": "Linear Algebra and Analytical Geometry",
+          "name_ar": "جبر خطي والهندسة التحليلية",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "IT131",
+          "name_en": "Database",
+          "name_ar": "قواعد بيانات",
+          "credits": 3,
+          "theory": 2,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "CS182",
+          "name_en": "Computer Programming III",
+          "name_ar": "برمجة حاسب 3",
+          "credits": 3,
+          "theory": 2,
+          "practical": 2,
+          "prereqs": [
+            "CS181"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "STAT325",
+          "name_en": "Introduction to Probability & Statistics",
+          "name_ar": "مقدمة للاحتمالات والإحصاء",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "IC101",
+          "name_en": "Introduction to Islamic Culture",
+          "name_ar": "مقدمة للثقافة الإسلامية",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE223",
+          "name_en": "Computer Organization",
+          "name_ar": "تنظيم الحاسب",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "COE121"
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Third Year (Junior Students) – 5th Semester",
+      "year": 3,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 18,
+      "courses": [
+        {
+          "code": "CS214",
+          "name_en": "Data Structures",
+          "name_ar": "تراكيب البيانات",
+          "credits": 3,
+          "theory": 2,
+          "practical": 2,
+          "prereqs": [
+            "CS182"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "MATH212",
+          "name_en": "Discrete Mathematics",
+          "name_ar": "رياضيات متقطعة",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "IC102",
+          "name_en": "Islam and Community Building",
+          "name_ar": "الإسلام وبناء المجتمع",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "CS211",
+          "name_en": "Concepts of Algorithms",
+          "name_ar": "مفاهيم الخوارزميات",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "CS182"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "MATH208",
+          "name_en": "Differential Equations",
+          "name_ar": "معادلات تفاضلية",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "MATH106"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "EE201",
+          "name_en": "Electric Circuits",
+          "name_ar": "دوائر كهربائية",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "PHYS116"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "EE204",
+          "name_en": "Electric Circuits Lab",
+          "name_ar": "معمل الدوائر الكهربائية",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "EE201"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "title": "Third Year (Junior Students) – 6th Semester",
+      "year": 3,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 18,
+      "courses": [
+        {
+          "code": "COE224",
+          "name_en": "Assembly Language",
+          "name_ar": "لغة التجميع",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "COE223"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "ARB103",
+          "name_en": "Arabic Writing",
+          "name_ar": "تحرير عربي",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "CS222",
+          "name_en": "Operating Systems",
+          "name_ar": "أنظمة التشغيل",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE231",
+          "name_en": "Human Computer Interaction (HCI)",
+          "name_ar": "إتصال الإنسان بالآلة",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [
+            "CS111"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "EE312",
+          "name_en": "Electronics I",
+          "name_ar": "إلكترونيات (1)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "EE201"
+          ],
+          "coreqs": [
+            "EE313"
+          ]
+        },
+        {
+          "code": "EE313",
+          "name_en": "Electronics Lab (I)",
+          "name_ar": "معمل إلكترونيات (1)",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "EE312"
+          ]
+        },
+        {
+          "code": "EE301",
+          "name_en": "Signals and Systems Analysis",
+          "name_ar": "تحليل الإشارات ونظم",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "MATH208"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "EE302",
+          "name_en": "Signals Processing Lab",
+          "name_ar": "معمل معالجة الإشارات",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "EE301"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "title": "Fourth Year (Senior Students) – 7th Semester",
+      "year": 4,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 16,
+      "courses": [
+        {
+          "code": "CS383",
+          "name_en": "Software Engineering",
+          "name_ar": "هندسة البرمجيات",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (I)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (1)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE351",
+          "name_en": "Computer Networks",
+          "name_ar": "شبكات الحاسب",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE352",
+          "name_en": "Computer Networks Lab",
+          "name_ar": "معمل شبكات الحاسب",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "COE351"
+          ]
+        },
+        {
+          "code": "COE325",
+          "name_en": "Microprocessors Systems",
+          "name_ar": "أنظمة الميكروبروسيسور",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "EE201",
+            "COE224"
+          ],
+          "coreqs": [
+            "COE326"
+          ]
+        },
+        {
+          "code": "COE326",
+          "name_en": "Microprocessors Systems Lab",
+          "name_ar": "معمل أنظمة الميكروبروسيسور",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "COE325"
+          ]
+        },
+        {
+          "code": "IC103",
+          "name_en": "Economic System in Islam",
+          "name_ar": "النظام الاقتصادي في الإسلام",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "title": "Fourth Year (Senior Students) – 8th Semester",
+      "year": 4,
+      "term": "regular",
+      "option": null,
+      "total_credits_stated": 17,
+      "courses": [
+        {
+          "code": "COE390",
+          "name_en": "Research Methodologies & Ethical Issues",
+          "name_ar": "طرق بحث وقضايا أخلاقية",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [
+            "Advisor's Approval"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "Free Hours (I)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (2)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "Advisor's Approval"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "COE434",
+          "name_en": "Embedded Systems",
+          "name_ar": "الأنظمة المدمجة",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "COE325"
+          ],
+          "coreqs": [
+            "COE435"
+          ]
+        },
+        {
+          "code": "COE435",
+          "name_en": "Embedded Systems Lab",
+          "name_ar": "معمل الأنظمة المدمجة",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [],
+          "coreqs": [
+            "COE434"
+          ]
+        },
+        {
+          "code": "COE333",
+          "name_en": "Computer Systems Engineering",
+          "name_ar": "هندسة أنظمة الحاسب",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "CS383"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "COE332",
+          "name_en": "Microcontroller Applications",
+          "name_ar": "تطبيقات الميكروكنترولر",
+          "credits": 2,
+          "theory": 0,
+          "practical": 4,
+          "prereqs": [
+            "COE325"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "COE415",
+          "name_en": "VLSI",
+          "name_ar": "الدوائر المتكاملة واسعة النطاق",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "EE312"
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Fifth Year (Super Senior Students) – Option (A): Summer Training – Summer Semester",
+      "year": 5,
+      "term": "summer",
+      "option": "A",
+      "total_credits_stated": 1,
+      "courses": [
+        {
+          "code": "COE391",
+          "name_en": "Summer Training",
+          "name_ar": "تدريب صيفي",
+          "credits": 1,
+          "theory": 0,
+          "practical": 2,
+          "prereqs": [
+            "65 C.H."
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Fifth Year (Super Senior Students) – Option (A): Summer Training – 9th Semester",
+      "year": 5,
+      "term": "regular",
+      "option": "A",
+      "total_credits_stated": 13,
+      "courses": [
+        {
+          "code": "IC104",
+          "name_en": "Political System in Islam",
+          "name_ar": "النظام السياسي في الإسلام",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (II)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (3)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (III)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (4)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (IV)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (5)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE498",
+          "name_en": "Graduation Project (I)",
+          "name_ar": "مشروع تخرج (1)",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [
+            "85 C.H."
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "title": "Fifth Year (Super Senior Students) – Option (A): Summer Training – 10th Semester",
+      "year": 5,
+      "term": "regular",
+      "option": "A",
+      "total_credits_stated": 12,
+      "courses": [
+        {
+          "code": "COExxx",
+          "name_en": "Free Hours (II)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (6)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (V)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (7)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (VI)",
+          "name_ar": "ساعات اختيارية في هندسة الحاسب (8)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COE499",
+          "name_en": "Graduation Project (II)",
+          "name_ar": "مشروع تخرج (2)",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "COE498"
+          ],
+          "coreqs": []
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Fifth Year (Super Senior Students) – Option (B): CO-OP – Summer Semester",
+      "year": 5,
+      "term": "summer",
+      "option": "B",
+      "total_credits_stated": 4,
+      "courses": [
+        {
+          "code": "COE494",
+          "name_en": "Cooperative Training (I)",
+          "name_ar": "تدريب تعاوني (1)",
+          "credits": 4,
+          "theory": 0,
+          "prereqs": [
+            "85 C.H."
+          ],
+          "coreqs": [],
+          "practical_note": "8 Weeks"
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Fifth Year (Super Senior Students) – Option (B): CO-OP – 9th Semester",
+      "year": 5,
+      "term": "regular",
+      "option": "B",
+      "total_credits_stated": 8,
+      "courses": [
+        {
+          "code": "COE495",
+          "name_en": "Cooperative Training (II)",
+          "name_ar": "تدريب تعاوني (2)",
+          "credits": 8,
+          "theory": 0,
+          "prereqs": [
+            "COE494"
+          ],
+          "coreqs": [],
+          "practical_note": "16 Weeks"
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "title": "Fifth Year (Super Senior Students) – Option (B): CO-OP – 10th Semester",
+      "year": 5,
+      "term": "regular",
+      "option": "B",
+      "total_credits_stated": 14,
+      "courses": [
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (II)",
+          "name_ar": "",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "YYYxxx",
+          "name_en": "Free Hours (II)",
+          "name_ar": "",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "COExxx",
+          "name_en": "COE Optional (III)",
+          "name_ar": "",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [],
+          "coreqs": []
+        },
+        {
+          "code": "IC104",
+          "name_en": "Political System in Islam",
+          "name_ar": "النظام السياسي في الإسلام",
+          "credits": 2,
+          "theory": 2,
+          "practical": 0,
+          "prereqs": [
+            "IC103"
+          ],
+          "coreqs": []
+        },
+        {
+          "code": "COE496",
+          "name_en": "CO-OP Graduation Project",
+          "name_ar": "مشروع تخرج التدريب التعاوني",
+          "credits": 3,
+          "theory": 3,
+          "practical": 0,
+          "prereqs": [
+            "COE495"
+          ],
+          "coreqs": []
+        }
+      ]
+    }
+  ],
+  "elective_courses": [
+    {
+      "code": "COE416",
+      "name_en": "VLSI System Design using VHDL",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE417",
+      "name_en": "VLSI Design, Test, and Verification",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE418",
+      "name_en": "Digital Electronics",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE427",
+      "name_en": "Advanced Computer Architecture",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE428",
+      "name_en": "Parallel Processing",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE429",
+      "name_en": "Advanced Digital Logic Design",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE432",
+      "name_en": "Digital Control Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE436",
+      "name_en": "Advanced Embedded Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE437",
+      "name_en": "Real Time Operating Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE441",
+      "name_en": "Robotics and Control",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE442",
+      "name_en": "Artificial Intelligent and Expert Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE443",
+      "name_en": "Computer Vision & Pattern Recognition",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE453",
+      "name_en": "Communication Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE454",
+      "name_en": "Wireless networks and Mobile Computing",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE455",
+      "name_en": "Computer and Network Security",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE456",
+      "name_en": "Wireless Communication Systems",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE457",
+      "name_en": "Cloud computing",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE463",
+      "name_en": "Digital Signal Processing",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE464",
+      "name_en": "Image and Multimedia Processing",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE492",
+      "name_en": "Special Topics in Computer Engineering I",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    },
+    {
+      "code": "COE493",
+      "name_en": "Special Topics in Computer Engineering II",
+      "name_ar": "",
+      "credits": 3,
+      "theory": 3,
+      "practical": 0,
+      "prereqs": [
+        "Advisor's Approval"
+      ],
+      "coreqs": []
+    }
+  ],
+  "notes": [
+    "All data transcribed from the official PDF linked as 'منهج البرنامج' on the Arabic CE page and 'Complete Program Curriculum (PDF)' on the English CE page.",
+    "Levels 1-8 are common. The fifth year has two official alternatives: Option (A) Summer Training and Option (B) CO-OP. Each option has a summer-semester entry (term='summer') followed by 9th and 10th semesters; entries carry option='A' or 'B'. Level number 9 is reused for the summer semester that precedes the 9th semester.",
+    "Extra fields beyond the requested shape: theory/practical (contact-credit columns from the PDF), coreqs (rows marked 'Co-requisite'), total_credits_stated (semester 'Total' row), year/term/option, category_totals, elective_courses.",
+    "prereqs/coreqs are taken from the semester-by-semester tables (pages 10-15). Non-course requisites are kept verbatim: '65 C.H.', '85 C.H.', \"Advisor's Approval\".",
+    "Arabic course names appear only in the semester tables (pages 10-15); the elective list (Table 9) and Option (B) 10th-semester elective slots have no Arabic names in the source, so name_ar is empty there.",
+    "COExxx/YYYxxx are placeholder slots, not real course codes. English labels 'Free Hours (I)/(II)' are shown in Arabic as 'ساعات اختيارية في هندسة الحاسب (2)/(6)' in the Option (A) tables.",
+    "Students choose 15 credits out of 63 credits of department electives (Table 9); Option (A) adds three more COE Optional courses (IV-VI) inside its 15-credit training group.",
+    "Source inconsistencies kept as written: COE231 prerequisite is printed 'CS111' (the plan's course is CSC111); CS211 prerequisite is CS182 in the 5th-semester table but CS181 in Table 5; CS383 prerequisite is CSC111 in Table 5 but '-' in the 7th-semester table; COE390 has no prerequisite in Table 5 but \"Advisor's Approval\" in the 8th-semester table; IC104 has no prerequisite in Option (A) but IC103 in Option (B).",
+    "Semester sums verified: 18+16+16+17+18+18+16+17 = 136; Option A 1+13+12 = 26; Option B 4+8+14 = 26; total 162 either way.",
+    "COE224 (Assembly Language) and EE201 (Electric Circuits) are in the official plan as core courses. COE455 appears only as an elective, titled 'Computer and Network Security' (not 'Network Security')."
+  ]
+}
