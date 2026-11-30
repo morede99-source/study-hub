@@ -1,11 +1,20 @@
+/* ============================================================================
+   Shared visual components: floor plan + campus map.
+   Map-specific tokens are derived from tokens.css (both themes).
+   ========================================================================== */
+
 /* ------------------------------ Floor plan -------------------------------- */
 .floorplan {
+  --plan-grid: color-mix(in srgb, var(--plan-wall) 7%, transparent);
+  --plan-shadow: color-mix(in srgb, var(--ink) 10%, transparent);
+  --plan-furn: color-mix(in srgb, var(--plan-wall) 26%, transparent);
   width: 100%;
   height: auto;
   display: block;
   font-family: var(--font-ui);
   user-select: none;
   -webkit-user-select: none;
+  direction: rtl;
 }
 .fp-code {
   font-size: 9px;
@@ -13,10 +22,14 @@
   fill: var(--ink);
   font-variant-numeric: tabular-nums;
   direction: ltr;
+  unicode-bidi: plaintext;
 }
 .fp-code.is-target {
   fill: var(--gold);
-  font-size: 10px;
+  font-size: 10.5px;
+}
+.fp-code.is-selected {
+  fill: var(--tint);
 }
 .floorplan.is-compact .fp-code {
   font-size: 11px;
@@ -36,10 +49,27 @@
   fill: var(--green);
   font-weight: 700;
 }
+.fp-furn {
+  fill: var(--plan-furn);
+  stroke: var(--plan-furn);
+  stroke-width: 0;
+}
+.fp-furn line,
+.fp-furn path {
+  stroke: var(--plan-furn);
+}
+.fp-glyph {
+  fill: var(--ink-3);
+  stroke: var(--ink-3);
+  stroke-width: 0;
+}
+.fp-glyph line {
+  stroke-width: 0.5px;
+}
 .fp-room.is-pressable {
   cursor: pointer;
 }
-.fp-room.is-pressable:hover > rect:first-child {
+.fp-room.is-pressable:hover > .fp-room-bg {
   fill: var(--surface-2);
 }
 .fp-route-line {
@@ -55,7 +85,7 @@
 .cm-pulse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: mapPulse 2s ease-out infinite;
+  animation: mapPulse 2.2s ease-out infinite;
 }
 @keyframes mapPulse {
   0% {
@@ -63,7 +93,7 @@
     opacity: 0.55;
   }
   100% {
-    transform: scale(1.6);
+    transform: scale(1.7);
     opacity: 0;
   }
 }
@@ -83,6 +113,7 @@
   overflow: hidden;
   background: var(--plan-bg);
   box-shadow: inset 0 0 0 0.5px var(--separator-strong);
+  direction: ltr;
 }
 .zoomable-content {
   width: 100%;
@@ -93,7 +124,7 @@
 .zoom-controls {
   position: absolute;
   top: 10px;
-  inset-inline-end: 10px;
+  left: 10px;
   display: flex;
   flex-direction: column;
   border-radius: 12px;
@@ -101,7 +132,7 @@
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-2), inset 0 0 0 0.5px var(--separator);
 }
 .zoom-controls button {
   width: 36px;
@@ -110,83 +141,207 @@
   place-items: center;
   color: var(--ink);
 }
+.zoom-controls button:active {
+  background: var(--fill);
+}
 .zoom-controls button + button {
   border-top: 0.5px solid var(--separator-strong);
 }
 
 /* ------------------------------- Campus map ------------------------------- */
 .campusmap {
+  /* derived map tokens (light) */
+  --cm-lot: color-mix(in srgb, var(--map-ground) 72%, var(--map-bldg-top));
+  --cm-grain: color-mix(in srgb, var(--map-road-edge) 70%, transparent);
+  --cm-block: color-mix(in srgb, var(--map-ground) 86%, var(--map-bldg-side));
+  --cm-house: color-mix(in srgb, var(--map-ground) 60%, var(--map-bldg-side));
+  --cm-fence: color-mix(in srgb, var(--slate) 45%, transparent);
+  --cm-shadow: color-mix(in srgb, var(--ink) 15%, transparent);
+  --cm-paving: color-mix(in srgb, var(--map-road) 70%, var(--map-ground));
+  --cm-paving-line: color-mix(in srgb, var(--map-road-edge) 80%, transparent);
+  --cm-lane: color-mix(in srgb, var(--map-road-edge) 90%, var(--ink-4));
+  --cm-median: color-mix(in srgb, var(--gold-bright) 75%, transparent);
+  --cm-stall: color-mix(in srgb, var(--map-road) 85%, transparent);
+  --cm-lawn-hi: color-mix(in srgb, var(--map-green) 70%, var(--map-bldg-top));
+  --cm-lawn-edge: color-mix(in srgb, var(--map-green-2) 70%, transparent);
+  --cm-tree: color-mix(in srgb, var(--map-green-2) 80%, var(--green));
+  --cm-tree-hi: color-mix(in srgb, var(--map-green) 60%, var(--map-bldg-top));
+  --cm-palm: color-mix(in srgb, var(--green) 55%, var(--map-green-2));
+  --cm-palm-core: color-mix(in srgb, var(--orange) 60%, var(--ink));
+  --cm-water: color-mix(in srgb, var(--tint) 28%, var(--map-bldg-top));
+  --cm-water-hi: color-mix(in srgb, var(--tint) 10%, var(--map-bldg-top));
+  --cm-dome-hi: var(--map-bldg-top);
+  --cm-window: color-mix(in srgb, var(--tint) 34%, var(--map-bldg-front));
+  --cm-window-off: color-mix(in srgb, var(--tint) 18%, var(--map-bldg-front));
+  --cm-badge-ring: var(--map-bldg-top);
+  --cm-route-casing: var(--map-bldg-top);
+  --cm-car-0: color-mix(in srgb, var(--slate) 55%, var(--map-bldg-top));
+  --cm-car-1: color-mix(in srgb, var(--tint) 45%, var(--map-bldg-top));
+  --cm-car-2: var(--map-bldg-top);
+  --cm-car-3: color-mix(in srgb, var(--ink-3) 70%, var(--map-bldg-top));
   width: 100%;
   height: auto;
   display: block;
   font-family: var(--font-ui);
   user-select: none;
   -webkit-user-select: none;
+  direction: rtl;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .campusmap {
+    --cm-lot: color-mix(in srgb, var(--map-ground) 78%, var(--map-bldg-top));
+    --cm-grain: color-mix(in srgb, var(--map-road) 55%, transparent);
+    --cm-block: color-mix(in srgb, var(--map-ground) 80%, var(--map-bldg-side));
+    --cm-house: color-mix(in srgb, var(--map-ground) 55%, var(--map-bldg-side));
+    --cm-shadow: color-mix(in srgb, var(--bg) 70%, transparent);
+    --cm-paving: color-mix(in srgb, var(--map-road) 75%, var(--map-ground));
+    --cm-stall: color-mix(in srgb, var(--map-road) 90%, var(--ink-4));
+    --cm-lawn-hi: color-mix(in srgb, var(--map-green) 85%, var(--green));
+    --cm-tree: color-mix(in srgb, var(--map-green-2) 70%, var(--green));
+    --cm-tree-hi: color-mix(in srgb, var(--map-green-2) 70%, var(--green) 30%);
+    --cm-palm: color-mix(in srgb, var(--green) 45%, var(--map-green-2));
+    --cm-water: color-mix(in srgb, var(--tint) 35%, var(--map-ground));
+    --cm-water-hi: color-mix(in srgb, var(--tint) 50%, var(--map-ground));
+    --cm-dome-hi: var(--gold-bright);
+    --cm-window: color-mix(in srgb, var(--gold-bright) 62%, var(--map-bldg-front));
+    --cm-window-off: color-mix(in srgb, var(--tint) 14%, var(--map-bldg-front));
+    --cm-badge-ring: var(--ink);
+    --cm-route-casing: color-mix(in srgb, var(--ink) 92%, var(--tint));
+    --cm-car-0: color-mix(in srgb, var(--slate) 45%, var(--map-park));
+    --cm-car-1: color-mix(in srgb, var(--tint) 40%, var(--map-park));
+    --cm-car-2: color-mix(in srgb, var(--ink-2) 50%, var(--map-park));
+    --cm-car-3: color-mix(in srgb, var(--ink-4) 80%, var(--map-park));
+  }
+}
+:root[data-theme="dark"] .campusmap {
+  --cm-lot: color-mix(in srgb, var(--map-ground) 78%, var(--map-bldg-top));
+  --cm-grain: color-mix(in srgb, var(--map-road) 55%, transparent);
+  --cm-block: color-mix(in srgb, var(--map-ground) 80%, var(--map-bldg-side));
+  --cm-house: color-mix(in srgb, var(--map-ground) 55%, var(--map-bldg-side));
+  --cm-shadow: color-mix(in srgb, var(--bg) 70%, transparent);
+  --cm-paving: color-mix(in srgb, var(--map-road) 75%, var(--map-ground));
+  --cm-stall: color-mix(in srgb, var(--map-road) 90%, var(--ink-4));
+  --cm-lawn-hi: color-mix(in srgb, var(--map-green) 85%, var(--green));
+  --cm-tree: color-mix(in srgb, var(--map-green-2) 70%, var(--green));
+  --cm-tree-hi: color-mix(in srgb, var(--map-green-2) 70%, var(--green) 30%);
+  --cm-palm: color-mix(in srgb, var(--green) 45%, var(--map-green-2));
+  --cm-water: color-mix(in srgb, var(--tint) 35%, var(--map-ground));
+  --cm-water-hi: color-mix(in srgb, var(--tint) 50%, var(--map-ground));
+  --cm-dome-hi: var(--gold-bright);
+  --cm-window: color-mix(in srgb, var(--gold-bright) 62%, var(--map-bldg-front));
+  --cm-window-off: color-mix(in srgb, var(--tint) 14%, var(--map-bldg-front));
+  --cm-badge-ring: var(--ink);
+  --cm-route-casing: color-mix(in srgb, var(--ink) 92%, var(--tint));
+  --cm-car-0: color-mix(in srgb, var(--slate) 45%, var(--map-park));
+  --cm-car-1: color-mix(in srgb, var(--tint) 40%, var(--map-park));
+  --cm-car-2: color-mix(in srgb, var(--ink-2) 50%, var(--map-park));
+  --cm-car-3: color-mix(in srgb, var(--ink-4) 80%, var(--map-park));
+}
+.cm-win {
+  fill: var(--cm-window);
+}
+.cm-win.is-off {
+  fill: var(--cm-window-off);
+}
+.cm-car.t0 {
+  fill: var(--cm-car-0);
+}
+.cm-car.t1 {
+  fill: var(--cm-car-1);
+}
+.cm-car.t2 {
+  fill: var(--cm-car-2);
+  stroke: var(--map-road-edge);
+  stroke-width: 0.6px;
+}
+.cm-car.t3 {
+  fill: var(--cm-car-3);
 }
 .cm-bldg {
-  transition: opacity 0.3s;
+  transition: opacity 0.35s ease, filter 0.35s ease;
 }
 .cm-bldg.is-dim {
-  opacity: 0.55;
+  opacity: 0.5;
+  filter: saturate(0.35);
 }
 .cm-bldg.is-pressable {
   cursor: pointer;
 }
+.cm-halo {
+  animation: haloIn 0.45s ease-out both;
+}
+@keyframes haloIn {
+  from {
+    opacity: 0;
+  }
+}
 .cm-badge-text {
-  fill: #fff;
+  fill: var(--ink-inverse);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .cm-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   fill: var(--map-label);
   paint-order: stroke;
-  stroke: var(--map-ground);
-  stroke-width: 3.2px;
+  stroke: var(--cm-lot);
+  stroke-width: 3.6px;
   stroke-linejoin: round;
 }
 .cm-label.is-selected {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 .cm-road {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   fill: var(--ink-3);
+  letter-spacing: 0.4px;
 }
 .cm-gate {
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 600;
   fill: var(--ink-2);
   paint-order: stroke;
-  stroke: var(--map-ground);
+  stroke: var(--cm-lot);
   stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .cm-p {
-  fill: #fff;
+  fill: var(--ink-inverse);
   font-weight: 800;
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: -apple-system, system-ui, sans-serif;
 }
 .cm-you {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   fill: var(--tint);
   paint-order: stroke;
-  stroke: var(--map-ground);
-  stroke-width: 3px;
+  stroke: var(--cm-lot);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
 }
 .cm-pin-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   fill: var(--ink);
   paint-order: stroke;
-  stroke: var(--map-ground);
-  stroke-width: 3px;
+  stroke: var(--cm-lot);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
 }
 .cm-route-dash {
   animation: dashflow 0.9s linear infinite;
+}
+.cm-route path:nth-child(2) {
+  animation: routeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes routeIn {
+  from {
+    opacity: 0;
+  }
 }
 .cm-pin {
   animation: pinDrop 0.6s cubic-bezier(0.22, 1.4, 0.36, 1) both;

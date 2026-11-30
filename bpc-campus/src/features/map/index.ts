@@ -1,7 +1,8 @@
 import { stub } from '../_stub'
+import { MapHome } from './MapHome'
 
 export const mapScreens = {
-  map: stub('الخريطة'),
+  map: MapHome,
   building: stub('المبنى'),
   floorPlan: stub('مخطط الدور'),
   room: stub('القاعة'),

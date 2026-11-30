@@ -60,6 +60,7 @@ export type Target =
   | { t: 'present'; screen: string; params?: Record<string, any> }
   | { t: 'ask'; text: string }
   | { t: 'toast'; title: string; body?: string; tone?: 'success' | 'warning' | 'danger' | 'info' }
+  | { t: 'sheet'; screen: string; params?: Record<string, any> }
 
 export interface Act {
   label: string
@@ -103,6 +104,7 @@ export type Block =
   | { k: 'hours'; rows: { label: string; value: string }[]; prov: Prov['kind'] }
   | { k: 'capabilities' }
   | { k: 'placeholder'; label: string; value: string }
+  | { k: 'tags'; title: string; items: string[] }
 
 export type Entity =
   | { type: 'room'; code: string }

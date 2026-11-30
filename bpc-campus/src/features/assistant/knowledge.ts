@@ -44,6 +44,7 @@ export interface OfficialCollege {
   id: CollegeId
   building: number // official «مبنى رقم N» from the college address block
   buildingId: string
+  page: string
   name: string
   nameEn: string
   programs: OfficialProgram[]
@@ -59,6 +60,7 @@ export const COLLEGES: OfficialCollege[] = [
     id: 'eit',
     building: 2,
     buildingId: 'b2',
+    page: 'https://www.bpc.edu.sa/ar/colleges_arabic/eitcollege_arabic',
     name: 'كلية الهندسة وتكنولوجيا المعلومات',
     nameEn: 'College of Engineering and Information Technology',
     qualification: 'ثانوية عامة [علمي / عام / مسار علوم الحاسب والهندسة] أو دبلوم في نفس المجال بشرط ألا تكون الثانوية شرعي',
@@ -76,6 +78,7 @@ export const COLLEGES: OfficialCollege[] = [
     id: 'pd',
     building: 3,
     buildingId: 'b3',
+    page: 'https://www.bpc.edu.sa/ar/colleges_arabic/pdcollege_arabic',
     name: 'كلية الصيدلة وطب الأسنان',
     nameEn: 'College of Dentistry and Pharmacy',
     qualification: 'ثانوية عامة [علمي / عام / مسار الصحة والحياة] أو دبلوم في نفس التخصص (طب الأسنان: علوم طبيعية / مسار الصحة والحياة)',
@@ -96,6 +99,7 @@ export const COLLEGES: OfficialCollege[] = [
     id: 'ams',
     building: 4,
     buildingId: 'b4',
+    page: 'https://www.bpc.edu.sa/ar/colleges_arabic/ams_college_arabic',
     name: 'كلية العلوم الطبية التطبيقية',
     nameEn: 'College of Applied Medical Sciences',
     qualification: 'ثانوية عامة [علمي / عام / مسار الصحة والحياة] أو دبلوم في نفس التخصص',
@@ -110,6 +114,7 @@ export const COLLEGES: OfficialCollege[] = [
     id: 'arts',
     building: 5,
     buildingId: 'b5',
+    page: 'https://www.bpc.edu.sa/ar/colleges_arabic/arts_ar_college',
     name: 'كلية العلوم الإدارية والإنسانية',
     nameEn: 'College of Administrative and Human Sciences',
     qualification: 'ثانوية عامة [علمي / أدبي / شرعي / عام / مسار إدارة الأعمال] أو دبلوم في نفس المجال',
@@ -181,6 +186,13 @@ export const CALENDAR = {
     { label: 'بداية الدراسة — الفصل الثاني', hijri: '1447/07/29', greg: '2026/01/18' },
     { label: 'آخر موعد للحذف والإضافة — الفصل الثاني', hijri: '1447/08/10', greg: '2026/01/29' },
     { label: 'الفصل الصيفي: بداية الدراسة والتسجيل والحذف والإضافة', hijri: '1448/01/13', greg: '2026/06/28' },
+  ],
+  previousExams: [
+    { label: 'بداية الاختبارات النهائية — الفصل الأول', hijri: '1447/07/08', greg: '2025/12/28' },
+    { label: 'نهاية الاختبارات النهائية — الفصل الأول', hijri: '1447/07/19', greg: '2026/01/08' },
+    { label: 'بداية الدراسة — الفصل الثاني', hijri: '1447/07/29', greg: '2026/01/18' },
+    { label: 'بداية الاختبارات النهائية — الفصل الثاني', hijri: '1447/12/28', greg: '2026/06/14' },
+    { label: 'نهاية الاختبارات النهائية وبداية إجازة نهاية العام', hijri: '1448/01/10', greg: '2026/06/25' },
   ],
   addDropRule: 'يمكن للطالب تعديل جدوله الدراسي: بإضافة، أو حذف مقررات، أو تعديل شعبة في الفترة المحددة وفقاً للتقويم الأكاديمي.',
   registrationMode: 'يتم التسجيل إلكترونياً أو عن طريق القسم.',

@@ -372,10 +372,10 @@ export const CampusMapSVG = memo(function CampusMapSVG({
       {/* external road: King Abdulaziz Rd (official address) */}
       <rect x={Math.min(-20, vb.x)} y={H - 8} width={Math.max(W + 40, vb.w + Math.abs(vb.x))} height={38} fill="var(--map-road)" stroke="var(--map-road-edge)" strokeWidth={1.2} />
       <line x1={Math.min(-20, vb.x)} y1={H + 11} x2={Math.max(W + 20, vb.x + vb.w)} y2={H + 11} stroke="var(--cm-median)" strokeWidth={1.4} strokeDasharray="12 9" />
-      <text x={W / 2 + 130} y={H + 15} className="cm-road" textAnchor="middle">
+      <text x={W / 2 + 130} y={H + 26} className="cm-road" textAnchor="middle">
         طريق الملك عبدالعزيز
       </text>
-      <text x={W / 2 - 130} y={H + 15} className="cm-road" textAnchor="middle">
+      <text x={W / 2 - 130} y={H + 26} className="cm-road" textAnchor="middle">
         طريق الملك عبدالعزيز
       </text>
 
@@ -470,9 +470,22 @@ export const CampusMapSVG = memo(function CampusMapSVG({
         <rect x={m.x + mH * 0.32} y={m.y - mH} width={m.w} height={m.d} rx={3} fill="var(--map-bldg-top)" stroke="var(--map-bldg-stroke)" />
         <circle cx={m.x + m.w / 2 + mH * 0.32} cy={m.y + m.d / 2 - mH} r={17} fill="url(#cm-dome)" stroke="var(--map-bldg-stroke)" opacity={0.92} />
         <circle cx={m.x + m.w / 2 + mH * 0.32 - 5} cy={m.y + m.d / 2 - mH - 5} r={5} fill="var(--cm-dome-hi)" opacity={0.55} />
-        {/* minaret */}
-        <rect x={m.x + m.w - 4} y={m.y - 22 * Math.max(depth, 0.4)} width={8} height={22 * Math.max(depth, 0.4) + 6} rx={2} fill="var(--map-bldg-front)" stroke="var(--map-bldg-stroke)" strokeWidth={0.6} />
-        <circle cx={m.x + m.w} cy={m.y - 22 * Math.max(depth, 0.4)} r={4.4} fill="url(#cm-dome)" />
+        {/* minaret: a slim extruded tower on the north-east corner */}
+        {(() => {
+          const t = 9
+          const tx = m.x + m.w - t - 3
+          const ty = m.y + 3
+          const tH = Math.max(10, 30 * depth)
+          const tox = tH * 0.32
+          return (
+            <g>
+              <path d={`M ${tx} ${ty} L ${tx} ${ty + t} L ${tx + tox} ${ty + t - tH} L ${tx + tox} ${ty - tH} Z`} fill="var(--map-bldg-side)" stroke="var(--map-bldg-stroke)" strokeWidth={0.5} />
+              <path d={`M ${tx} ${ty + t} L ${tx + t} ${ty + t} L ${tx + t + tox} ${ty + t - tH} L ${tx + tox} ${ty + t - tH} Z`} fill="var(--map-bldg-front)" stroke="var(--map-bldg-stroke)" strokeWidth={0.5} />
+              <rect x={tx + tox} y={ty - tH} width={t} height={t} fill="var(--map-bldg-top)" stroke="var(--map-bldg-stroke)" strokeWidth={0.6} />
+              <circle cx={tx + tox + t / 2} cy={ty - tH + t / 2} r={3.2} fill="url(#cm-dome)" />
+            </g>
+          )
+        })()}
         {labels === 'full' && (
           <text x={m.x + m.w / 2} y={m.y + m.d + 17} textAnchor="middle" className="cm-label">
             {m.name}
