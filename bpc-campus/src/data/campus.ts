@@ -214,7 +214,7 @@ export const BUILDINGS: Building[] = [
   {
     id: 'b2',
     number: 2,
-    name: 'كلية الهندسة وتكنولوجيا المعلومات',
+    name: 'كلية الهندسة وتقنية المعلومات',
     short: 'الهندسة',
     nameEn: 'College of Engineering & Information Technology',
     kind: 'college',
@@ -455,7 +455,7 @@ export const PLACES: Place[] = [
   { id: 'library', name: 'المكتبة المركزية', nameEn: 'Central Library', building: 6, level: 0, room: '6001', kind: 'facility', keywords: ['المكتبة', 'كتب', 'مذاكرة', 'إعارة', 'library', 'books'], official: true },
   { id: 'research', name: 'مركز البحث العلمي', nameEn: 'Scientific Research Center', building: 6, level: 1, room: '6101', kind: 'office', keywords: ['البحث العلمي', 'أبحاث', 'research'], official: true },
   { id: 'advising-eit', name: 'الإرشاد الأكاديمي — كلية الهندسة', nameEn: 'Academic Advising — EIT', building: 2, level: 0, room: '2003', kind: 'academic', keywords: ['الإرشاد الأكاديمي', 'المرشد', 'advisor', 'advising'], official: false },
-  { id: 'dean-eit', name: 'عمادة كلية الهندسة وتكنولوجيا المعلومات', nameEn: 'Dean — EIT', building: 2, level: 2, room: '2201', kind: 'office', keywords: ['عميد', 'عمادة', 'dean'], official: false },
+  { id: 'dean-eit', name: 'عمادة كلية الهندسة وتقنية المعلومات', nameEn: 'Dean — EIT', building: 2, level: 2, room: '2201', kind: 'office', keywords: ['عميد', 'عمادة', 'dean'], official: false },
   { id: 'advising-pd', name: 'الإرشاد الأكاديمي — الصيدلة وطب الأسنان', nameEn: 'Academic Advising — PD', building: 3, level: 0, room: '3003', kind: 'academic', keywords: ['الإرشاد الأكاديمي', 'advising'], official: false },
   { id: 'advising-ams', name: 'الإرشاد الأكاديمي — العلوم الطبية التطبيقية', nameEn: 'Academic Advising — AMS', building: 4, level: 0, room: '4003', kind: 'academic', keywords: ['الإرشاد الأكاديمي', 'advising'], official: false },
   { id: 'advising-arts', name: 'الإرشاد الأكاديمي — العلوم الإدارية والإنسانية', nameEn: 'Academic Advising — AHS', building: 5, level: 0, room: '5003', kind: 'academic', keywords: ['الإرشاد الأكاديمي', 'advising'], official: false },

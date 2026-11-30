@@ -78,6 +78,10 @@ export interface AppState {
   readNotifications: string[]
   /** free-form per-feature demo state (e.g. submitted forms) */
   flags: Record<string, any>
+  /** per-tab counter bumped when a deep link replaces a stack (forces a clean remount, no stale exit animations) */
+  epochs: Record<TabId, number>
+  /** presenter panel: current journey step (-1 = not started) */
+  presenterStep: number
 }
 
 let seq = 0
@@ -135,6 +139,8 @@ const initialState = (): AppState => ({
   exam: initialExam(),
   readNotifications: [],
   flags: {},
+  epochs: { home: 0, map: 0, exams: 0, assistant: 0, profile: 0 },
+  presenterStep: -1,
 })
 
 let state: AppState = initialState()
@@ -153,9 +159,18 @@ export const store = {
   },
   reset() {
     const theme = state.theme
-    state = { ...initialState(), theme, introDone: true }
+    const epochs = Object.fromEntries(TABS.map((t) => [t, state.epochs[t] + 1])) as Record<TabId, number>
+    state = { ...initialState(), theme, introDone: true, epochs }
+    resetHandlers.forEach((fn) => fn())
     listeners.forEach((l) => l())
   },
+}
+
+const resetHandlers = new Set<() => void>()
+/** Features with module-level state (e.g. the assistant chat) register here to be cleared by «إعادة ضبط العرض». */
+export function onReset(fn: () => void) {
+  resetHandlers.add(fn)
+  return () => resetHandlers.delete(fn)
 }
 
 /** Subscribe to a slice of state. Re-renders only when the selected value changes (Object.is). */
@@ -232,7 +247,7 @@ export const nav = {
       let stack: Route[]
       if (!name || name === TAB_ROOT[tab]) stack = [params ? { ...root, params } : root]
       else stack = [root, { key: uid('r'), name, params }]
-      return { activeTab: tab, stacks: { ...s.stacks, [tab]: stack }, modals: [], sheet: null }
+      return { activeTab: tab, stacks: { ...s.stacks, [tab]: stack }, modals: [], sheet: null, alert: null, epochs: { ...s.epochs, [tab]: s.epochs[tab] + 1 } }
     })
   },
   /** Full-screen modal presentation (slides up). */
@@ -271,7 +286,18 @@ export const nav = {
     store.set({ theme })
   },
   replayIntro() {
-    store.set((s) => ({ introDone: false, introRun: s.introRun + 1, modals: [], sheet: null, alert: null }))
+    // the intro always hands over to the home screen
+    store.set((s) => ({
+      introDone: false,
+      introRun: s.introRun + 1,
+      modals: [],
+      sheet: null,
+      alert: null,
+      activeTab: 'home',
+      stacks: { ...s.stacks, home: s.stacks.home.slice(0, 1) },
+      epochs: { ...s.epochs, home: s.epochs.home + 1 },
+      statusBar: 'auto',
+    }))
   },
   finishIntro() {
     store.set({ introDone: true })

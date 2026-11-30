@@ -23,7 +23,7 @@ export function usePhoneScale(framed: boolean, reserveW = 0) {
     if (!framed) return 1
     const h = (window.innerHeight - 40) / (PHONE_H + BEZEL * 2)
     const w = (window.innerWidth - reserveW - 32) / (PHONE_W + BEZEL * 2)
-    return Math.max(0.5, Math.min(1, h, w))
+    return Math.max(0.5, Math.min(1.15, h, w))
   }
   const [s, setS] = useState(calc)
   useEffect(() => {

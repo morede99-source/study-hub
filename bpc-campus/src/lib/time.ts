@@ -61,8 +61,8 @@ export function fmtTimeLong(d: Date) {
   const h = d.getHours()
   const m = d.getMinutes()
   const h12 = h % 12 === 0 ? 12 : h % 12
-  const part = h < 12 ? 'صباحاً' : h < 17 ? 'ظهراً' : 'مساءً'
-  return `${h12}:${String(m).padStart(2, '0')} ${h === 12 ? 'ظهراً' : part}`
+  const part = h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً'
+  return `${h12}:${String(m).padStart(2, '0')} ${part}`
 }
 /** "30 نوفمبر" */
 export const fmtDayMonth = (d: Date) => fmt({ day: 'numeric', month: 'long' }).format(d)

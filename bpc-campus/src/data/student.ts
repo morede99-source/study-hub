@@ -12,7 +12,7 @@ export const STUDENT = {
   id: '441203117', // demo
   email: 's441203117@bpc.edu.sa', // demo format
   phone: '05X XXX XXXX',
-  college: 'كلية الهندسة وتكنولوجيا المعلومات', // official name
+  college: 'كلية الهندسة وتقنية المعلومات', // official name
   collegeId: 'eit',
   department: 'قسم هندسة الحاسب',
   program: PROGRAM.nameAr, // official
@@ -23,7 +23,7 @@ export const STUDENT = {
   admitted: '1445 هـ',
   status: 'منتظم',
   campus: 'شطر الطلاب',
-  advisor: 'د. هاني يوسف',
+  advisor: 'المرشد الأكاديمي', // role placeholder — no real or invented staff names
   advisorPlaceId: 'advising-eit',
 }
 
@@ -40,7 +40,7 @@ export interface ClassSession {
   start: [number, number]
   end: [number, number]
   room: string // concept room code
-  instructor: string // demo
+  instructor: string // role placeholder (no real or invented staff names)
 }
 
 const C = (code: string) => courseByCode(code)!
@@ -61,21 +61,21 @@ const S = (id: string, code: string, kind: 'lecture' | 'lab', day: ClassSession[
 
 export const SCHEDULE: ClassSession[] = [
   // Sunday
-  S('s1', 'COE351', 'lecture', 0, [8, 0], [9, 15], '2111', 'د. سامر العلي'),
-  S('s2', 'COE325', 'lecture', 0, [9, 30], [10, 45], '2108', 'د. ماجد الحربي'),
-  S('s3', 'IC103', 'lecture', 0, [13, 0], [14, 40], '5106', 'د. عبدالرحمن الصالح'),
+  S('s1', 'COE351', 'lecture', 0, [8, 0], [9, 15], '2111', 'أستاذ المقرر'),
+  S('s2', 'COE325', 'lecture', 0, [9, 30], [10, 45], '2108', 'أستاذ المقرر'),
+  S('s3', 'IC103', 'lecture', 0, [13, 0], [14, 40], '5106', 'أستاذ المقرر'),
   // Monday
-  S('m1', 'CS383', 'lecture', 1, [8, 0], [9, 15], '2104', 'د. نادر سليم'),
-  S('m2', 'COE455', 'lecture', 1, [12, 0], [13, 15], '2109', 'د. هاني يوسف'),
-  S('m3', 'COE326', 'lab', 1, [13, 30], [15, 20], '2103', 'م. خالد إبراهيم'),
+  S('m1', 'CS383', 'lecture', 1, [8, 0], [9, 15], '2104', 'أستاذ المقرر'),
+  S('m2', 'COE455', 'lecture', 1, [12, 0], [13, 15], '2109', 'أستاذ المقرر'),
+  S('m3', 'COE326', 'lab', 1, [13, 30], [15, 20], '2103', 'مشرف المعمل'),
   // Tuesday
-  S('t1', 'COE351', 'lecture', 2, [8, 0], [9, 15], '2111', 'د. سامر العلي'),
-  S('t2', 'COE325', 'lecture', 2, [9, 30], [10, 45], '2108', 'د. ماجد الحربي'),
-  S('t3', 'COE352', 'lab', 2, [11, 0], [12, 50], '2101', 'م. فهد العتيبي'),
+  S('t1', 'COE351', 'lecture', 2, [8, 0], [9, 15], '2111', 'أستاذ المقرر'),
+  S('t2', 'COE325', 'lecture', 2, [9, 30], [10, 45], '2108', 'أستاذ المقرر'),
+  S('t3', 'COE352', 'lab', 2, [11, 0], [12, 50], '2101', 'مشرف المعمل'),
   // Wednesday
-  S('w1', 'CS383', 'lecture', 3, [8, 0], [9, 15], '2104', 'د. نادر سليم'),
-  S('w2', 'COE455', 'lecture', 3, [10, 0], [11, 15], '2109', 'د. هاني يوسف'),
-  S('w3', 'IC103', 'lecture', 3, [11, 30], [13, 10], '5106', 'د. عبدالرحمن الصالح'),
+  S('w1', 'CS383', 'lecture', 3, [8, 0], [9, 15], '2104', 'أستاذ المقرر'),
+  S('w2', 'COE455', 'lecture', 3, [10, 0], [11, 15], '2109', 'أستاذ المقرر'),
+  S('w3', 'IC103', 'lecture', 3, [11, 30], [13, 10], '5106', 'أستاذ المقرر'),
 ]
 
 export const WEEKDAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
@@ -159,10 +159,10 @@ function buildExams(): ExamInfo[] {
   const first = avoidClasses(demoExamStart(), 60)
   const day = (n: number, h: number, m = 0) => avoidClasses(workday(n, h, m), 75)
   return [
-    { id: 'net', code: 'COE351', title: 'شبكات الحاسب', titleEn: 'Computer Networks', type: 'الاختبار الفصلي الثاني', start: first, durationMin: 60, room: '2111', seat: '14', mode: 'digital', instructor: 'د. سامر العلي' },
-    { id: 'sec', code: 'COE455', title: 'أمن الحاسب والشبكات', titleEn: 'Computer and Network Security', type: 'الاختبار الفصلي الثاني', start: day(2, 12), durationMin: 75, room: '2109', seat: '9', mode: 'digital', instructor: 'د. هاني يوسف' },
-    { id: 'mp', code: 'COE325', title: 'أنظمة الميكروبروسيسور', titleEn: 'Microprocessors Systems', type: 'الاختبار الفصلي الثاني', start: day(3, 9, 30), durationMin: 75, room: '2108', seat: '22', mode: 'paper', instructor: 'د. ماجد الحربي' },
-    { id: 'se', code: 'CS383', title: 'هندسة البرمجيات', titleEn: 'Software Engineering', type: 'الاختبار الفصلي الثاني', start: day(8, 8), durationMin: 75, room: '2104', seat: '5', mode: 'paper', instructor: 'د. نادر سليم' },
+    { id: 'net', code: 'COE351', title: 'شبكات الحاسب', titleEn: 'Computer Networks', type: 'الاختبار الفصلي الثاني', start: first, durationMin: 60, room: '2111', seat: '14', mode: 'digital', instructor: 'أستاذ المقرر' },
+    { id: 'sec', code: 'COE455', title: 'أمن الحاسب والشبكات', titleEn: 'Computer and Network Security', type: 'الاختبار الفصلي الثاني', start: day(1, 12), durationMin: 75, room: '2109', seat: '9', mode: 'digital', instructor: 'أستاذ المقرر' },
+    { id: 'mp', code: 'COE325', title: 'أنظمة الميكروبروسيسور', titleEn: 'Microprocessors Systems', type: 'الاختبار الفصلي الثاني', start: day(3, 9, 30), durationMin: 75, room: '2108', seat: '22', mode: 'paper', instructor: 'أستاذ المقرر' },
+    { id: 'se', code: 'CS383', title: 'هندسة البرمجيات', titleEn: 'Software Engineering', type: 'الاختبار الفصلي الثاني', start: day(8, 8), durationMin: 75, room: '2104', seat: '5', mode: 'paper', instructor: 'أستاذ المقرر' },
   ]
 }
 export const examById = (id: string) => upcomingExams().find((e) => e.id === id)

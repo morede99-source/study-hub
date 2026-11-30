@@ -37,3 +37,17 @@ export function extractRoomCodes(input: string): string[] {
 }
 
 export const toArabicDigits = (s: string | number) => String(s).replace(/\d/g, (d) => AR_DIGITS[Number(d)])
+
+/**
+ * Arabic counted noun: plural(3, ['مقرر', 'مقرران', 'مقررات', 'مقرراً']) → «3 مقررات».
+ * forms = [singular (1), dual (2), plural (3–10), accusative singular (11+)]
+ * 1 → «مقرر واحد» style is avoided: 1 returns the bare singular («مقرر»), 2 the dual.
+ */
+export function plural(n: number, forms: [string, string, string, string]): string {
+  const [one, two, few, many] = forms
+  if (n === 0) return `0 ${few}`
+  if (n === 1) return one
+  if (n === 2) return two
+  if (n % 100 >= 3 && n % 100 <= 10) return `${n} ${few}`
+  return `${n} ${many}`
+}

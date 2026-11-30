@@ -46,9 +46,11 @@ function StackItem({ route, index, top, tab }: { route: Route; index: number; to
 export function StackView({ tab }: { tab: TabId }) {
   const stack = useStore((s) => s.stacks[tab])
   const active = useStore((s) => s.activeTab === tab)
+  const epoch = useStore((s) => s.epochs[tab])
   const top = stack.length - 1
   return (
-    <div className={['nav-stack', active ? 'is-active' : ''].join(' ')} style={{ display: active ? 'block' : 'none' }}>
+    // keyed by epoch: a deep link that replaces the stack remounts it cleanly (no stale exit animations)
+    <div key={epoch} className={['nav-stack', active ? 'is-active' : '', epoch ? 'is-fresh' : ''].join(' ')} style={{ display: active ? 'block' : 'none' }}>
       <AnimatePresence initial={false}>
         {stack.map((r, i) => (
           <StackItem key={r.key} route={r} index={i} top={top} tab={tab} />
